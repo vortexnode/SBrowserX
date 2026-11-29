@@ -203,7 +203,7 @@ public final class SBrowserXSettingsActivity extends Activity {
                 v -> startActivity(new Intent(this, SBrowserXStartPageSettingsActivity.class)));
         appearanceCard.addView(divider(night));
         amoledDot = createTealDot();
-        addSwitchRow(appearanceCard, SBrowserXStrings.get(SBrowserXStrings.AMOLED_TITLE),
+        addSwitchRow(appearanceCard, SBrowserXHooks.formatExperimentalTitle(SBrowserXStrings.get(SBrowserXStrings.AMOLED_TITLE)),
                 SBrowserXStrings.get(SBrowserXStrings.AMOLED_SUMMARY),
                 SBrowserXPrefs.isAmoledBlackEnabled(this), night, textPrimary, textSecondary, amoledDot,
                 (btn, checked) -> {
@@ -616,7 +616,7 @@ public final class SBrowserXSettingsActivity extends Activity {
     }
 
     private Switch addSwitchRow(
-            LinearLayout parent, String title, String summary, boolean initialValue, boolean night,
+            LinearLayout parent, CharSequence title, String summary, boolean initialValue, boolean night,
             int titleColor, int summaryColor, View badgeDot,
             android.widget.CompoundButton.OnCheckedChangeListener listener
     ) {
