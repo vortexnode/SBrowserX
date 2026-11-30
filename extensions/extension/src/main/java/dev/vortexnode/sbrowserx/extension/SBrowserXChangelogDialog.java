@@ -300,7 +300,7 @@ public final class SBrowserXChangelogDialog {
         } catch (Throwable ignored) {}
     }
 
-    private static View buildSectionCard(
+    private static LinearLayout buildSectionCard(
             Activity act, float d, int bgColor, int strokeColor, int headerColor,
             int bodyColor, String header, String body, int strokePx
     ) {
