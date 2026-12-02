@@ -967,5 +967,33 @@ val sbrowserXCorePatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // Issue #16: Show SBrowserX Start Page shortcuts popup in SearchWindow when address bar is tapped (opt-in)
+        val swViewClass = "Lcom/sec/android/app/sbrowser/search_window/ui/SearchWindowViewImpl;"
+        findMethodOrThrow(
+            classType = swViewClass,
+            methodName = "onMainAdapterTypeChanged",
+            parameterTypes = listOf("Ljava/lang/Integer;"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onSearchWindowAdapterChanged(Ljava/lang/Object;Ljava/lang/Integer;)V
+            """.trimIndent(),
+        )
+
+        findMethodOrThrow(
+            classType = swViewClass,
+            methodName = "hasItems",
+            parameterTypes = emptyList(),
+            returnType = "Z",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->hasSearchWindowItems(Ljava/lang/Object;)Z
+                move-result p0
+                return p0
+            """.trimIndent(),
+        )
+
     }
 }

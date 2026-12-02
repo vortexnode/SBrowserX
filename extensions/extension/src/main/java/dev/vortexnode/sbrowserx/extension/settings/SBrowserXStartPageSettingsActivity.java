@@ -15,7 +15,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
-import android.widget.Switch;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -156,6 +156,19 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                 (btn, checked) -> {
                     SBrowserXPrefs.setStartPageTileFillEnabled(this, checked);
                     dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
+                });
+        scCard.addView(divider(night));
+        final View addrScDot = createTealDot();
+        addrScDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ADDR_BAR_SHORTCUTS)
+                ? View.VISIBLE : View.GONE);
+        addSwitchRow(scCard,
+                SBrowserXStrings.get(SBrowserXStrings.SP_ADDR_SHORTCUTS_TITLE),
+                SBrowserXStrings.get(SBrowserXStrings.SP_ADDR_SHORTCUTS_SUMMARY),
+                SBrowserXPrefs.isStartPageAddressBarShortcutsEnabled(this), night, textPrimary, textSecondary,
+                addrScDot,
+                (btn, checked) -> {
+                    SBrowserXPrefs.setStartPageAddressBarShortcutsEnabled(this, checked);
+                    addrScDot.setVisibility(View.GONE);
                 });
         scCard.addView(divider(night));
         boolean ruLang = SBrowserXStrings.getAppLang().startsWith("ru");
@@ -579,7 +592,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         sb.setMax(90);
         sb.setProgress(cur);
         SBrowserXSettingsActivity.styleOneUiSeekBar(sb, SBrowserXHooks.isBrowserNightMode(this));
-        sb.setPadding(0, dp(10), 0, 0);
+        sb.setPadding(dp(10), dp(10), dp(10), dp(4));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 tvVal.setText(p + "%");
@@ -621,7 +634,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         sb.setMax(24);
         sb.setProgress(cur - 48);
         SBrowserXSettingsActivity.styleOneUiSeekBar(sb, SBrowserXHooks.isBrowserNightMode(this));
-        sb.setPadding(0, dp(10), 0, 0);
+        sb.setPadding(dp(10), dp(10), dp(10), dp(4));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 int val = 48 + p;
@@ -664,7 +677,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         sb.setMax(240);
         sb.setProgress(cur);
         SBrowserXSettingsActivity.styleOneUiSeekBar(sb, SBrowserXHooks.isBrowserNightMode(this));
-        sb.setPadding(0, dp(10), 0, 0);
+        sb.setPadding(dp(10), dp(10), dp(10), dp(4));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
                 tvVal.setText(p + " dp");
@@ -705,7 +718,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         sb.setMax(80);
         sb.setProgress(curDim);
         SBrowserXSettingsActivity.styleOneUiSeekBar(sb, SBrowserXHooks.isBrowserNightMode(this));
-        sb.setPadding(0, dp(10), 0, 0);
+        sb.setPadding(dp(10), dp(10), dp(10), dp(4));
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -779,8 +792,27 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         return tvSum;
     }
 
+    private View createTealDot() {
+        View dot = new View(this);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.OVAL);
+        gd.setColor(0xFF00BFA5);
+        dot.setBackground(gd);
+        int sz = dp(7);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sz, sz);
+        lp.setMarginStart(dp(7));
+        dot.setLayoutParams(lp);
+        return dot;
+    }
+
     private void addSwitchRow(LinearLayout parent, String title, String summary, boolean checked, boolean night,
                               int textPrimary, int textSecondary, CompoundButton.OnCheckedChangeListener listener) {
+        addSwitchRow(parent, title, summary, checked, night, textPrimary, textSecondary, null, listener);
+    }
+
+    private void addSwitchRow(LinearLayout parent, String title, String summary, boolean checked, boolean night,
+                              int textPrimary, int textSecondary, View badgeDot,
+                              CompoundButton.OnCheckedChangeListener listener) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -788,11 +820,16 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
 
         LinearLayout textCol = new LinearLayout(this);
         textCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
         tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         tvTitle.setTextColor(textPrimary);
-        textCol.addView(tvTitle);
+        titleRow.addView(tvTitle);
+        if (badgeDot != null) titleRow.addView(badgeDot);
+        textCol.addView(titleRow);
 
         TextView tvSum = new TextView(this);
         tvSum.setText(summary);
@@ -802,8 +839,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         textCol.addView(tvSum);
         row.addView(textCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        Switch sw = new Switch(this);
-        SBrowserXSettingsActivity.styleOneUiBlueSwitch(sw, night);
+        CompoundButton sw = SBrowserXSettingsActivity.createOneUiSwitch(this, night);
         sw.setChecked(checked);
         sw.setOnCheckedChangeListener(listener);
         row.addView(sw);

@@ -83,6 +83,10 @@ public final class SBrowserXStrings {
     public static final String TEXT_REFLOW_TITLE = "text_reflow_title";
     public static final String TEXT_REFLOW_SUMMARY = "text_reflow_summary";
     public static final String DARK_FORCE_LIGHT_TITLE = "dark_force_light_title";
+    public static final String AUTO_HIGH_CONTRAST_TITLE = "auto_high_contrast_title";
+    public static final String AUTO_HIGH_CONTRAST_SUMMARY = "auto_high_contrast_summary";
+    public static final String SP_ADDR_SHORTCUTS_TITLE = "sp_addr_shortcuts_title";
+    public static final String SP_ADDR_SHORTCUTS_SUMMARY = "sp_addr_shortcuts_summary";
     public static final String DARK_FORCE_LIGHT_SUMMARY = "dark_force_light_summary";
     public static final String LAYOUT_TRANSPARENCY_TITLE = "layout_transparency_title";
     public static final String COMPACT_AI_BTN_TITLE = "compact_ai_btn_title";
@@ -517,6 +521,10 @@ public final class SBrowserXStrings {
         putOne("en", TEXT_REFLOW_TITLE, "Text reflow on zoom (Opera-style)");
         putOne("en", TEXT_REFLOW_SUMMARY, "Automatically wraps text to screen width after pinch-to-zoom on mobile websites");
         putOne("en", DARK_FORCE_LIGHT_TITLE, "Force dark mode on light websites");
+        putOne("en", AUTO_HIGH_CONTRAST_TITLE, "Auto high contrast in dark mode");
+        putOne("en", AUTO_HIGH_CONTRAST_SUMMARY, "Automatically enable high contrast in dark mode and turn it off in light mode");
+        putOne("en", SP_ADDR_SHORTCUTS_TITLE, "Shortcuts in address bar");
+        putOne("en", SP_ADDR_SHORTCUTS_SUMMARY, "Show SBrowserX Start Page shortcuts popup when tapping the address bar");
         putOne("en", DARK_FORCE_LIGHT_SUMMARY, "Darken websites automatically when they do not have a native dark theme");
         putOne("ru", EXT_DL_IMAGES_TITLE, "Скачивать и картинки через менеджер");
         putOne("ru", EXT_DL_IMAGES_SUMMARY, "ВКЛ: всё (включая картинки) идёт в сторонний менеджер. ВЫКЛ: картинки сохраняет сам браузер");
@@ -525,6 +533,10 @@ public final class SBrowserXStrings {
         putOne("ru", TEXT_REFLOW_TITLE, "Перенос текста при зуме (как в Opera)");
         putOne("ru", TEXT_REFLOW_SUMMARY, "Автоматически подгоняет ширину текста под экран после масштабирования щипком");
         putOne("ru", DARK_FORCE_LIGHT_TITLE, "Красить светлые сайты принудительно");
+        putOne("ru", AUTO_HIGH_CONTRAST_TITLE, "Высокая контрастность в тёмном режиме");
+        putOne("ru", AUTO_HIGH_CONTRAST_SUMMARY, "Автоматически включать в тёмном режиме и отключать в светлом");
+        putOne("ru", SP_ADDR_SHORTCUTS_TITLE, "Ярлыки в адресной строке");
+        putOne("ru", SP_ADDR_SHORTCUTS_SUMMARY, "Показывать ярлыки стартовой страницы при нажатии на адресную строку");
         putOne("ru", DARK_FORCE_LIGHT_SUMMARY, "Принудительно красить сайты в тёмный, если у них нет своей тёмной темы");
         putOne("uk", EXT_DL_IMAGES_TITLE, "Завантажувати й картинки через менеджер");
         putOne("uk", EXT_DL_IMAGES_SUMMARY, "УВІМК: усе (включно з картинками) йде у сторонній менеджер. ВИМК: картинки зберігає браузер");
@@ -533,6 +545,10 @@ public final class SBrowserXStrings {
         putOne("uk", TEXT_REFLOW_TITLE, "Перенесення тексту при зумі (як в Opera)");
         putOne("uk", TEXT_REFLOW_SUMMARY, "Автоматично підганяє ширину тексту під екран після масштабування щипком");
         putOne("uk", DARK_FORCE_LIGHT_TITLE, "Примусово затемнювати світлі сайти");
+        putOne("uk", AUTO_HIGH_CONTRAST_TITLE, "Висока контрастність у темному режимі");
+        putOne("uk", AUTO_HIGH_CONTRAST_SUMMARY, "Автоматично вмикати у темному режимі та вимикати у світлому");
+        putOne("uk", SP_ADDR_SHORTCUTS_TITLE, "Ярлики в адресному рядку");
+        putOne("uk", SP_ADDR_SHORTCUTS_SUMMARY, "Показувати ярлики стартової сторінки під час натискання на адресний рядок");
         putOne("uk", DARK_FORCE_LIGHT_SUMMARY, "Примусово перефарбовувати сайти в темний, якщо вони не мають власної темної теми");
         for (String lang : new String[] {"es", "pt", "de", "fr", "it", "pl", "tr", "ar", "hi", "zh", "ja", "ko"}) {
             putOne(lang, EXT_DL_IMAGES_TITLE, "Also forward images to downloader");
@@ -544,6 +560,91 @@ public final class SBrowserXStrings {
             putOne(lang, DARK_FORCE_LIGHT_TITLE, "Force dark mode on light websites");
             putOne(lang, DARK_FORCE_LIGHT_SUMMARY, "Darken websites automatically when they do not have a native dark theme");
         }
+        // v1.4.4 localized strings (all remaining 17 locales; en/ru/uk already defined above)
+        putOne("es", AUTO_HIGH_CONTRAST_TITLE, "Alto contraste automático en modo oscuro");
+        putOne("es", AUTO_HIGH_CONTRAST_SUMMARY, "Activar automáticamente en modo oscuro y desactivar en modo claro");
+        putOne("es", SP_ADDR_SHORTCUTS_TITLE, "Accesos directos en la barra de direcciones");
+        putOne("es", SP_ADDR_SHORTCUTS_SUMMARY, "Mostrar los accesos directos de la página de inicio al tocar la barra de direcciones");
+
+        putOne("pt", AUTO_HIGH_CONTRAST_TITLE, "Alto contraste automático no modo escuro");
+        putOne("pt", AUTO_HIGH_CONTRAST_SUMMARY, "Ativar automaticamente no modo escuro e desativar no modo claro");
+        putOne("pt", SP_ADDR_SHORTCUTS_TITLE, "Atalhos na barra de endereços");
+        putOne("pt", SP_ADDR_SHORTCUTS_SUMMARY, "Mostrar atalhos da página inicial ao tocar na barra de endereços");
+
+        putOne("de", AUTO_HIGH_CONTRAST_TITLE, "Automatischer hoher Kontrast im Dunkelmodus");
+        putOne("de", AUTO_HIGH_CONTRAST_SUMMARY, "Im Dunkelmodus automatisch aktivieren und im Hellmodus deaktivieren");
+        putOne("de", SP_ADDR_SHORTCUTS_TITLE, "Verknüpfungen in der Adressleiste");
+        putOne("de", SP_ADDR_SHORTCUTS_SUMMARY, "Startseiten-Verknüpfungen beim Tippen auf die Adressleiste anzeigen");
+
+        putOne("fr", AUTO_HIGH_CONTRAST_TITLE, "Contraste élevé auto en mode sombre");
+        putOne("fr", AUTO_HIGH_CONTRAST_SUMMARY, "Activer automatiquement en mode sombre et désactiver en mode clair");
+        putOne("fr", SP_ADDR_SHORTCUTS_TITLE, "Raccourcis dans la barre d'adresse");
+        putOne("fr", SP_ADDR_SHORTCUTS_SUMMARY, "Afficher les raccourcis de la page de démarrage lors d'un appui sur la barre d'adresse");
+
+        putOne("it", AUTO_HIGH_CONTRAST_TITLE, "Contrasto elevato auto in modalità scura");
+        putOne("it", AUTO_HIGH_CONTRAST_SUMMARY, "Attiva automaticamente in modalità scura e disattiva in modalità chiara");
+        putOne("it", SP_ADDR_SHORTCUTS_TITLE, "Scorciatoie nella barra degli indirizzi");
+        putOne("it", SP_ADDR_SHORTCUTS_SUMMARY, "Mostra le scorciatoie della pagina iniziale al tocco della barra degli indirizzi");
+
+        putOne("pl", AUTO_HIGH_CONTRAST_TITLE, "Auto wysoki kontrast w trybie ciemnym");
+        putOne("pl", AUTO_HIGH_CONTRAST_SUMMARY, "Automatycznie włączaj w trybie ciemnym i wyłączaj w trybie jasnym");
+        putOne("pl", SP_ADDR_SHORTCUTS_TITLE, "Skróty w pasku adresu");
+        putOne("pl", SP_ADDR_SHORTCUTS_SUMMARY, "Pokazuj skróty strony startowej po dotknięciu paska adresu");
+
+        putOne("tr", AUTO_HIGH_CONTRAST_TITLE, "Karanlık modda otomatik yüksek kontrast");
+        putOne("tr", AUTO_HIGH_CONTRAST_SUMMARY, "Karanlık modda otomatik etkinleştir ve açık modda kapat");
+        putOne("tr", SP_ADDR_SHORTCUTS_TITLE, "Adres çubuğunda kısayollar");
+        putOne("tr", SP_ADDR_SHORTCUTS_SUMMARY, "Adres çubuğuna dokunulduğunda başlangıç sayfası kısayollarını göster");
+
+        putOne("ar", AUTO_HIGH_CONTRAST_TITLE, "تباين عالٍ تلقائي في الوضع الداكن");
+        putOne("ar", AUTO_HIGH_CONTRAST_SUMMARY, "تفعيل التباين العالي تلقائياً في الوضع الداكن وإيقافه في الوضع الفاتح");
+        putOne("ar", SP_ADDR_SHORTCUTS_TITLE, "اختصارات في شريط العنوان");
+        putOne("ar", SP_ADDR_SHORTCUTS_SUMMARY, "إظهار اختصارات الصفحة الرئيسية عند النقر على شريط العنوان");
+
+        putOne("fa", AUTO_HIGH_CONTRAST_TITLE, "کنتراست بالای خودکار در حالت تاریک");
+        putOne("fa", AUTO_HIGH_CONTRAST_SUMMARY, "فعال‌سازی خودکار در حالت تاریک و غیرفعال‌سازی در حالت روشن");
+        putOne("fa", SP_ADDR_SHORTCUTS_TITLE, "میانبرها در نوار آدرس");
+        putOne("fa", SP_ADDR_SHORTCUTS_SUMMARY, "نمایش میانبرهای صفحه شروع هنگام لمس نوار آدرس");
+
+        putOne("hi", AUTO_HIGH_CONTRAST_TITLE, "डार्क मोड में ऑटो हाई कॉन्ट्रास्ट");
+        putOne("hi", AUTO_HIGH_CONTRAST_SUMMARY, "डार्क मोड में अपने आप चालू करें और लाइट मोड में बंद करें");
+        putOne("hi", SP_ADDR_SHORTCUTS_TITLE, "एड्रेस बार में शॉर्टकट");
+        putOne("hi", SP_ADDR_SHORTCUTS_SUMMARY, "एड्रेस बार पर टैप करने पर स्टार्ट पेज के शॉर्टकट दिखाएं");
+
+        putOne("zh", AUTO_HIGH_CONTRAST_TITLE, "深色模式自动高对比度");
+        putOne("zh", AUTO_HIGH_CONTRAST_SUMMARY, "深色模式下自动开启，浅色模式下自动关闭");
+        putOne("zh", SP_ADDR_SHORTCUTS_TITLE, "地址栏快捷方式");
+        putOne("zh", SP_ADDR_SHORTCUTS_SUMMARY, "点击地址栏时显示起始页快捷方式弹窗");
+
+        putOne("ja", AUTO_HIGH_CONTRAST_TITLE, "ダークモード時の自動ハイコントラスト");
+        putOne("ja", AUTO_HIGH_CONTRAST_SUMMARY, "ダークモードで自動的にオン、ライトモードでオフにします");
+        putOne("ja", SP_ADDR_SHORTCUTS_TITLE, "アドレスバーのショートカット");
+        putOne("ja", SP_ADDR_SHORTCUTS_SUMMARY, "アドレスバーをタップしたときにスタートページのショートカットを表示");
+
+        putOne("ko", AUTO_HIGH_CONTRAST_TITLE, "다크 모드 자동 고대비");
+        putOne("ko", AUTO_HIGH_CONTRAST_SUMMARY, "다크 모드에서 자동으로 켜고 라이트 모드에서 끕니다");
+        putOne("ko", SP_ADDR_SHORTCUTS_TITLE, "주소창 바로가기");
+        putOne("ko", SP_ADDR_SHORTCUTS_SUMMARY, "주소창을 누르면 시작 페이지 바로가기 팝업 표시");
+
+        putOne("id", AUTO_HIGH_CONTRAST_TITLE, "Kontras tinggi otomatis di mode gelap");
+        putOne("id", AUTO_HIGH_CONTRAST_SUMMARY, "Aktifkan otomatis di mode gelap dan matikan di mode terang");
+        putOne("id", SP_ADDR_SHORTCUTS_TITLE, "Pintasan di bilah alamat");
+        putOne("id", SP_ADDR_SHORTCUTS_SUMMARY, "Tampilkan pintasan halaman awal saat mengetuk bilah alamat");
+
+        putOne("vi", AUTO_HIGH_CONTRAST_TITLE, "Tự động tương phản cao ở chế độ tối");
+        putOne("vi", AUTO_HIGH_CONTRAST_SUMMARY, "Tự động bật ở chế độ tối và tắt ở chế độ sáng");
+        putOne("vi", SP_ADDR_SHORTCUTS_TITLE, "Lối tắt trên thanh địa chỉ");
+        putOne("vi", SP_ADDR_SHORTCUTS_SUMMARY, "Hiển thị lối tắt trang bắt đầu khi chạm vào thanh địa chỉ");
+
+        putOne("nl", AUTO_HIGH_CONTRAST_TITLE, "Automatisch hoog contrast in donkere modus");
+        putOne("nl", AUTO_HIGH_CONTRAST_SUMMARY, "Automatisch inschakelen in donkere modus en uitschakelen in lichte modus");
+        putOne("nl", SP_ADDR_SHORTCUTS_TITLE, "Snelkoppelingen in adresbalk");
+        putOne("nl", SP_ADDR_SHORTCUTS_SUMMARY, "Toon startpagina-snelkoppelingen bij tikken op de adresbalk");
+
+        putOne("sw", AUTO_HIGH_CONTRAST_TITLE, "Utofautishaji wa juu otomatiki kwenye giza");
+        putOne("sw", AUTO_HIGH_CONTRAST_SUMMARY, "Washa kiotomatiki kwenye hali ya giza na zima kwenye mwanga");
+        putOne("sw", SP_ADDR_SHORTCUTS_TITLE, "Njia za mkato kwenye upau wa anwani");
+        putOne("sw", SP_ADDR_SHORTCUTS_SUMMARY, "Onyesha njia za mkato za ukurasa wa mwanzo unapogusa upau wa anwani");
         putOne("en", LAYOUT_TRANSPARENCY_TITLE, "Panel & address bar translucency");
         putOne("en", COMPACT_AI_BTN_TITLE, "Compact bar button (replaces Samsung AI)");
         putOne("ru", LAYOUT_TRANSPARENCY_TITLE, "Прозрачность и размытие панелей");

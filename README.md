@@ -141,7 +141,7 @@ Every patch is modular and selectable inside **Morphe Manager**. Tap any categor
 
 - **Native Architecture & Edge-to-Edge Compact Mode:** Rebuilt from the ground up directly inside the browser's native layer for instant zero-flicker startup, zero `null` errors, clean history, and seamless edge-to-edge wallpapers in Compact Mode with zero top/bottom white bars.
 - **Weather Widget (3 Styles + Tap to Refresh):** Choose between **Standard**, **Compact** (single-line pill), or **Large (Hero)** with oversized temperature and weather description powered by free **Open-Meteo**. Tap the widget in any style to refresh immediately.
-- **Full Grid, Glass & Startup Control:** Reorder shortcuts (`← / →` on long press), toggle **Fill tile with icon** or **Hide shortcut labels**, adjust tile size, vertical offset, and glass opacity with live sliders, place `+` and `⚙` in any of the 4 corners (or hide them completely), and choose whether startup resumes your last tab or opens a clean Start Page.
+- **Full Grid, Glass & Startup Control:** Reorder shortcuts (`← / →` on long press), toggle **Fill tile with icon** or **Hide shortcut labels**, adjust tile size, vertical offset, and glass opacity with live sliders, place `+` and `⚙` in any of the 4 corners (or hide them completely), choose whether startup resumes your last tab or opens a clean Start Page, and optionally enable **Shortcuts in address bar** (off by default) to show your Start Page shortcuts at the top when tapping the address bar.
 
 <table>
   <tr>
@@ -193,7 +193,7 @@ Every patch is modular and selectable inside **Morphe Manager**. Tap any categor
 <br />
 
 - **Frosted Glass Toolbars & Menus:** Independent blur and transparency sliders for the bottom bar, address bar, and compact floating pill, with matching glass styling across the **More** menu and **Add-ons** popup.
-- **Fixed Manual Website Dark Mode & Logo Protection:** Switching individual websites between Light and Dark mode from the side popup menu now responds instantly in both browser themes, while smart icon protection keeps small icons, logos, and avatars from inverting.
+- **Native Chromium Dark Mode & True AMOLED (`v1.4.4`):** Disables Samsung's tinted dark shader (VAX) and dimming veil (NightDim) at the engine level and switches directly to native Chromium Blink CIELAB dark mode. Native dark websites load with zero white flash and accurate colors, light websites darken cleanly with built-in icon/logo protection, manual Light/Dark switching from the `...` menu works live, and an optional standalone patch **Dark Mode: Auto High Contrast** (off by default) is available.
 - **AMOLED Black Mode (Experimental):** Optional pure `#000000` surfaces in Dark Mode (marked *Experimental* across Settings while further device-specific polish continues).
 - **Unlock Compact Layout:** Floating Compact bottom bar with edge-to-edge Start Page wallpaper, clean address pill, and customizable extra toolbar button.
 
