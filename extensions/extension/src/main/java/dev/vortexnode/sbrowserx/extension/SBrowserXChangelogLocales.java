@@ -1,22 +1,121 @@
 package dev.vortexnode.sbrowserx.extension;
 
 /**
- * Localized changelog & first-install welcome strings for SBrowserX (20 languages).
+ * Localized changelog, collapsible version history & first-install welcome strings for SBrowserX (20 languages).
  */
 public final class SBrowserXChangelogLocales {
     private SBrowserXChangelogLocales() {}
+
+    public static String getHistoryTitle(String lang) {
+        if (lang == null) lang = "en";
+        switch (lang) {
+            case "ru": return "История предыдущих версий (нажмите, чтобы раскрыть)";
+            case "uk": return "Історія попередніх версій (натисніть, щоб розгорнути)";
+            case "es": return "Historial de versiones anteriores (toca para desplegar)";
+            case "pt": return "Histórico de versões anteriores (toque para expandir)";
+            case "de": return "Verlauf früherer Versionen (zum Aufklappen tippen)";
+            case "fr": return "Historique des versions précédentes (appuyer pour déplier)";
+            case "it": return "Cronologia versioni precedenti (tocca per espandere)";
+            case "pl": return "Historia poprzednich wersji (dotknij, aby rozwinąć)";
+            case "tr": return "Önceki sürümlerin geçmişi (genişletmek için dokunun)";
+            case "ar": return "سجل الإصدارات السابقة (اضغط للتوسيع)";
+            case "fa": return "تاریخچه نسخه‌های قبلی (برای باز شدن ضربه بزنید)";
+            case "hi": return "पिछले संस्करणों का इतिहास (खोलने के लिए टैप करें)";
+            case "zh": return "历史版本记录（点击展开）";
+            case "ja": return "過去のバージョン履歴（タップで展開）";
+            case "ko": return "이전 버전 기록 (탭하여 펼치기)";
+            case "id": return "Riwayat versi sebelumnya (ketuk untuk membuka)";
+            case "vi": return "Lịch sử các phiên bản trước (chạm để mở rộng)";
+            case "nl": return "Geschiedenis van eerdere versies (tik om uit te klappen)";
+            case "sw": return "Historia ya matoleo yaliyopita (gusa kufungua)";
+            default: return "Previous versions (tap to expand)";
+        }
+    }
+
+    public static String[][] getHistory(String lang) {
+        if ("ru".equals(lang)) {
+            return new String[][] {
+                {
+                    "v1.4.4",
+                    "Нативный тёмный режим Chromium, ярлыки в адресной строке и One UI 8",
+                    "• Нативный тёмный режим Chromium Blink CIELAB без тонированного шейдера Samsung (VAX) и вуали NightDim + чистый AMOLED #000000.\n• Встроена защита иконок и логотипов прямо в патч тёмного режима.\n• Добавлены ярлыки стартовой в адресной строке (выкл по умолчанию) и опциональный патч Dark Mode: Auto High Contrast.\n• Нативные тумблеры One UI 8, исправленные ползунки и новая логика бирюзовых точек.\n• Закрыты issues: #12, #14, #16, #17, #20."
+                },
+                {
+                    "v1.4.3",
+                    "Режим чтения в Custom Tabs и умный блюр",
+                    "• Полноценный режим чтения во встроенных вкладках (Telegram, WhatsApp, Discord, Gmail и др.) с матовой панелью One UI.\n• Мгновенный запуск с чистой стартовой страницы без мигания прошлого сайта.\n• Двухстрочные подписи ярлыков и автоматический плотный фон меню «...» на устройствах без аппаратного размытия."
+                },
+                {
+                    "v1.4.2",
+                    "Ручной переключатель темы сайтов и стабильность стартовой",
+                    "• Исправлено мгновенное переключение «Светлый/Тёмный» из меню «...» и добавлена защита логотипов в тёмной теме.\n• Улучшена читаемость панели «Дополнения» и работа с фоном."
+                },
+                {
+                    "v1.4.1",
+                    "Нативная стартовая страница и 3 стиля погоды",
+                    "• Полностью нативная стартовая страница без мигания с бесшовными обоями в компактном режиме.\n• 3 стиля виджета погоды Open-Meteo, живые ползунки размера плиток, отступа и прозрачности стекла."
+                }
+            };
+        }
+        if ("uk".equals(lang)) {
+            return new String[][] {
+                {
+                    "v1.4.4",
+                    "Нативний темний режим Chromium, ярлики в адресному рядку та One UI 8",
+                    "• Нативний темний режим Chromium Blink CIELAB без шейдера Samsung (VAX) і NightDim + чистий AMOLED #000000.\n• Захист іконок вбудовано в основний патч темного режиму.\n• Ярлики в адресному рядку, опціональний патч Dark Mode: Auto High Contrast і системні перемикачі One UI 8.\n• Закрито issues: #12, #14, #16, #17, #20."
+                },
+                {
+                    "v1.4.3",
+                    "Режим читання в Custom Tabs і розумне розмиття",
+                    "• Режим читання у вбудованих вкладках (Telegram, WhatsApp, Discord тощо) із панеллю One UI.\n• Миттєвий чистий старт, дворядкові назви ярликів та щільний фон меню без апаратного розмиття."
+                },
+                {
+                    "v1.4.2",
+                    "Перемикач теми сайтів і стабільність",
+                    "• Миттєве перемикання «Світлий/Темний» у меню «...» та захист іконок у темній темі."
+                },
+                {
+                    "v1.4.1",
+                    "Нативна стартова сторінка і 3 стилі погоди",
+                    "• Повністю нативна стартова без спалахів, 3 стилі погоди Open-Meteo та живі повзунки налаштування."
+                }
+            };
+        }
+        return new String[][] {
+            {
+                "v1.4.4",
+                "Native Chromium Dark Mode, Address Bar Shortcuts & One UI 8",
+                "• Native Chromium Blink CIELAB dark mode without Samsung's VAX tint or NightDim veil + True #000000 AMOLED.\n• Built-in icon and logo protection merged directly into the dark mode patch.\n• Optional Start Page shortcuts in the address bar, standalone Dark Mode: Auto High Contrast patch, native One UI 8 switches, and reworked turquoise 'New' dots.\n• Closed issues: #12, #14, #16, #17, #20."
+            },
+            {
+                "v1.4.3",
+                "Custom Tabs Reader Mode & Smart Blur Fallback",
+                "• Full Reader Mode inside in-app Custom Tabs (Telegram, WhatsApp, Discord, Gmail, etc.) with a One UI frosted-glass dock.\n• Instant Clean Start Page on cold launch, 2-line wrapping shortcut labels, and automatic solid menu fallback on devices without hardware window blur."
+            },
+            {
+                "v1.4.2",
+                "Live Site Theme Toggle & Extensions Polish",
+                "• Instant Light/Dark switching from the ... menu, logo protection in Dark Mode, and improved Extensions popup contrast."
+            },
+            {
+                "v1.4.1",
+                "Native Start Page & 3 Weather Widget Styles",
+                "• Full-native zero-flicker Start Page with edge-to-edge Compact Mode wallpapers, 3 Open-Meteo weather styles, and live tile/offset/glass sliders."
+            }
+        };
+    }
 
     public static String[] get(String lang) {
         if (lang == null) lang = "en";
         switch (lang) {
             case "ru": return new String[] {
                 "Что нового в SBrowserX",
-                "★ Нативный тёмный режим Chromium и чистый AMOLED",
-                "Эта задача долго не поддавалась: несколько прошлых попыток упирались во внутреннюю логику движка Samsung, и на поиск решения ушло немало времени. Но в итоге мне удалось разобраться в устройстве движка браузера и найти чистое архитектурное решение прямо на его уровне:\n• Отключён тонированный шейдер Samsung (VAX) и затемняющая вуаль (NightDim), а вместо них включён родной тёмный режим Chromium Blink CIELAB.\n• Сайты со своей тёмной темой загружаются сразу в нативном виде без белых вспышек и искажения фирменных цветов.\n• Светлые сайты аккуратно затемняются без красного оттенка, тусклых картинок и перекрашивания иконок и логотипов (защита иконок теперь встроена напрямую в патч тёмного режима, лишний дубль убран из списка патчей).\n• Полностью работает чистый чёрный режим AMOLED #000000 для сайтов и ручное переключение «Светлый/Тёмный» через меню «...». Устаревший переключатель принудительной покраски сайтов скрыт за ненадобностью.",
-                "Новые функции",
-                "Ярлыки стартовой страницы в адресной строке\n• Добавил отдельный тумблер «Ярлыки в адресной строке» в настройках стартовой страницы SBrowserX (по умолчанию выключен). При тапе по адресной строке сверху появляется аккуратная прокручиваемая карточка с вашими ярлыками; как только начинаете печатать, она уступает место подсказкам поиска, а при стирании текста сразу возвращается.\n\nАвтоматическая высокая контрастность в тёмном режиме\n• Вынес в отдельный опциональный патч Dark Mode: Auto High Contrast (по умолчанию выключен). Он автоматически включает режим высокой контрастности при переходе на тёмную тему и выключает в светлой, а оба переключателя аккуратно объединены в один блок One UI.",
-                "Интерфейс One UI и закрытые issues",
-                "Нативные переключатели и ползунки One UI 8\n• Перевёл все экраны настроек SBrowserX на системные тумблеры One UI 8 и исправил обрезанные ползунки на всех слайдерах.\n\nНовая логика бирюзовых точек («Новое»)\n• Переработал индикаторы новых настроек: бирюзовая точка больше не исчезает от простого пролистывания или открытия раздела. Теперь она пропадает только после того, как вы измените состояние самой настройки, либо по истечении заданного числа дней.\n\nРешённые задачи на GitHub\n• В этом обновлении решены и закрываются issues: #12, #14, #16, #17, #20.",
+                "★ Стартовая страница, строка поиска, погода и обои Samsung",
+                "Верхняя поисковая строка в стандартном макете\n• Починил пропавшую поисковую строку на фирменной стартовой странице SBrowserX, когда выбран стандартный макет (адресная строка сверху): теперь между погодой и ярлыками отображается аккуратная стеклянная строка поиска в стиле One UI, которая по тапу сразу открывает ввод адреса.\n\nПереключение на стоковую стартовую Samsung\n• Добавил в раздел «Домашняя страница» живой тумблер «Фирменная стартовая SBrowserX». Выключаете его, и в 1 тап возвращается родная стартовая страница Samsung вместе с её настройками (и по шестерёнке в «Домашней странице», и по кнопке на самой стартовой). Обратно можно вернуться так же в 1 тап.\n\nОбои и цвета Samsung для фирменной стартовой SBrowserX\n• Добавил «Обои и цвета Samsung» прямо в «Источник обоев» фирменной стартовой страницы SBrowserX: теперь можно выбирать любые фоны из встроенной галереи Samsung («Рекомендуемые» и «Цвета») и использовать их вместе с ярлыками, погодой и стеклом SBrowserX.\n\nПрогноз по часам и по дням в крупном виджете погоды\n• Добавил в настройки виджета погоды пункт «Прогноз (крупный виджет)»: когда выбран крупный макет (Hero), можно включить прогноз по часам, по дням, оба сразу или оставить только текущую погоду.",
+                "Стабильность расширений, светлая тема и улучшения",
+                "Исправление вылета при обновлении расширений\n• Устранил критический краш браузера при фоновом автообновлении расширений из Chrome Web Store (например, uBlock Origin Lite и др.): теперь обновления расширений скачиваются и применяются штатно без вылетов.\n\nПолировка светлой темы, статус-бара и компактного макета\n• Вернул блюр статус-бара при вводе адреса в компактном режиме, починил бесшовное отображение обоев и AMOLED на панели навигации (и на кнопках, и на жестах), исправил контраст значков статус-бара во всех 3 макетах на стартовой и на сайтах, а также поднял читаемость светлого молочного стекла в панелях, боковом меню и окне «Дополнения» поверх тёмных обоев.\n\nЯрлыки в адресной строке и история версий\n• По нажатию на ярлык в выпадающей карточке адресной строки режим ввода URL, блюр и клавиатура теперь закрываются автоматически. Ниже в этом окне добавил сворачиваемую историю прошлых версий (v1.4.4..v1.4.1).",
+                "Решённые issues на GitHub",
+                "• В этом обновлении решены и закрываются issues: #16, #18, #19, #23.",
                 "От автора проекта",
                 "SBrowserX разрабатывается и поддерживается полностью бесплатно, своими силами и в свободное время. Буду очень благодарен за понимание и терпение, если на исправления или новые идеи уходит чуть больше времени.\n\nЕсли вы нашли ошибку или хотите предложить новую функцию, лучше всего писать в Issues на GitHub: в соцсетях и чатах приходит слишком много уведомлений, поэтому там легко что-то упустить. Спасибо, что пользуетесь SBrowserX и помогаете делать его лучше! 😊",
                 "Спасибо, всё понятно",
@@ -24,250 +123,250 @@ public final class SBrowserXChangelogLocales {
             };
             case "uk": return new String[] {
                 "Що нового в SBrowserX",
-                "★ Нативний темний режим Chromium і чистий AMOLED",
-                "Ця задача довго не піддавалась: кілька попередніх спроб упиралися у внутрішню логіку рушія Samsung, і на пошук рішення пішло чимало часу. Але зрештою мені вдалося розібратися в роботі рушія браузера та знайти чисте архітектурне рішення:\n• Вимкнено тонований шейдер Samsung (VAX) і затемнювальну вуаль (NightDim), натомість увімкнено рідний темний режим Chromium Blink CIELAB.\n• Сайти зі своєю темною темою завантажуються відразу нативно без білих спалахів і спотворення кольорів.\n• Світлі сайти охайно затемнюються без червоного відтінку, тьмяних зображень та інверсії іконок і логотипів (захист іконок тепер вбудовано напряму в патч темного режиму).\n• Працює чистий чорний режим AMOLED #000000 для сайтів і ручне перемикання «Світлий/Темний» у меню «...». Застарілий перемикач примусового фарбування сайтів приховано.",
-                "Нові функції",
-                "Ярлики стартової сторінки в адресному рядку\n• Додав окремий перемикач «Ярлики в адресному рядку» в налаштуваннях стартової сторінки (вимкнено за замовчуванням). При натисканні на адресний рядок зверху відкривається картка з вашими ярликами, яка ховається під час введення тексту.\n\nАвтоматична висока контрастність у темному режимі\n• Виніс в окремий опціональний патч Dark Mode: Auto High Contrast (вимкнено за замовчуванням). Автоматично вмикає високу контрастність у темній темі та вимикає у світлій, обидва перемикачі об'єднані в один блок One UI.",
-                "Інтерфейс One UI та закриті issues",
-                "Нативні перемикачі й повзунки One UI 8\n• Перевів усі екрани налаштувань SBrowserX на системні перемикачі One UI 8 і виправив обрізані повзунки.\n\nНова логіка бірюзових точок («Нове»)\n• Бірюзова точка більше не зникає від звичайного прокручування чи відкриття розділу. Тепер вона зникає лише після зміни самої настройки або після завершення заданої кількості днів.\n\nВирішені задачі на GitHub\n• У цьому оновленні вирішено та закриваються issues: #12, #14, #16, #17, #20.",
+                "★ Стартова сторінка, рядок пошуку, погода та шпалери Samsung",
+                "• Повернув скляний рядок пошуку One UI на фірмовій стартовій сторінці SBrowserX у стандартному верхньому макеті.\n• Додав у «Домашню сторінку» живий перемикач «Фірмова стартова SBrowserX» для миттєвого повернення рідної стартової Samsung.\n• Додав «Шпалери та кольори Samsung» у джерела шпалер фірмової стартової сторінки SBrowserX.\n• Додав погодинний і денний прогноз у великому віджеті погоди (Hero) з вибором у налаштуваннях.",
+                "Стабільність розширень, світла тема та покращення",
+                "• Виправив критичний збій браузера під час фонового оновлення розширень із Chrome Web Store (зокрема uBlock Origin Lite).\n• Повернув розмиття статус-бара в компактному режимі, виправив безшовну панель навігації (шпалери та AMOLED), контраст іконок статус-бара та читабельність світлого скла панелей, меню та вікна «Доповнення».\n• Автозакриття адресного рядка після натискання ярлика та розгортувана історія версій нижче.",
+                "Вирішені issues на GitHub",
+                "• У цьому оновленні вирішено та закрито issues: #16, #18, #19, #23.",
                 "Від автора проєкту",
-                "SBrowserX розробляється і підтримується повністю безкоштовно, власними силами й у вільний час. Буду дуже вдячний за розуміння і терпіння.\n\nЯкщо ви знайшли помилку або маєте пропозицію, найкраще писати в Issues на GitHub. Дякую, що користуєтесь SBrowserX! 😊",
-                "Дякую, усе зрозуміло",
+                "SBrowserX розробляється та підтримується повністю безкоштовно, власними силами й у вільний час. Буду вдячний за розуміння і терпіння.\n\nЯкщо знайшли помилку або маєте ідею, найкраще писати в Issues на GitHub. Дякую, що користуєтеся SBrowserX! 😊",
+                "Дякую, все зрозуміло",
                 "↓ Прогорніть список до кінця",
             };
             case "es": return new String[] {
                 "Novedades en SBrowserX",
-                "★ Modo oscuro nativo de Chromium y AMOLED puro",
-                "Este problema me costó bastante resolver porque los intentos anteriores chocaban con la lógica interna del motor de Samsung. Al final logré entender el motor del navegador y aplicar una solución limpia:\n• Desactivado el sombreado teñido de Samsung (VAX) y la capa tenue (NightDim) para usar el modo oscuro nativo Chromium Blink CIELAB.\n• Los sitios con tema oscuro propio cargan de forma nativa sin destellos blancos ni colores alterados.\n• Los sitios claros se oscurecen limpiamente sin tinte rojizo, imágenes opacas ni iconos invertidos.\n• AMOLED puro #000000 y el cambio manual Claro/Oscuro en el menú ... funcionan por completo; el interruptor antiguo fue ocultado.",
-                "Nuevas funciones",
-                "Accesos directos en la barra de direcciones\n• Añadí un interruptor en los ajustes de la página de inicio (desactivado por defecto) para mostrar tus accesos directos arriba al tocar la barra de direcciones.\n\nAlto contraste automático en modo oscuro\n• Disponible como parche opcional Dark Mode: Auto High Contrast (desactivado por defecto) en una sola tarjeta One UI.",
-                "Interfaz One UI e issues resueltas",
-                "• Cambié todos los ajustes de SBrowserX a interruptores nativos de One UI 8 y corregí los deslizadores cortados.\n• Los puntos turquesa de «Nuevo» ya no desaparecen al desplazarte o abrir un menú: solo se quitan al cambiar el ajuste o al cumplirse los días configurados.\n• Issues resueltas y cerradas en GitHub: #12, #14, #16, #17, #20.",
-                "Del autor del proyecto",
-                "SBrowserX se desarrolla y mantiene de forma totalmente gratuita y en mi tiempo libre. Gracias por tu paciencia y comprensión. Para errores o sugerencias, abre una issue en GitHub. ¡Gracias por usar SBrowserX! 😊",
-                "Gracias, entendido",
+                "★ Página de inicio SBrowserX, barra de búsqueda, clima y fondos Samsung",
+                "• Restauré la barra de búsqueda en la Página de inicio de SBrowserX para el diseño estándar superior.\n• Añadí un interruptor en Página de inicio para volver a la página de inicio original de Samsung en un toque.\n• Añadí 'Fondos y colores de Samsung' como fuente para la Página de inicio de SBrowserX.\n• Añadí pronóstico por horas y por días en el widget de clima grande (Hero), configurable en ajustes.",
+                "Estabilidad de extensiones, tema claro y mejoras",
+                "• Corregí un cierre crítico al actualizar extensiones de Chrome Web Store en segundo plano (como uBlock Origin Lite).\n• Restauré el desenfoque de la barra de estado en modo compacto, corregí la barra de navegación (fondos y AMOLED), el contraste de iconos y el cristal claro en paneles, menú y ventana de Extensiones.\n• Cierre automático al pulsar un acceso en la barra de direcciones e historial desplegable de versiones.",
+                "Issues resueltos en GitHub",
+                "• Esta actualización resuelve y cierra los issues: #16, #18, #19, #23.",
+                "Del desarrollador",
+                "Desarrollo y mantengo SBrowserX gratis en mi tiempo libre. Si encuentras un error o tienes una idea, escríbeme en GitHub Issues. ¡Gracias por usar SBrowserX! 😊",
+                "Entendido, gracias",
                 "↓ Desplázate hasta el final",
             };
             case "pt": return new String[] {
                 "Novidades no SBrowserX",
-                "★ Modo escuro nativo do Chromium e AMOLED puro",
-                "Esse problema deu trabalho para resolver porque as tentativas anteriores esbarravam no motor interno da Samsung. No fim consegui entender o motor do navegador e criar uma solução limpa:\n• Desativei o shader tingido da Samsung (VAX) e a camada escurecida (NightDim), ativando o modo escuro nativo Chromium Blink CIELAB.\n• Sites com tema escuro próprio carregam nativamente sem clarões brancos nem cores distorcidas.\n• Sites claros escurecem sem tom avermelhado, imagens apagadas ou ícones invertidos.\n• AMOLED puro #000000 e a troca manual Claro/Escuro no menu ... funcionam perfeitamente; o interruptor antigo foi ocultado.",
-                "Novos recursos",
-                "Atalhos na barra de endereços\n• Adicionei uma opção nas configurações da página inicial (desativada por padrão) para exibir seus atalhos no topo ao tocar na barra de endereços.\n\nAlto contraste automático no modo escuro\n• Separado no patch opcional Dark Mode: Auto High Contrast (desativado por padrão) em um único cartão One UI.",
-                "Interface One UI e issues resolvidas",
-                "• Atualizei todas as telas do SBrowserX para interruptores nativos One UI 8 e corrigi os controles deslizantes cortados.\n• Os pontos turquesa de «Novo» não somem mais apenas ao rolar ou abrir a tela: só desaparecem quando você altera a opção ou após o prazo configurado.\n• Issues resolvidas e fechadas no GitHub: #12, #14, #16, #17, #20.",
-                "Do autor do projeto",
-                "O SBrowserX é desenvolvido gratuitamente no meu tempo livre. Obrigado pela paciência e compreensão. Para bugs ou sugestões, abra uma issue no GitHub. Obrigado por usar o SBrowserX! 😊",
-                "Obrigado, entendi",
+                "★ Página inicial SBrowserX, barra de busca, clima e papéis de parede Samsung",
+                "• Restaurei a barra de busca na Página inicial do SBrowserX no layout padrão superior.\n• Adicionei um interruptor em Página inicial para alternar para a página inicial original da Samsung.\n• Adicionei 'Papéis de parede e cores Samsung' para a Página inicial do SBrowserX.\n• Adicionei previsão por hora e por dia no widget de clima grande (Hero), selecionável nas configurações.",
+                "Estabilidade de extensões, tema claro e melhorias",
+                "• Corrigi uma falha crítica durante atualizações automáticas de extensões da Chrome Web Store (como uBlock Origin Lite).\n• Restaurei o desfoque da barra de status no modo compacto, corrigi a barra de navegação, o contraste dos ícones e o vidro claro nos painéis, menu e janela de Extensões.\n• Fechamento automático ao tocar em atalhos na barra de endereços e histórico de versões abaixo.",
+                "Issues resolvidos no GitHub",
+                "• Esta atualização resolve e fecha os issues: #16, #18, #19, #23.",
+                "Do desenvolvedor",
+                "Desenvolvo e mantenho o SBrowserX gratuitamente no meu tempo livre. Para bugs ou sugestões, use o GitHub Issues. Obrigado por usar o SBrowserX! 😊",
+                "Entendi, obrigado",
                 "↓ Role até o final",
             };
             case "de": return new String[] {
                 "Neu in SBrowserX",
-                "★ Nativer Chromium-Dunkelmodus & echtes AMOLED",
-                "Dieses Problem war lange schwer zu knacken, da frühere Versuche an Samsungs interner Engine-Logik scheiterten. Schließlich konnte ich die Browser-Engine sauber entschlüsseln und direkt dort ansetzen:\n• Samsungs getönter Shader (VAX) und das abgedunkelte Overlay (NightDim) sind deaktiviert; stattdessen läuft der native Chromium-Blink-CIELAB-Dunkelmodus.\n• Websites mit eigenem Dunkelmodus laden direkt nativ ohne weiße Blitze oder Farbverfälschung.\n• Helle Seiten werden sauber abgedunkelt ohne Rotstich, matte Bilder oder invertierte Symbole.\n• Echtes #000000 AMOLED und der manuelle Hell/Dunkel-Schalter im ...-Menü funktionieren einwandfrei; der veraltete Schalter wurde ausgeblendet.",
-                "Neue Funktionen",
-                "Startseiten-Verknüpfungen in der Adressleiste\n• Neuer Schalter in den Startseiten-Einstellungen (standardmäßig aus), der beim Tippen auf die Adressleiste deine Verknüpfungen oben einblendet.\n\nAutomatischer hoher Kontrast im Dunkelmodus\n• Als eigener optionaler Patch Dark Mode: Auto High Contrast (standardmäßig aus) in einer gemeinsamen One-UI-Karte.",
-                "One-UI-Oberfläche & geschlossene Issues",
-                "• Alle SBrowserX-Einstellungen nutzen jetzt native One-UI-8-Schalter und sauber ausgerichtete Schieberegler.\n• Türkise «Neu»-Punkte verschwinden nicht mehr durch bloßes Scrollen oder Öffnen, sondern erst beim Umschalten der Option oder nach Ablauf der eingestellten Tage.\n• Gelöste und geschlossene GitHub-Issues: #12, #14, #16, #17, #20.",
+                "★ SBrowserX-Startseite, Suchleiste, Wettervorhersage & Samsung-Hintergründe",
+                "• Suchleiste im Standard-Layout auf der SBrowserX-Startseite wiederhergestellt.\n• Live-Schalter in den Startseiten-Einstellungen hinzugefügt, um zur originalen Samsung-Startseite zu wechseln.\n• 'Samsung-Hintergründe & Farben' als Quelle für die SBrowserX-Startseite hinzugefügt.\n• Stündliche und tägliche Vorhersage im großen Wetter-Widget (Hero) über die Einstellungen wählbar.",
+                "Erweiterungsstabilität, helles Design & Verbesserungen",
+                "• Kritischen Absturz bei automatischen Updates von Chrome Web Store Erweiterungen (z. B. uBlock Origin Lite) behoben.\n• Statusleisten-Blur im Kompaktmodus, nahtlose Navigationsleiste, Statusleisten-Kontrast und helles Milchglas für Leisten, Menü und Erweiterungs-Popup verbessert.\n• Automatisches Schließen der Adressleiste beim Tippen auf Verknüpfungen sowie ausklappbarer Versionsverlauf.",
+                "Gelöste GitHub-Issues",
+                "• Dieses Update löst und schließt die issues: #16, #18, #19, #23.",
                 "Vom Entwickler",
-                "SBrowserX wird komplett kostenlos in meiner Freizeit entwickelt. Danke für deine Geduld und dein Verständnis. Bitte melde Fehler oder Ideen über GitHub Issues. Danke fürs Nutzen von SBrowserX! 😊",
+                "Ich entwickle und pflege SBrowserX kostenlos in meiner Freizeit. Fehler und Ideen bitte direkt über GitHub Issues melden. Danke für die Nutzung von SBrowserX! 😊",
                 "Verstanden, danke",
                 "↓ Bis nach unten scrollen",
             };
             case "fr": return new String[] {
-                "Nouveautés dans SBrowserX",
-                "★ Mode sombre natif Chromium et AMOLED pur",
-                "Ce problème a résisté longtemps car mes essais précédents se heurtaient à la logique interne du moteur Samsung. J'ai fini par comprendre le fonctionnement du moteur et trouver une solution propre :\n• Le shader teinté Samsung (VAX) et le voile sombre (NightDim) sont désactivés au profit du mode sombre natif Chromium Blink CIELAB.\n• Les sites déjà sombres s'affichent nativement sans flash blanc ni couleurs altérées.\n• Les sites clairs s'assombrissent proprement sans teinte rouge, images ternes ni icônes inversées.\n• L'AMOLED pur #000000 et la bascule manuelle Clair/Sombre dans le menu ... fonctionnent parfaitement ; l'ancien bouton inutile est masqué.",
-                "Nouvelles fonctionnalités",
-                "Raccourcis dans la barre d'adresse\n• J'ai ajouté un interrupteur dans les paramètres de la page de démarrage (désactivé par défaut) pour afficher vos raccourcis en haut lors d'un appui sur la barre d'adresse.\n\nContraste élevé automatique en mode sombre\n• Proposé dans le patch optionnel Dark Mode: Auto High Contrast (désactivé par défaut), regroupé dans une seule carte One UI.",
-                "Interface One UI et issues résolues",
-                "• Tous les écrans SBrowserX utilisent désormais les interrupteurs natifs One UI 8 avec des curseurs corrigés.\n• Les points turquoise « Nouveau » ne disparaissent plus au simple défilement : ils s'effacent uniquement lorsque vous modifiez le réglage ou après le délai choisi.\n• Issues GitHub résolues et fermées : #12, #14, #16, #17, #20.",
+                "Nouveautés de SBrowserX",
+                "★ Page d'accueil SBrowserX, barre de recherche, météo et fonds Samsung",
+                "• Barre de recherche One UI restaurée sur la page d'accueil SBrowserX en disposition standard.\n• Interrupteur ajouté dans Page d'accueil pour revenir à la page d'accueil Samsung d'origine.\n• Ajout de 'Fonds d'écran et couleurs Samsung' pour la page d'accueil SBrowserX.\n• Prévisions horaires et journalières dans le grand widget météo (Hero), réglables dans les paramètres.",
+                "Stabilité des extensions, thème clair et améliorations",
+                "• Correction d'un crash critique lors des mises à jour automatiques des extensions Chrome Web Store (ex. uBlock Origin Lite).\n• Flou de la barre d'état en mode compact restauré, barre de navigation transparente/AMOLED corrigée, contraste des icônes et verre dépoli clair améliorés (barres, menu et popup Extensions).\n• Fermeture automatique de la barre d'adresse au clic sur un raccourci et historique des versions ci-dessous.",
+                "Issues résolus sur GitHub",
+                "• Cette mise à jour résout et ferme les issues : #16, #18, #19, #23.",
                 "Du développeur",
-                "SBrowserX est développé gratuitement sur mon temps libre. Merci pour votre patience et votre compréhension. Pour tout bug ou idée, ouvrez une issue sur GitHub. Merci d'utiliser SBrowserX ! 😊",
-                "Merci, c'est compris",
+                "Je développe SBrowserX gratuitement sur mon temps libre. Pour tout bug ou suggestion, utilisez GitHub Issues. Merci d'utiliser SBrowserX ! 😊",
+                "Compris, merci",
                 "↓ Faites défiler jusqu'en bas",
             };
             case "it": return new String[] {
                 "Novità in SBrowserX",
-                "★ Modalità scura nativa Chromium e AMOLED puro",
-                "Questo problema ha richiesto molto tempo perché i tentativi precedenti si scontravano con la logica interna del motore Samsung. Alla fine sono riuscito a trovare una soluzione pulita direttamente nel motore del browser:\n• Disattivati lo shader colorato Samsung (VAX) e il velo scuro (NightDim) a favore della modalità scura nativa Chromium Blink CIELAB.\n• I siti con tema scuro nativo si caricano subito senza flash bianchi né colori distorti.\n• I siti chiari si scuriscono senza dominante rossa, immagini spente o icone invertite.\n• AMOLED puro #000000 e il cambio manuale Chiaro/Scuro nel menu ... funzionano completamente; il vecchio interruttore è nascosto.",
-                "Nuove funzioni",
-                "Scorciatoie nella barra degli indirizzi\n• Ho aggiunto un interruttore nelle impostazioni della pagina iniziale (disattivato di default) per mostrare le tue scorciatoie in alto al tocco della barra degli indirizzi.\n\nContrasto elevato automatico in modalità scura\n• Spostato nel patch opzionale Dark Mode: Auto High Contrast (disattivato di default) in un'unica scheda One UI.",
-                "Interfaccia One UI e issue chiuse",
-                "• Tutte le schermate di SBrowserX ora usano gli interruttori nativi One UI 8 e cursori corretti.\n• I pallini turchesi «Nuovo» non spariscono più scorrendo o aprendo una sezione, ma solo quando modifichi l'impostazione o allo scadere dei giorni impostati.\n• Issue GitHub risolte e chiuse: #12, #14, #16, #17, #20.",
+                "★ Pagina iniziale SBrowserX, barra di ricerca, meteo e sfondi Samsung",
+                "• Ripristinata la barra di ricerca One UI nella Pagina iniziale SBrowserX in layout standard.\n• Aggiunto interruttore in Pagina iniziale per tornare alla pagina iniziale Samsung originale.\n• Aggiunti 'Sfondi e colori Samsung' come sorgente per la Pagina iniziale SBrowserX.\n• Previsioni orarie e giornaliere nel widget meteo grande (Hero), configurabili nelle impostazioni.",
+                "Stabilità estensioni, tema chiaro e miglioramenti",
+                "• Risolto un crash critico durante gli aggiornamenti automatici delle estensioni del Chrome Web Store (es. uBlock Origin Lite).\n• Ripristinata sfocatura barra di stato in modalità compatta, corretta barra di navigazione, contrasto icone e vetro chiaro su barre, menu e popup Estensioni.\n• Chiusura automatica barra indirizzi al tocco delle scorciatoie e cronologia versioni qui sotto.",
+                "Issues risolti su GitHub",
+                "• Questo aggiornamento risolve e chiude gli issues: #16, #18, #19, #23.",
                 "Dallo sviluppatore",
-                "SBrowserX è sviluppato gratuitamente nel mio tempo libero. Grazie per la pazienza e comprensione. Per bug o suggerimenti apri una issue su GitHub. Grazie per usare SBrowserX! 😊",
+                "Sviluppo SBrowserX gratuitamente nel tempo libero. Per bug o proposte scrivi su GitHub Issues. Grazie per usare SBrowserX! 😊",
                 "Capito, grazie",
                 "↓ Scorri fino in fondo",
             };
             case "pl": return new String[] {
-                "Co nowego w SBrowserX",
-                "★ Natywny tryb ciemny Chromium i prawdziwy AMOLED",
-                "Ten problem długo nie dawał się rozwiązać, bo wcześniejsze próby rozbijały się o wewnętrzną logikę silnika Samsunga. Ostatecznie udało mi się rozgryźć działanie silnika przeglądarki i wdrożyć czyste rozwiązanie:\n• Wyłączono barwiący shader Samsunga (VAX) oraz przyciemniającą nakładkę (NightDim), włączając natywny tryb ciemny Chromium Blink CIELAB.\n• Strony z własnym ciemnym motywem ładują się natywnie bez białych błysków i przekłamań kolorów.\n• Jasne strony ściemniają się czysto, bez czerwonego zafarbu, przyciemnionych obrazków i odwróconych ikon.\n• Prawdziwy AMOLED #000000 oraz ręczne przełączanie Jasny/Ciemny w menu ... działają bez zarzutu; stary przełącznik został ukryty.",
-                "Nowe funkcje",
-                "Skróty strony startowej w pasku adresu\n• Dodałem przełącznik w ustawieniach strony startowej (domyślnie wyłączony), który po kliknięciu paska adresu pokazuje Twoje skróty u góry ekranu.\n\nAutomatyczny wysoki kontrast w trybie ciemnym\n• Wydzielony jako opcjonalny patch Dark Mode: Auto High Contrast (domyślnie wyłączony) w jednej karcie One UI.",
-                "Interfejs One UI i zamknięte zgłoszenia",
-                "• Wszystkie ekrany ustawień SBrowserX korzystają teraz z natywnych przełączników One UI 8 i poprawionych suwaków.\n• Turkusowe kropki «Nowość» nie znikają już od samego przewijania: znikają dopiero po zmianie ustawienia lub po upływie ustawionej liczby dni.\n• Rozwiązane i zamknięte zgłoszenia na GitHubie: #12, #14, #16, #17, #20.",
+                "Nowości w SBrowserX",
+                "★ Strona startowa SBrowserX, pasek wyszukiwania, pogoda i tapety Samsung",
+                "• Przywróciłem pasek wyszukiwania One UI na stronie startowej SBrowserX w układzie standardowym.\n• Dodałem przełącznik w ustawieniach Strony głównej pozwalający wrócić do domyślnej strony startowej Samsung.\n• Dodałem 'Tapety i kolory Samsung' jako źródło tła strony startowej SBrowserX.\n• Dodałem prognozę godzinową i dzienną w dużym widżecie pogody (Hero) z wyborem w ustawieniach.",
+                "Stabilność rozszerzeń, jasny motyw i poprawki",
+                "• Naprawiłem krytyczny błąd zamykający przeglądarkę podczas automatycznej aktualizacji rozszerzeń z Chrome Web Store (np. uBlock Origin Lite).\n• Przywróciłem rozmycie paska stanu w trybie kompaktowym, poprawiłem pasek nawigacji, kontrast ikon oraz czytelność jasnego szkła w panelach, menu i oknie Rozszerzenia.\n• Automatyczne zamykanie paska adresu po kliknięciu skrótu oraz rozwijana historia wersji poniżej.",
+                "Rozwiązane issues na GitHubie",
+                "• Ta aktualizacja rozwiązuje i zamyka issues: #16, #18, #19, #23.",
                 "Od autora projektu",
-                "SBrowserX rozwijam całkowicie za darmo w wolnym czasie. Dziękuję za cierpliwość i wyrozumiałość. Błędy i pomysły najlepiej zgłaszać w GitHub Issues. Dzięki za korzystanie z SBrowserX! 😊",
-                "Dzięki, rozumiem",
-                "↓ Przewiń do końca",
+                "Tworzę i rozwijam SBrowserX całkowicie za darmo w wolnym czasie. Błędy i pomysły najlepiej zgłaszać w GitHub Issues. Dzięki za korzystanie z SBrowserX! 😊",
+                "Rozumiem, dzięki",
+                "↓ Przewiń do samego dołu",
             };
             case "tr": return new String[] {
                 "SBrowserX Yenilikleri",
-                "★ Yerel Chromium Karanlık Mod ve Gerçek AMOLED",
-                "Bu sorun uzun süre çözülmedi çünkü önceki denemeler Samsung motorunun iç mantığına takılıyordu. Sonunda tarayıcı motorunun yapısını çözüp doğrudan motor düzeyinde temiz bir çözüm buldum:\n• Samsung'un renk bozan gölgelendiricisi (VAX) ve mat katmanı (NightDim) kapatıldı, yerine yerel Chromium Blink CIELAB karanlık modu etkinleştirildi.\n• Kendi karanlık temasına sahip siteler beyaz parlama ve renk bozulması olmadan doğal yüklenir.\n• Açık siteler kırmızı ton, soluk görseller veya ters dönmüş simgeler olmadan kararır.\n• Gerçek #000000 AMOLED ve ... menüsünden manuel Açık/Karanlık geçişi sorunsuz çalışır; eski düğme gizlendi.",
-                "Yeni özellikler",
-                "Adres çubuğunda başlangıç sayfası kısayolları\n• Başlangıç sayfası ayarlarına (varsayılan kapalı) adres çubuğuna dokununca kısayollarınızı üstte gösteren ayrı bir anahtar ekledim.\n\nKaranlık modda otomatik yüksek kontrast\n• İsteğe bağlı Dark Mode: Auto High Contrast yaması (varsayılan kapalı) olarak tek One UI kartında sunuldu.",
-                "One UI arayüzü ve kapatılan kayıtlar",
-                "• Tüm SBrowserX ayar ekranları yerel One UI 8 anahtarlarına geçirildi ve kesik kaydırıcılar düzeltildi.\n• Yeni ayarları gösteren turkuaz noktalar artık sadece kaydırınca kaybolmaz; yalnızca ayarı değiştirdiğinizde veya belirlenen gün sayısı dolunca kaybolur.\n• GitHub üzerinde çözülen ve kapatılan sorunlar: #12, #14, #16, #17, #20.",
+                "★ SBrowserX Başlangıç Sayfası, Arama Çubuğu, Hava Tahmini ve Samsung Duvar Kağıtları",
+                "• Standart üst düzende SBrowserX Başlangıç Sayfasına One UI cam arama çubuğu geri eklendi.\n• Ana Sayfa ayarlarına Samsung'un stok başlangıç sayfasına tek dokunuşla geçiş anahtarı eklendi.\n• SBrowserX Başlangıç Sayfası için 'Samsung Duvar Kağıtları ve Renkleri' kaynağı eklendi.\n• Büyük hava durumu widget'ına (Hero) ayarlardan seçilebilen saatlik ve günlük tahmin eklendi.",
+                "Uzantı Kararlılığı, Açık Tema ve İyileştirmeler",
+                "• Chrome Web Mağazası uzantılarının otomatik güncellenmesi sırasında yaşanan kritik çökme (örn. uBlock Origin Lite) düzeltildi.\n• Kompakt modda durum çubuğu bulanıklığı, kesintisiz gezinme çubuğu, durum çubuğu simge kontrastı ve paneller, menü ile Uzantılar penceresindeki açık tema cam okunabilirliği iyileştirildi.\n• Adres çubuğunda kısayola dokununca otomatik kapanma ve aşağıda açılır sürüm geçmişi eklendi.",
+                "Çözülen GitHub issues",
+                "• Bu güncelleme şu issues kayıtlarını çözer ve kapatır: #16, #18, #19, #23.",
                 "Geliştiriciden",
-                "SBrowserX tamamen ücretsiz olarak boş zamanlarımda geliştiriliyor. Sabrınız ve anlayışınız için teşekkürler. Hata veya öneriler için GitHub Issues kullanabilirsiniz. SBrowserX kullandığınız için teşekkürler! 😊",
-                "Anladım, teşekkürler",
-                "↓ En alta kaydırın",
+                "SBrowserX'i boş zamanlarımda tamamen ücretsiz geliştiriyorum. Hata ve öneriler için GitHub Issues en iyi yerdir. SBrowserX kullandığınız için teşekkürler! 😊",
+                "Anlaşıldı, teşekkürler",
+                "↓ Listenin sonuna kaydırın",
             };
             case "ar": return new String[] {
                 "الجديد في SBrowserX",
-                "★ الوضع الداكن الأصلي من Chromium وAMOLED النقي",
-                "استغرقت هذه المشكلة وقتاً طويلاً لأن المحاولات السابقة كانت تصطدم بالمنطق الداخلي لمحرك سامسونج. لكنني تمكنت أخيراً من فهم آلية المحرك وإيجاد حل معماري نظيف:\n• تعطيل مرشح سامسونج الملوّن (VAX) وطبقة التعتيم (NightDim) وتفعيل الوضع الداكن الأصلي Chromium Blink CIELAB.\n• المواقع ذات الوضع الداكن الأصلي تعمل مباشرة دون وميض أبيض أو تشويه للألوان.\n• المواقع الفاتحة تصبح داكنة بنعومة دون احمرار أو بهتان الصور أو عكس الأيقونات.\n• وضع AMOLED النقي #000000 والتبديل اليدوي من قائمة ... يعملان بالكامل.",
-                "ميزات جديدة",
-                "اختصارات الصفحة الرئيسية في شريط العنوان\n• أضفت خياراً في إعدادات الصفحة الرئيسية (معطّل افتراضياً) لإظهار اختصاراتك في الأعلى عند النقر على شريط العنوان.\n\nالتباين العالي التلقائي في الوضع الداكن\n• متاح كتصحيح اختياري Dark Mode: Auto High Contrast (معطّل افتراضياً) ضمن بطاقة One UI واحدة.",
-                "واجهة One UI والمشكلات المغلقة",
-                "• تحويل جميع شاشات إعدادات SBrowserX إلى مفاتيح One UI 8 الأصلية وإصلاح أشرطة التمرير.\n• النقاط الفيروزية للإعدادات الجديدة لا تختفي بمجرد التمرير، بل فقط عند تغيير الإعداد أو انتهاء المدة المحددة.\n• تم حل وإغلاق المشكلات على GitHub: #12, #14, #16, #17, #20.",
-                "من مطوّر المشروع",
-                "يتم تطوير SBrowserX مجاناً بالكامل في وقت فراغي. شكراً لصبركم وتفهمكم. لأي خطأ أو اقتراح، يُرجى فتح Issue على GitHub. شكراً لاستخدامكم SBrowserX! 😊",
+                "★ صفحة البداية SBrowserX وشريط البحث والطقس وخلفيات Samsung",
+                "• استعادة شريط البحث الزجاجي في صفحة بداية SBrowserX ضمن التخطيط القياسي العلوي.\n• إضافة مفتاح في إعدادات الصفحة الرئيسية للعودة إلى صفحة بداية Samsung الأصلية بنقرة واحدة.\n• إضافة «خلفيات وألوان Samsung» كمصدر لصفحة بداية SBrowserX.\n• إضافة توقعات الطقس بالساعة وباليوم في أداة الطقس الكبيرة (Hero) مع إمكانية الاختيار من الإعدادات.",
+                "استقرار الإضافات والوضع الفاتح والتحسينات",
+                "• إصلاح انهيار حرج عند التحديث التلقائي لإضافات متجر Chrome (مثل uBlock Origin Lite).\n• استعادة تمويه شريط الحالة في الوضع المضغوط وإصلاح شريط التنقل وتباين أيقونات شريط الحالة وقابلية القراءة في الوضع الفاتح للأشرطة والقائمة ونافذة الإضافات.\n• إغلاق شريط العنوان تلقائياً عند النقر على اختصار وإضافة سجل الإصدارات السابقة بالأسفل.",
+                "مشكلات GitHub المحلولة (issues)",
+                "• يحل هذا التحديث ويغلق issues: #16, #18, #19, #23.",
+                "من مطور المشروع",
+                "أطور SBrowserX مجاناً بالكامل في وقت فراغي. لأي أخطاء أو اقتراحات يرجى الكتابة في GitHub Issues. شكراً لاستخدام SBrowserX! 😊",
                 "حسناً، شكراً",
-                "↓ مرّر للأسفل حتى النهاية",
+                "↓ مرّر إلى الأسفل",
             };
             case "fa": return new String[] {
-                "تازه‌های SBrowserX",
-                "★ حالت تاریک بومی Chromium و AMOLED خالص",
-                "حل این مشکل زمان زیادی برد چون تلاش‌های قبلی به منطق داخلی موتور سامسونگ برخورد می‌کرد. در نهایت توانستم ساختار موتور مرورگر را بررسی کنم و راه‌حل تمیزی پیاده کنم:\n• فیلتر رنگی سامسونگ (VAX) و لایه کدرکننده (NightDim) غیرفعال شد و حالت تاریک بومی Chromium Blink CIELAB فعال گردید.\n• سایت‌های دارای تم تاریک بدون فلش سفید و تغییر رنگ بارگذاری می‌شوند.\n• سایت‌های روشن بدون ته‌رنگ قرمز، تصاویر کدر یا برعکس شدن آیکون‌ها تاریک می‌شوند.\n• حالت AMOLED #000000 و تغییر دستی روشن/تاریک در منوی ... کاملاً کار می‌کند.",
-                "ویژگی‌های جدید",
-                "میانبرهای صفحه شروع در نوار آدرس\n• یک کلید جداگانه در تنظیمات صفحه شروع (به‌طور پیش‌فرض خاموش) اضافه کردم تا با لمس نوار آدرس میانبرها در بالا نمایش داده شوند.\n\nکنتراست بالای خودکار در حالت تاریک\n• به‌صورت پچ اختیاری Dark Mode: Auto High Contrast (پیش‌فرض خاموش) در یک کارت One UI.",
-                "رابط One UI و مسائل بسته‌شده",
-                "• همه صفحات تنظیمات SBrowserX به کلیدهای بومی One UI 8 منتقل شد و اسلایدرها اصلاح شدند.\n• نقطه‌های فیروزه‌ای تنظیمات جدید دیگر با اسکرول ساده ناپدید نمی‌شوند و فقط پس از تغییر تنظیم یا پایان زمان تعیین‌شده حذف می‌شوند.\n• مسائل حل‌شده در GitHub: #12, #14, #16, #17, #20.",
+                "تغییرات جدید SBrowserX",
+                "★ صفحه شروع SBrowserX، نوار جستجو، پیش‌بینی آب‌وهوا و والپیپرهای Samsung",
+                "• بازگرداندن نوار جستجوی شیشه‌ای در صفحه شروع SBrowserX برای چیدمان استاندارد بالایی.\n• افزودن کلید زنده در تنظیمات صفحه اصلی برای بازگشت به صفحه شروع پیش‌فرض Samsung.\n• افزودن «والپیپرها و رنگ‌های Samsung» به منابع صفحه شروع SBrowserX.\n• افزودن پیش‌بینی ساعتی و روزانه در ویجت بزرگ آب‌وهوا (Hero) قابل انتخاب در تنظیمات.",
+                "پایداری افزونه‌ها، تم روشن و بهبودها",
+                "• رفع کرش بحرانی هنگام به‌روزرسانی خودکار افزونه‌های Chrome Web Store (مانند uBlock Origin Lite).\n• بازگرداندن تاری نوار وضعیت در حالت فشرده، اصلاح نوار ناوبری، کنتراست آیکون‌ها و خوانایی شیشه روشن در نوارها، منو و پنجره افزونه‌ها.\n• بستن خودکار نوار آدرس با لمس میانبر و تاریخچه بازشونده نسخه‌های قبلی در پایین.",
+                "issues حل‌شده در GitHub",
+                "• این نسخه issues زیر را حل و بسته می‌کند: #16, #18, #19, #23.",
                 "از توسعه‌دهنده",
-                "SBrowserX کاملاً رایگان و در اوقات فراغت توسعه داده می‌شود. از صبر و همراهی شما سپاسگزارم. لطفاً خطاها و پیشنهادها را در GitHub Issues ثبت کنید. 😊",
+                "من SBrowserX را کاملاً رایگان در وقت آزاد توسعه می‌دهم. برای گزارش خطا یا پیشنهاد از GitHub Issues استفاده کنید. ممنون از استفاده شما! 😊",
                 "متوجه شدم، ممنون",
-                "↓ تا پایان اسکرول کنید",
+                "↓ تا انتها اسکرول کنید",
             };
             case "hi": return new String[] {
                 "SBrowserX में नया क्या है",
-                "★ नेटिव Chromium डार्क मोड और शुद्ध AMOLED",
-                "इस समस्या को हल करने में काफी समय लगा क्योंकि पिछली कोशिशें Samsung इंजन के अंदरूनी लॉजिक से टकरा रही थीं। आखिरकार मैं ब्राउज़र इंजन की कार्यप्रणाली समझकर सीधा समाधान बना पाया:\n• Samsung का टिंटेड शेडर (VAX) और धुंधली परत (NightDim) बंद कर दी गई है और नेटिव Chromium Blink CIELAB डार्क मोड चालू है।\n• अपनी डार्क थीम वाली साइटें बिना सफेद फ्लैश या रंग बिगड़े खुलती हैं।\n• हल्की साइटें बिना लाल टिंट, फीकी तस्वीरों या उल्टे आइकन के डार्क होती हैं।\n• शुद्ध #000000 AMOLED और ... मेनू से मैनुअल लाइट/डार्क स्विच पूरी तरह काम करता है।",
-                "नए फ़ीचर",
-                "एड्रेस बार में स्टार्ट पेज शॉर्टकट\n• स्टार्ट पेज सेटिंग्स में एक अलग टॉगल (डिफ़ॉल्ट बंद) जोड़ा है जिससे एड्रेस बार टैप करने पर ऊपर आपके शॉर्टकट दिखते हैं।\n\nडार्क मोड में ऑटो हाई कॉन्ट्रास्ट\n• वैकल्पिक पैच Dark Mode: Auto High Contrast (डिफ़ॉल्ट बंद) के रूप में एक ही One UI कार्ड में जोड़ा गया।",
-                "One UI इंटरफ़ेस और हल हुए issues",
-                "• सभी SBrowserX सेटिंग्स को नेटिव One UI 8 स्विच पर शिफ्ट किया और कटे हुए स्लाइडर ठीक किए।\n• नई सेटिंग्स के फ़िरोज़ी डॉट अब सिर्फ़ स्क्रॉल करने से नहीं हटते; वे केवल सेटिंग बदलने या तय समय पूरा होने पर हटते हैं।\n• GitHub पर हल और बंद किए गए issues: #12, #14, #16, #17, #20।",
+                "★ SBrowserX स्टार्ट पेज, सर्च बार, मौसम पूर्वानुमान और Samsung वॉलपेपर",
+                "• स्टैंडर्ड लेआउट में SBrowserX स्टार्ट पेज पर One UI ग्लास सर्च बार वापस जोड़ा गया।\n• होमपेज सेटिंग्स में स्टॉक Samsung स्टार्ट पेज पर लौटने के लिए लाइव टॉगल जोड़ा गया।\n• SBrowserX स्टार्ट पेज के लिए 'Samsung वॉलपेपर और रंग' स्रोत जोड़ा गया।\n• बड़े मौसम विजेट (Hero) में प्रति घंटा और दैनिक पूर्वानुमान का विकल्प जोड़ा गया।",
+                "एक्सटेंशन स्थिरता, लाइट थीम और सुधार",
+                "• Chrome Web Store एक्सटेंशन के ऑटो-अपडेट (जैसे uBlock Origin Lite) के दौरान होने वाले क्रैश को ठीक किया।\n• कॉम्पैक्ट मोड में स्टेटस बार ब्लर, नेविगेशन बार, स्टेटस बार आइकन कंट्रास्ट और पैनल, मेन्यू व एक्सटेंशन पॉपअप के लाइट ग्लास में सुधार किया।\n• एड्रेस बार शॉर्टकट पर टैप करने पर ऑटो-क्लोज़ और नीचे पिछले संस्करणों का इतिहास जोड़ा गया।",
+                "हल किए गए GitHub issues",
+                "• इस अपडेट में issues हल और बंद किए गए हैं: #16, #18, #19, #23.",
                 "डेवलपर की ओर से",
-                "SBrowserX पूरी तरह मुफ़्त और खाली समय में बनाया जाता है। आपके धैर्य और समझ के लिए धन्यवाद। किसी भी बग या सुझाव के लिए GitHub Issues का उपयोग करें! 😊",
+                "मैं अपने खाली समय में SBrowserX को पूरी तरह मुफ्त बनाता हूँ। बग या सुझाव के लिए GitHub Issues का उपयोग करें। धन्यवाद! 😊",
                 "समझ गया, धन्यवाद",
                 "↓ नीचे तक स्क्रॉल करें",
             };
             case "zh": return new String[] {
-                "SBrowserX 更新日志",
-                "★ 原生 Chromium 深色模式与纯黑 AMOLED",
-                "这个问题困扰了很久，之前的几次尝试都受限于三星内核的内部机制，花了不少时间排查。最终我摸清了浏览器内核的处理方式，并实现了干净的底层方案：\n• 禁用了三星的偏色着色器 (VAX) 和变暗遮罩 (NightDim)，直接启用原生 Chromium Blink CIELAB 深色模式。\n• 自带深色主题的网站原生加载，无白屏闪烁和色彩失真。\n• 浅色网站平滑变暗，不再泛红、图片发灰或图标反色（图标保护已直接整合进深色模式补丁）。\n• 纯黑 #000000 AMOLED 与菜单栏手动明暗切换完全可用，冗余旧开关已隐藏。",
-                "新增功能",
-                "地址栏显示起始页快捷方式\n• 在 SBrowserX 起始页设置中新增独立开关（默认关闭）。点击地址栏时顶部显示可滚动的快捷方式卡片，输入文字时自动隐藏。\n\n深色模式自动高对比度\n• 独立为可选补丁 Dark Mode: Auto High Contrast（默认关闭），两个开关合并在同一张 One UI 卡片中。",
-                "One UI 界面优化与已关闭 Issues",
-                "• 所有 SBrowserX 设置页面已替换为原生 One UI 8 开关，并修复了滑块裁切问题。\n• 重构了新功能青色圆点逻辑：不再因滚动或打开页面就消失，仅在你实际切换该设置或超过设定天数后才消失。\n• 本次更新已解决并关闭 GitHub Issues：#12, #14, #16, #17, #20。",
+                "SBrowserX 更新内容",
+                "★ SBrowserX 起始页、搜索栏、天气预报与三星壁纸",
+                "• 在标准顶部布局的 SBrowserX 起始页中恢复了 One UI 毛玻璃搜索栏。\n• 在主页设置中新增开关，可一键切换回三星原生起始页及其设置。\n• 为 SBrowserX 起始页新增“三星壁纸与颜色”来源。\n• 为大号天气组件（Hero）新增逐小时和逐日预报，可在天气设置中自由选择。",
+                "扩展稳定性、浅色主题优化与改进",
+                "• 修复了 Chrome 应用店扩展（如 uBlock Origin Lite）后台自动更新导致的严重崩溃。\n• 恢复紧凑模式地址编辑时的状态栏模糊，修复无缝导航栏、状态栏图标对比度，并提升浅色模式下工具栏、菜单和扩展弹窗在深色壁纸上的可读性。\n• 点击地址栏快捷方式后自动关闭输入模式与键盘，下方新增可折叠历史版本记录。",
+                "已解决的 GitHub issues",
+                "• 本次更新解决并关闭了 issues: #16, #18, #19, #23。",
                 "来自开发者",
-                "SBrowserX 完全免费，由我利用业余时间独立维护。感谢你的耐心与理解。如有问题或建议，欢迎在 GitHub Issues 反馈！😊",
-                "好的，明白了",
-                "↓ 请向下滚动到底部",
+                "我在业余时间完全免费开发和维护 SBrowserX。如有问题或建议，欢迎在 GitHub Issues 反馈。感谢使用 SBrowserX！😊",
+                "知道了，谢谢",
+                "↓ 请滚动到底部",
             };
             case "ja": return new String[] {
                 "SBrowserX の新機能",
-                "★ ネイティブ Chromium ダークモード & 純黒 AMOLED",
-                "この課題はなかなか手強く、これまでの試みは Samsung エンジンの内部挙動に阻まれて時間がかかりました。最終的にブラウザエンジンの仕組みを突き止め、クリーンな解決策を実装できました：\n• Samsung 独自の着色シェーダー (VAX) と暗転レイヤー (NightDim) を無効化し、ネイティブの Chromium Blink CIELAB ダークモードを有効化。\n• ダークテーマ対応サイトは白フラッシュや色ズレなしで自然に読み込まれます。\n• ライトサイトも赤みや画像のくすみ、アイコン反転なしで綺麗に暗転します。\n• 純黒 #000000 AMOLED と「...」メニューからの手動ライト/ダーク切替も完全に動作します。",
-                "新機能",
-                "アドレスバーにスタートページのショートカットを表示\n• スタートページ設定に個別トグル（初期値オフ）を追加。アドレスバーをタップすると上部にショートカットが表示され、文字入力を始めると隠れます。\n\nダークモード時の自動ハイコントラスト\n• 任意の独立パッチ Dark Mode: Auto High Contrast（初期値オフ）として 1 つの One UI カードに統合しました。",
-                "One UI 改善と解決済み Issue",
-                "• すべての SBrowserX 設定画面をネイティブ One UI 8 スイッチに刷新し、スライダーの表示切れを修正しました。\n• 新機能を示すターコイズ点の仕様を改善：スクロールや画面を開いただけでは消えず、実際に設定を変更するか設定日数が経過したときのみ消えます。\n• 解決してクローズする GitHub Issues：#12, #14, #16, #17, #20。",
+                "★ SBrowserX スタートページ、検索バー、天気予報、Samsung 壁紙",
+                "• 標準レイアウトの SBrowserX スタートページに One UI ガラス検索バーを復元しました。\n• ホームページ設定に純正 Samsung スタートページへ戻せるトグルを追加しました。\n• SBrowserX スタートページの壁紙ソースに「Samsung 壁紙とカラー」を追加しました。\n• ラージ天気ウィジェット（Hero）に時間ごと・日ごとの予報表示を追加し、設定から選択可能にしました。",
+                "拡張機能の安定性・ライトテーマ・改善",
+                "• Chrome ウェブストア拡張機能（uBlock Origin Lite など）の自動更新時に発生するクラッシュを修正しました。\n• コンパクトモードのステータスバーぼかし、ナビゲーションバー、ステータスバーアイコンの視認性、ライトテーマ時のパネル・メニュー・拡張機能ポップアップの読みやすさを改善しました。\n• アドレスバーのショートカットタップ時の自動終了と、折りたたみ式のバージョン履歴を追加しました。",
+                "解決済みの GitHub issues",
+                "• このアップデートで解決・クローズした issues: #16, #18, #19, #23。",
                 "開発者より",
-                "SBrowserX は空き時間に個人で完全無料開発しています。ご理解とご辛抱に感謝します。不具合やご要望は GitHub Issues までお寄せください！ 😊",
-                "わかりました",
-                "↓ 一番下までスクロールしてください",
+                "SBrowserX は空き時間に完全無料で開発・保守しています。不具合や要望は GitHub Issues までお願いします。ご利用ありがとうございます！😊",
+                "了解しました",
+                "↓ 最後までスクロールしてください",
             };
             case "ko": return new String[] {
-                "SBrowserX 새로운 기능",
-                "★ 네이티브 Chromium 다크 모드 및 순수 AMOLED",
-                "이 문제는 이전 시도들이 삼성 엔진 내부 동작에 막혀 해결까지 시간이 꽤 걸렸습니다. 결국 브라우저 엔진 구조를 파악해 깔끔한 해결책을 적용했습니다:\n• 삼성의 색 왜곡 셰이더(VAX)와 어두운 오버레이(NightDim)를 비활성화하고 네이티브 Chromium Blink CIELAB 다크 모드를 활성화했습니다.\n• 자체 다크 테마 사이트는 흰색 깜빡임이나 색상 왜곡 없이 자연스럽게 표시됩니다.\n• 밝은 사이트도 붉은 기운, 탁한 이미지, 아이콘 반전 없이 깔끔하게 어두워집니다.\n• 순수 #000000 AMOLED 및 ... 메뉴 수동 라이트/다크 전환이 정상 작동하며 불필요한 구형 토글을 숨겼습니다.",
-                "새 기능",
-                "주소창 시작 페이지 바로가기\n• 시작 페이지 설정에 별도 토글(기본 꺼짐)을 추가했습니다. 주소창을 누르면 상단에 바로가기 카드가 나타나고 입력을 시작하면 숨겨집니다.\n\n다크 모드 자동 고대비\n• 선택형 패치 Dark Mode: Auto High Contrast(기본 꺼짐)로 분리하고 하나의 One UI 카드로 통합했습니다.",
-                "One UI 개선 및 해결된 이슈",
-                "• 모든 SBrowserX 설정 화면을 네이티브 One UI 8 스위치로 교체하고 잘리던 슬라이더를 수정했습니다.\n• 새 기능 청록색 점 로직을 개편해 스크롤이나 화면 열기만으로는 사라지지 않고, 실제로 설정을 변경하거나 지정된 기간이 지나야 사라집니다.\n• 해결 및 종료되는 GitHub 이슈: #12, #14, #16, #17, #20.",
-                "개발자 한마디",
-                "SBrowserX는 여가 시간에 혼자 무료로 개발하고 있습니다. 기다려 주시고 이해해 주셔서 감사합니다. 버그나 제안은 GitHub Issues에 남겨 주세요! 😊",
+                "SBrowserX 새 소식",
+                "★ SBrowserX 시작 페이지, 검색바, 일기예보 및 삼성 배경화면",
+                "• 기본 상단 레이아웃의 SBrowserX 시작 페이지에 One UI 글래스 검색바를 복원했습니다.\n• 홈페이지 설정에 기본 삼성 시작 페이지로 즉시 전환하는 스위치를 추가했습니다.\n• SBrowserX 시작 페이지의 배경 소스에 '삼성 배경화면 및 색상'을 추가했습니다.\n• 크게 보기(Hero) 날씨 위젯에 시간별 및 일별 예보를 추가하고 설정에서 선택할 수 있게 했습니다.",
+                "확장 프로그램 안정성, 라이트 테마 및 개선",
+                "• Chrome 웹 스토어 확장 프로그램(예: uBlock Origin Lite) 자동 업데이트 시 발생하던 크래시를 수정했습니다.\n• 컴팩트 모드 상태바 블러, 내비게이션 바, 상태바 아이콘 대비 및 라이트 테마의 툴바, 메뉴, 확장 프로그램 팝업 가독성을 개선했습니다.\n• 주소창 바로가기 클릭 시 자동 닫기 및 접이식 이전 버전 기록을 추가했습니다.",
+                "해결된 GitHub issues",
+                "• 이번 업데이트로 해결 및 종료된 issues: #16, #18, #19, #23.",
+                "개발자의 한마디",
+                "SBrowserX는 여가 시간에 완전히 무료로 개발하고 있습니다. 버그나 제안은 GitHub Issues에 남겨주세요. 이용해 주셔서 감사합니다! 😊",
                 "확인했습니다",
                 "↓ 끝까지 스크롤해 주세요",
             };
             case "id": return new String[] {
-                "Yang Baru di SBrowserX",
-                "★ Mode Gelap Chromium Asli & AMOLED Murni",
-                "Masalah ini cukup lama sulit dipecahkan karena percobaan sebelumnya terbentur logika internal mesin Samsung. Akhirnya saya berhasil memahami cara kerja mesin browser dan menerapkan solusi yang bersih:\n• Menonaktifkan shader berwarna Samsung (VAX) dan lapisan redup (NightDim), lalu mengaktifkan mode gelap asli Chromium Blink CIELAB.\n• Situs dengan tema gelap bawaan tampil langsung tanpa kilatan putih atau warna berubah.\n• Situs terang digelapkan rapi tanpa rona merah, gambar kusam, atau ikon terbalik.\n• AMOLED murni #000000 dan tombol Terang/Gelap manual di menu ... bekerja penuh; tombol lama disembunyikan.",
-                "Fitur Baru",
-                "Pintasan halaman awal di bilah alamat\n• Saya menambahkan sakelar terpisah di pengaturan halaman awal (nonaktif secara bawaan) untuk menampilkan pintasan di bagian atas saat mengetuk bilah alamat.\n\nKontras tinggi otomatis di mode gelap\n• Dipisahkan menjadi patch opsional Dark Mode: Auto High Contrast (nonaktif bawaan) dalam satu kartu One UI.",
-                "Antarmuka One UI & Issue Terselesaikan",
-                "• Semua layar pengaturan SBrowserX kini memakai sakelar One UI 8 asli dengan slider yang diperbaiki.\n• Titik toska «Baru» tidak lagi hilang hanya karena menggulir atau membuka menu, melainkan hanya saat Anda mengubah pengaturan atau setelah masa hari berakhir.\n• Issue GitHub yang diselesaikan dan ditutup: #12, #14, #16, #17, #20.",
+                "Yang baru di SBrowserX",
+                "★ Halaman Awal SBrowserX, Bilah Pencarian, Prakiraan Cuaca & Wallpaper Samsung",
+                "• Mengembalikan bilah pencarian kaca One UI di Halaman Awal SBrowserX untuk tata letak standar.\n• Menambahkan sakelar di pengaturan Beranda untuk beralih ke Halaman Awal bawaan Samsung.\n• Menambahkan 'Wallpaper & warna Samsung' sebagai sumber untuk Halaman Awal SBrowserX.\n• Menambahkan prakiraan per jam dan harian di widget cuaca besar (Hero) yang dapat dipilih di pengaturan.",
+                "Stabilitas Ekstensi, Tema Terang & Perbaikan",
+                "• Memperbaiki crash kritis saat pembaruan otomatis ekstensi Chrome Web Store (seperti uBlock Origin Lite).\n• Mengembalikan blur bilah status mode ringkas, memperbaiki bilah navigasi, kontras ikon bilah status, dan keterbacaan kaca terang pada panel, menu, serta popup Ekstensi.\n• Penutupan otomatis saat mengetuk pintasan bilah alamat dan riwayat versi di bawah.",
+                "GitHub issues terselesaikan",
+                "• Pembaruan ini menyelesaikan dan menutup issues: #16, #18, #19, #23.",
                 "Dari pengembang",
-                "SBrowserX dikembangkan sepenuhnya gratis di waktu luang saya. Terima kasih atas kesabaran dan pengertiannya. Untuk laporan bug atau saran, silakan buka GitHub Issues! 😊",
+                "Saya mengembangkan SBrowserX secara gratis di waktu luang. Untuk bug atau saran, silakan tulis di GitHub Issues. Terima kasih telah menggunakan SBrowserX! 😊",
                 "Mengerti, terima kasih",
-                "↓ Gulir sampai ke bawah",
+                "↓ Gulir sampai bawah",
             };
             case "vi": return new String[] {
                 "Có gì mới trong SBrowserX",
-                "★ Chế độ tối Chromium gốc & AMOLED thuần đen",
-                "Vấn đề này mất khá nhiều thời gian vì các thử nghiệm trước đều vướng logic nội bộ của nhân Samsung. Cuối cùng tôi đã tìm ra cách xử lý gọn gàng ngay ở tầng nhân trình duyệt:\n• Tắt bộ lọc ám màu Samsung (VAX) và lớp làm tối (NightDim), bật chế độ tối gốc Chromium Blink CIELAB.\n• Trang web có giao diện tối sẵn tải trực tiếp không nháy trắng hay lệch màu.\n• Trang sáng chuyển tối mượt mà không ám đỏ, mờ ảnh hay đảo màu biểu tượng.\n• Chế độ AMOLED #000000 và chuyển Sáng/Tối thủ công trong menu ... hoạt động đầy đủ; nút cũ dư thừa đã được ẩn.",
-                "Tính năng mới",
-                "Lối tắt trang bắt đầu trên thanh địa chỉ\n• Tôi đã thêm công tắc riêng trong cài đặt trang bắt đầu (mặc định tắt) để hiện thẻ lối tắt ở phía trên khi chạm vào thanh địa chỉ.\n\nTự động tương phản cao trong chế độ tối\n• Tách thành bản vá tùy chọn Dark Mode: Auto High Contrast (mặc định tắt) gom gọn trong một thẻ One UI.",
-                "Giao diện One UI & Các issue đã đóng",
-                "• Chuyển toàn bộ màn hình cài đặt SBrowserX sang công tắc One UI 8 gốc và sửa lỗi thanh trượt bị cắt.\n• Chấm xanh ngọc báo tính năng mới không còn biến mất khi chỉ cuộn xem: chấm chỉ tắt khi bạn thực sự đổi cài đặt hoặc hết số ngày đã đặt.\n• Các issue GitHub đã giải quyết và đóng: #12, #14, #16, #17, #20.",
-                "Từ tác giả",
-                "SBrowserX được phát triển hoàn toàn miễn phí trong thời gian rảnh. Cảm ơn sự kiên nhẫn và ủng hộ của bạn. Mọi báo lỗi hoặc góp ý vui lòng gửi qua GitHub Issues! 😊",
+                "★ Trang bắt đầu SBrowserX, Thanh tìm kiếm, Dự báo thời tiết & Hình nền Samsung",
+                "• Khôi phục thanh tìm kiếm kính One UI trên Trang bắt đầu SBrowserX ở bố cục tiêu chuẩn.\n• Thêm công tắc trong cài đặt Trang chủ để chuyển về Trang bắt đầu gốc của Samsung.\n• Thêm 'Hình nền & màu sắc Samsung' cho Trang bắt đầu SBrowserX.\n• Thêm dự báo theo giờ và theo ngày cho tiện ích thời tiết lớn (Hero), chọn trong cài đặt.",
+                "Ổn định tiện ích, Giao diện sáng & Cải tiến",
+                "• Khắc phục lỗi văng ứng dụng khi tự động cập nhật tiện ích Chrome Web Store (như uBlock Origin Lite).\n• Khôi phục làm mờ thanh trạng thái chế độ gọn, sửa thanh điều hướng, độ tương phản biểu tượng và kính sáng trên thanh công cụ, menu và cửa sổ Tiện ích.\n• Tự động đóng thanh địa chỉ khi chạm lối tắt và thêm lịch sử phiên bản bên dưới.",
+                "GitHub issues đã giải quyết",
+                "• Bản cập nhật này giải quyết và đóng issues: #16, #18, #19, #23.",
+                "Từ nhà phát triển",
+                "Tôi phát triển SBrowserX hoàn toàn miễn phí trong thời gian rảnh. Nếu gặp lỗi hoặc có ý tưởng mới, hãy gửi tại GitHub Issues. Cảm ơn bạn đã dùng SBrowserX! 😊",
                 "Đã hiểu, cảm ơn",
-                "↓ Cuộn xuống cuối danh sách",
+                "↓ Cuộn xuống cuối",
             };
             case "nl": return new String[] {
                 "Nieuw in SBrowserX",
-                "★ Native Chromium Donkere Modus & Echt AMOLED",
-                "Dit probleem bleek lang lastig omdat eerdere pogingen vastliepen op de interne engine-logica van Samsung. Uiteindelijk heb ik de werking van de browserengine ontrafeld en een schone oplossing gemaakt:\n• Samsungs getinte shader (VAX) en donkere sluier (NightDim) zijn uitgeschakeld; de native Chromium Blink CIELAB donkere modus is nu actief.\n• Sites met een eigen donker thema laden direct zonder witte flits of kleurvervorming.\n• Lichte sites worden netjes verduisterd zonder rode tint, doffe afbeeldingen of omgekeerde pictogrammen.\n• Echt #000000 AMOLED en handmatig Licht/Donker schakelen via het ...-menu werken volledig; de verouderde schakelaar is verborgen.",
-                "Nieuwe functies",
-                "Snelkoppelingen in de adresbalk\n• Ik heb een aparte schakelaar toegevoegd in de startpagina-instellingen (standaard uit) die bij tikken op de adresbalk je snelkoppelingen bovenaan toont.\n\nAutomatisch hoog contrast in donkere modus\n• Uitgebracht als optionele patch Dark Mode: Auto High Contrast (standaard uit) binnen één One UI-kaart.",
-                "One UI-interface & opgeloste issues",
-                "• Alle SBrowserX-instellingen gebruiken nu native One UI 8-schakelaars en herstelde schuifregelaars.\n• Turquoise «Nieuw»-stippen verdwijnen niet meer door alleen te scrollen of een scherm te openen, maar pas als je de instelling aanpast of de ingestelde dagen verstrijken.\n• Opgeloste en gesloten GitHub-issues: #12, #14, #16, #17, #20.",
+                "★ SBrowserX-startpagina, zoekbalk, weersverwachting & Samsung-achtergronden",
+                "• One UI-zoekbalk hersteld op de SBrowserX-startpagina in de standaard indeling.\n• Schakelaar toegevoegd in Startpagina-instellingen om terug te keren naar de standaard Samsung-startpagina.\n• 'Samsung-achtergronden en kleuren' toegevoegd voor de SBrowserX-startpagina.\n• Uur- en dagverwachting toegevoegd aan de grote weerwidget (Hero), instelbaar via de instellingen.",
+                "Extensiestabiliteit, licht thema & verbeteringen",
+                "• Kritieke crash opgelost bij automatische updates van Chrome Web Store-extensies (zoals uBlock Origin Lite).\n• Statusbalk-vervaging in compacte modus, naadloze navigatiebalk, icooncontrast en leesbaarheid van licht glas op balken, menu en Extensies-popup verbeterd.\n• Automatisch sluiten van de adresbalk bij tikken op snelkoppelingen en uitklapbare versiegeschiedenis.",
+                "Opgeloste GitHub issues",
+                "• Deze update lost issues op en sluit ze: #16, #18, #19, #23.",
                 "Van de ontwikkelaar",
-                "SBrowserX wordt volledig gratis in mijn vrije tijd ontwikkeld. Bedankt voor je geduld en begrip. Meld bugs of ideeën graag via GitHub Issues. Bedankt voor het gebruiken van SBrowserX! 😊",
+                "Ik ontwikkel SBrowserX volledig gratis in mijn vrije tijd. Meld bugs of ideeën via GitHub Issues. Bedankt voor het gebruiken van SBrowserX! 😊",
                 "Begrepen, bedankt",
-                "↓ Scroll naar beneden",
+                "↓ Scroll helemaal naar beneden",
             };
             case "sw": return new String[] {
-                "Mapya kwenye SBrowserX",
-                "★ Hali ya Giza Asili ya Chromium na AMOLED Halisi",
-                "Tatizo hili lilichukua muda mrefu kwa sababu majaribio ya awali yalikwama kwenye mfumo wa ndani wa injini ya Samsung. Hatimaye nilifanikiwa kuelewa injini ya kivinjari na kuweka suluhisho safi:\n• Kichujio cha rangi cha Samsung (VAX) na giza hafifu (NightDim) vimezimwa, na hali ya giza asili ya Chromium Blink CIELAB imewashwa.\n• Tovuti zenye giza asili zinafunguka bila mwanga mweupe wala kuharibu rangi.\n• Tovuti nyepesi zinatiwa giza vizuri bila rangi nyekundu wala kugeuza ikoni.\n• AMOLED halisi #000000 na kubadili Mwanga/Giza kwenye menyu ya ... vinafanya kazi kikamilifu.",
-                "Vipengele Vipya",
-                "Njia za mkato kwenye upau wa anwani\n• Nimeongeza swichi katika mipangilio ya ukurasa wa mwanzo (imezimwa kwa chaguo-msingi) kuonyesha njia za mkato juu unapogusa upau wa anwani.\n\nUtofautishaji wa juu otomatiki kwenye hali ya giza\n• Imetengwa kama kiraka cha hiari Dark Mode: Auto High Contrast (kimezimwa kwa chaguo-msingi) ndani ya kadi moja ya One UI.",
-                "Muonekano wa One UI na Masuala Yaliyofungwa",
-                "• Skrini zote za mipangilio za SBrowserX sasa zinatumia swichi asili za One UI 8 na vitelezi vilivyorekebishwa.\n• Nukta za kijani za mipangilio mipya hazipotei tena kwa kusogeza tu, bali unapobadilisha mpangilio au muda uliowekwa ukipita.\n• Masuala yaliyotatuliwa na kufungwa kwenye GitHub: #12, #14, #16, #17, #20.",
+                "Mapya katika SBrowserX",
+                "★ Ukurasa wa Kuanzia wa SBrowserX, Upau wa Utafutaji, Hali ya Hewa na Mandhari ya Samsung",
+                "• Nimerejesha upau wa utafutaji wa glasi kwenye Ukurasa wa Kuanzia wa SBrowserX katika mpangilio wa kawaida.\n• Nimeongeza swichi katika mipangilio ya Ukurasa wa Nyumbani kurudi ukurasa wa asili wa Samsung.\n• Nimeongeza 'Mandhari na rangi za Samsung' kwa Ukurasa wa Kuanzia wa SBrowserX.\n• Nimeongeza utabiri wa kila saa na kila siku kwenye wijeti kubwa ya hali ya hewa (Hero).",
+                "Uthabiti wa Viendelezi, Mandhari Angavu na Maboresho",
+                "• Nimerekebisha hitilafu ya kufunga programu wakati viendelezi vya Chrome Web Store (kama uBlock Origin Lite) vinasasishwa.\n• Nimerejesha ukungu wa upau wa hali, kurekebisha upau wa urambazaji, utofautishaji wa aikoni na uwazi wa glasi angavu kwenye menyu na dirisha la Viendelezi.\n• Kufunga kiotomatiki upau wa anwani na historia ya matoleo yaliyopita hapa chini.",
+                "GitHub issues zilizotatuliwa",
+                "• Toleo hili linatatua na kufunga issues: #16, #18, #19, #23.",
                 "Kutoka kwa msanidi",
-                "SBrowserX inatengenezwa bure kabisa katika muda wangu wa ziada. Asante kwa uvumilivu wako. Tafadhali ripoti hitilafu au mapendekezo kupitia GitHub Issues! 😊",
-                "Asante, nimeelewa",
+                "Ninaunda SBrowserX bure kabisa kwa muda wangu wa ziada. Kwa hitilafu au mapendekezo tumia GitHub Issues. Asante kwa kutumia SBrowserX! 😊",
+                "Nimeelewa, asante",
                 "↓ Sogeza hadi chini",
             };
             default: return new String[] {
-                "What's New in SBrowserX",
-                "★ Native Chromium Dark Mode & True AMOLED",
-                "This one took a long time to crack: earlier attempts kept running into Samsung's internal engine logic, and finding a reliable fix took real effort. In the end, I figured out how the browser engine handles it and built a clean architectural fix right at the engine level:\n• Disabled Samsung's tinted dark shader (VAX) and dimming veil (NightDim), switching directly to native Chromium Blink CIELAB dark mode.\n• Websites with their own dark theme load natively with zero white flash and accurate brand colors.\n• Light websites darken smoothly with no red tint, dim images, or inverted icons and logos (icon protection is now built directly into the dark mode patch, removing the duplicate patch from the list).\n• True #000000 AMOLED mode for websites and manual Light/Dark toggling from the ... menu work smoothly, and the obsolete force-darken toggle is hidden.",
-                "New Features",
-                "Start Page Shortcuts in the Address Bar\n• Added a separate 'Shortcuts in address bar' toggle in SBrowserX Start Page settings (off by default). Tapping the address bar shows a clean scrollable card of your shortcuts at the top; it hides as soon as you start typing and returns when you clear the text.\n\nAuto High Contrast in Dark Mode\n• Moved into an optional standalone patch 'Dark Mode: Auto High Contrast' (off by default). It automatically enables High Contrast in Dark Mode and turns it off in Light Mode, with both toggles grouped cleanly inside one One UI card.",
-                "One UI Polish & Closed Issues",
-                "Native One UI 8 Switches & Sliders\n• Upgraded all SBrowserX settings screens to native One UI 8 switches and fixed clipped thumbs on every slider.\n\nReworked Turquoise 'New' Indicator Dots\n• Reworked how new-feature dots behave: a turquoise dot no longer disappears just from scrolling or opening a section. It now clears only when you actually toggle the setting or after the configured number of days.\n\nResolved GitHub Issues\n• This update resolves and closes issues: #12, #14, #16, #17, #20.",
+                "What's new in SBrowserX",
+                "★ SBrowserX Start Page, Search Pill, Weather Forecast & Samsung Wallpapers",
+                "Top search bar in Standard layout\n• Restored the missing search bar on the SBrowserX Start Page when using the Standard top-bar layout: a clean One UI frosted-glass search pill now appears between Weather and Shortcuts and opens URL editing in one tap.\n\nLive toggle to stock Samsung Start Page\n• Added a live 'SBrowserX Start Page' switch inside Homepage settings so you can switch back to the stock Samsung Start Page (along with its native gear settings) in one tap, and switch back anytime.\n\nSamsung Wallpapers & Colors for the SBrowserX Start Page\n• Added 'Samsung Wallpapers & Colors' as a wallpaper source for the SBrowserX Start Page, letting you pick Featured wallpapers and solid colors from Samsung's built-in picker.\n\nHourly & daily forecast in the large Weather widget\n• Added a 'Large widget forecast' setting for the Hero weather style so you can show hourly forecast, 5-day daily forecast, both, or current weather only.",
+                "Extension Stability, Light Theme Polish & Improvements",
+                "Crash fix for Chrome Web Store extension auto-updates\n• Fixed a critical browser crash triggered during background extension updates from the Chrome Web Store (such as uBlock Origin Lite): extensions now update cleanly without crashing.\n\nLight theme, status bar & Compact layout polish\n• Restored status bar blur during URL editing in Compact mode, fixed edge-to-edge wallpaper and AMOLED navigation bars (3-button and gesture), fixed status bar icon contrast across all 3 layouts on Start Page and websites, and boosted light-mode frosted glass readability on panels, the side menu, and the Extensions popup over dark wallpapers.\n\nAddress bar shortcuts & version history\n• Tapping a shortcut in the address bar popup now auto-closes URL edit mode, blur, and the keyboard. Added a collapsible history of previous versions below.",
+                "Resolved GitHub issues",
+                "• This update resolves and closes issues: #16, #18, #19, #23.",
                 "From the developer",
-                "SBrowserX is built and maintained completely free of charge, solo, and in my spare time. Thank you for your patience and understanding if fixes or new ideas take a little time.\n\nFor bug reports and feature requests, please open an issue on GitHub (social media and chats get too many notifications and messages are easy to miss). Thank you for using SBrowserX and helping make it better! 😊",
+                "I build and maintain SBrowserX completely free in my spare time. I really appreciate your patience and understanding when fixes or new ideas take a little extra time.\n\nIf you spot a bug or want to suggest a feature, GitHub Issues is the best place to reach me so nothing gets lost in chats. Thank you for using SBrowserX and helping make it better! 😊",
                 "Got it, thanks",
-                "↓ Scroll down to the bottom",
+                "↓ Scroll to the bottom",
             };
         }
     }

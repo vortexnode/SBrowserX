@@ -56,6 +56,7 @@ public final class SBrowserXPrefs {
     private static final String KEY_SP_TOP_OFFSET = "start_page_top_offset";
     private static final String KEY_SP_WEATHER_COMPACT = "start_page_weather_compact";
     private static final String KEY_SP_WEATHER_STYLE = "start_page_weather_style";
+    private static final String KEY_SP_WEATHER_FORECAST = "start_page_weather_forecast";
     private static final String KEY_SP_GLASS_OPACITY = "start_page_glass_opacity";
     private static final String KEY_SP_HIDE_FABS = "start_page_hide_fabs";
     private static final String KEY_AMOLED_V141_RESET_DONE = "amoled_v141_reset_done";
@@ -568,6 +569,18 @@ public final class SBrowserXPrefs {
                 .putString(KEY_SP_WEATHER_STYLE, norm)
                 .putBoolean(KEY_SP_WEATHER_COMPACT, "compact".equals(norm))
                 .apply();
+    }
+
+    public static String getStartPageWeatherForecast(Context context) {
+        String f = prefs(context).getString(KEY_SP_WEATHER_FORECAST, "both");
+        if ("hourly".equals(f) || "daily".equals(f) || "off".equals(f)) return f;
+        return "both";
+    }
+
+    public static void setStartPageWeatherForecast(Context context, String forecast) {
+        String norm = ("hourly".equals(forecast) || "daily".equals(forecast) || "off".equals(forecast))
+                ? forecast : "both";
+        prefs(context).edit().putString(KEY_SP_WEATHER_FORECAST, norm).apply();
     }
 
     public static int getStartPageGlassOpacity(Context context) {

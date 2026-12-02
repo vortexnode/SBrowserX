@@ -26,8 +26,8 @@ import java.lang.reflect.Method;
  * Shown once on first launch after updating SBrowserX.
  */
 public final class SBrowserXChangelogDialog {
-    public static final String CURRENT_VERSION = "1.4.4";
-    private static final String ACK_KEY_VERSION = "1.4.4-release";
+    public static final String CURRENT_VERSION = "1.4.5";
+    private static final String ACK_KEY_VERSION = "1.4.5-release";
     private static volatile boolean sShowing = false;
 
     private SBrowserXChangelogDialog() {}
@@ -61,6 +61,11 @@ public final class SBrowserXChangelogDialog {
             final int removedBg = night ? 0x309333EA : 0x167C3AED;
             final int removedBorder = night ? 0x7AC084FC : 0x557C3AED;
             final int removedHeader = night ? 0xFFC084FC : 0xFF7C3AED;
+
+            // Card 5 (History accordion): Soft warm amber/gold (distinct from red/green/blue/purple)
+            final int historyBg = night ? 0x2AEAB308 : 0x14D97706;
+            final int historyBorder = night ? 0x70FBBF24 : 0x50D97706;
+            final int historyHeader = night ? 0xFFFBBF24 : 0xFFD97706;
             final int textPrimary = night ? 0xFFF8FAFC : 0xFF111827;
             final int textSecondary = night ? 0xFFD8DEE9 : 0xFF374151;
 
@@ -141,6 +146,14 @@ public final class SBrowserXChangelogDialog {
             if (hImproved != null && !hImproved.isEmpty() && improvedBody != null && !improvedBody.isEmpty()) {
                 cards.addView(buildSectionCard(act, d, improvedBg, improvedBorder,
                         improvedHeader, textPrimary, hImproved, improvedBody, cardStroke));
+            }
+            if (!freshInstall) {
+                String[][] historyEntries = SBrowserXChangelogLocales.getHistory(lang);
+                String historyTitle = SBrowserXChangelogLocales.getHistoryTitle(lang);
+                if (historyEntries != null && historyEntries.length > 0) {
+                    cards.addView(buildHistoryAccordionCard(act, d, historyBg, historyBorder,
+                            historyHeader, textPrimary, textSecondary, night, historyTitle, historyEntries, cardStroke));
+                }
             }
             if (hRemoved != null && !hRemoved.isEmpty() && removedBody != null && !removedBody.isEmpty()) {
                 cards.addView(buildSectionCard(act, d, removedBg, removedBorder,
@@ -314,6 +327,94 @@ public final class SBrowserXChangelogDialog {
         tvB.setLineSpacing(dp(d, 3), 1.04f);
         tvB.setTextColor(bodyColor);
         card.addView(tvB);
+        return card;
+    }
+
+    private static LinearLayout buildHistoryAccordionCard(
+            Activity act, float d, int bgColor, int strokeColor, int headerColor,
+            int textPrimary, int textSecondary, boolean night, String sectionTitle,
+            String[][] entries, int strokePx
+    ) {
+        LinearLayout card = new LinearLayout(act);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(bgColor);
+        gd.setCornerRadius(dp(d, 20));
+        gd.setStroke(strokePx, strokeColor);
+        card.setBackground(gd);
+        card.setPadding(dp(d, 16), dp(d, 14), dp(d, 16), dp(d, 10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(d, 10);
+        card.setLayoutParams(lp);
+
+        TextView tvH = new TextView(act);
+        tvH.setText(sectionTitle);
+        tvH.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.2f);
+        tvH.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        tvH.setTextColor(headerColor);
+        tvH.setPadding(0, 0, 0, dp(d, 8));
+        card.addView(tvH);
+
+        int divCol = night ? 0x22FFFFFF : 0x18000000;
+        for (int i = 0; i < entries.length; i++) {
+            String ver = entries[i][0];
+            String shortTitle = entries[i][1];
+            String details = entries[i][2];
+
+            if (i > 0) {
+                View div = new View(act);
+                div.setBackgroundColor(divCol);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(d, 1)));
+                dlp.topMargin = dp(d, 4);
+                dlp.bottomMargin = dp(d, 4);
+                card.addView(div, dlp);
+            }
+
+            LinearLayout rowHdr = new LinearLayout(act);
+            rowHdr.setOrientation(LinearLayout.HORIZONTAL);
+            rowHdr.setGravity(Gravity.CENTER_VERTICAL);
+            rowHdr.setPadding(0, dp(d, 6), 0, dp(d, 6));
+
+            TextView tvVer = new TextView(act);
+            tvVer.setText(ver);
+            tvVer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            tvVer.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+            tvVer.setTextColor(headerColor);
+            tvVer.setPadding(0, 0, dp(d, 8), 0);
+            rowHdr.addView(tvVer);
+
+            TextView tvShort = new TextView(act);
+            tvShort.setText(shortTitle);
+            tvShort.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.8f);
+            tvShort.setTextColor(textPrimary);
+            rowHdr.addView(tvShort, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            final TextView tvArrow = new TextView(act);
+            tvArrow.setText("▸");
+            tvArrow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            tvArrow.setTextColor(headerColor);
+            tvArrow.setPadding(dp(d, 8), 0, 0, 0);
+            rowHdr.addView(tvArrow);
+
+            final TextView tvBody = new TextView(act);
+            tvBody.setText(details);
+            tvBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+            tvBody.setLineSpacing(dp(d, 2), 1.04f);
+            tvBody.setTextColor(textSecondary);
+            tvBody.setPadding(0, dp(d, 2), 0, dp(d, 8));
+            tvBody.setVisibility(View.GONE);
+
+            rowHdr.setOnClickListener(v -> {
+                boolean opening = tvBody.getVisibility() != View.VISIBLE;
+                tvBody.setVisibility(opening ? View.VISIBLE : View.GONE);
+                tvArrow.setText(opening ? "▾" : "▸");
+            });
+
+            card.addView(rowHdr);
+            card.addView(tvBody);
+        }
         return card;
     }
 

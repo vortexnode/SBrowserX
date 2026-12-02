@@ -177,19 +177,15 @@ public final class SBrowserXHooks {
             }
             Object tab = getTab.invoke(act);
             if (tab == null) return false;
-            Method isQa = sTabIsNewQuickAccess;
-            if (isQa == null || !isQa.getDeclaringClass().isInstance(tab)) {
-                isQa = tab.getClass().getMethod("isNewQuickAccessPage");
-                sTabIsNewQuickAccess = isQa;
-            }
-            if (Boolean.TRUE.equals(isQa.invoke(tab))) return true;
             Method getUrl = sTabGetUrl;
             if (getUrl == null || !getUrl.getDeclaringClass().isInstance(tab)) {
                 getUrl = tab.getClass().getMethod("getUrl");
                 sTabGetUrl = getUrl;
             }
             Object urlObj = getUrl.invoke(tab);
-            return urlObj instanceof String && isStartPageOmniboxUrl((String) urlObj);
+            if (!(urlObj instanceof String)) return false;
+            String u = (String) urlObj;
+            return isNativeNewTabUrl(u) || isStartPageOmniboxUrl(u);
         } catch (Throwable ignored) {}
         return false;
     }
@@ -459,6 +455,73 @@ public final class SBrowserXHooks {
         }
     }
 
+    public static void onSearchWindowVisibilityChanged(boolean showing) {
+        try {
+            if (!isCompactLayoutActive()) return;
+            Activity act = sMainActivityRef.get();
+            if (act == null || act.isFinishing() || act.isDestroyed()) return;
+            android.view.Window win = act.getWindow();
+            if (win == null) return;
+            View decor = win.getDecorView();
+            if (decor == null) return;
+            int stId = act.getResources().getIdentifier("status_bar_background", "id", act.getPackageName());
+            if (stId != 0) {
+                View stView = decor.findViewById(stId);
+                if (stView != null) {
+                    stView.setAlpha(showing ? 0f : 1f);
+                }
+            }
+            if (showing) {
+                boolean night = isBrowserNightMode(act);
+                syncStatusBarIconAppearance(win, !night);
+            } else if (sStartPageBackdropActive) {
+                syncStatusBarIconAppearance(win, sStartPageTopBright);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void syncStartPageStatusBarIconsFromBitmap(Bitmap bmp, int dimPercent, boolean isAmoled) {
+        try {
+            boolean darkIcons = !isAmoled && bmp != null && !bmp.isRecycled() && isTopStripBright(bmp, dimPercent);
+            sStartPageTopBright = darkIcons;
+            Activity act = sMainActivityRef.get();
+            if (act == null || act.isFinishing() || act.isDestroyed()) return;
+            android.view.Window win = act.getWindow();
+            if (win != null) {
+                syncStatusBarIconAppearance(win, darkIcons);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void ensureCompactStartPageNavBar() {
+        try {
+            if (!isCompactLayoutActive()) return;
+            Activity act = sMainActivityRef.get();
+            if (act == null || act.isFinishing() || act.isDestroyed()) return;
+            if (!SBrowserXPrefs.isStartPageEnabled(act)) return;
+            if (!sStartPageBackdropActive) {
+                syncStartPageWindowBackdrop(true);
+                return;
+            }
+            android.view.Window win = act.getWindow();
+            if (win == null || win.getDecorView() == null) return;
+            int navId = act.getResources().getIdentifier("navigation_bar_background", "id", act.getPackageName());
+            if (navId != 0) {
+                View navView = win.getDecorView().findViewById(navId);
+                if (navView != null) {
+                    android.graphics.drawable.Drawable bg = navView.getBackground();
+                    boolean ok = (bg instanceof WindowSliceWallpaperDrawable)
+                            || (sCachedBackdropBitmap == null
+                                && bg instanceof android.graphics.drawable.ColorDrawable
+                                && ((android.graphics.drawable.ColorDrawable) bg).getColor() == 0xFF000000);
+                    if (!ok) {
+                        applyStartPageSystemBarViews(act, true, sStartPageTopBright);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private static void syncStatusBarIconAppearance(android.view.Window window, boolean darkIcons) {
         if (window == null) return;
         try {
@@ -537,16 +600,26 @@ public final class SBrowserXHooks {
                     if (stId != 0) {
                         View stView = decor.findViewById(stId);
                         if (stView != null) {
+                            boolean compactSt = isCompactLayoutActive();
                             if (bmp != null && !bmp.isRecycled()) {
                                 stView.setBackground(new WindowSliceWallpaperDrawable(bmp, dim, 0, false, fullW, fullH));
                             } else {
-                                stView.setBackgroundColor(0x00000000);
+                                stView.setBackgroundColor(compactSt ? 0xFF000000 : 0x00000000);
                             }
                         }
                     }
                     int navId = act.getResources().getIdentifier("navigation_bar_background", "id", pkg);
                     if (navId != 0) {
                         View navView = decor.findViewById(navId);
+                        if (navView == null && isCompactLayoutActive()) {
+                            try {
+                                Class<?> dlu = Class.forName("com.sec.android.app.sbrowser.common.device.DeviceLayoutUtil");
+                                Method getNav = dlu.getDeclaredMethod("getNavigationBarView", android.view.Window.class);
+                                getNav.setAccessible(true);
+                                Object v = getNav.invoke(null, win);
+                                if (v instanceof View) navView = (View) v;
+                            } catch (Throwable ignored) {}
+                        }
                         if (navView != null) {
                             if (android.os.Build.VERSION.SDK_INT >= 31) {
                                 try { navView.setRenderEffect(null); } catch (Throwable ignored) {}
@@ -559,6 +632,8 @@ public final class SBrowserXHooks {
                                 navView.setBackgroundColor(0x00000000);
                             } else if (compact && bmp != null && !bmp.isRecycled()) {
                                 navView.setBackground(new WindowSliceWallpaperDrawable(bmp, dim, 0x26000000, true, fullW, fullH));
+                            } else if (compact) {
+                                navView.setBackgroundColor(0xFF000000);
                             } else {
                                 navView.setBackgroundColor(0x00000000);
                             }
@@ -605,15 +680,18 @@ public final class SBrowserXHooks {
             final Activity act = sMainActivityRef.get();
             if (act == null || act.isFinishing() || act.isDestroyed()) return;
             if (!onStartPage) {
-                if (!sStartPageBackdropActive) return;
+                final boolean wasActive = sStartPageBackdropActive;
                 act.runOnUiThread(() -> {
                     try {
-                        if (!sStartPageBackdropActive) return;
                         android.view.Window win = act.getWindow();
                         if (win == null) return;
+                        boolean night = isBrowserNightMode(act);
+                        if (!wasActive && !sStartPageBackdropActive) {
+                            syncStatusBarIconAppearance(win, !night);
+                            return;
+                        }
                         sStartPageBackdropActive = false;
                         sLastMainWindowBgColor = 0;
-                        boolean night = isBrowserNightMode(act);
                         int c = night ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212) : 0xFFFFFFFF;
                         win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(c));
                         sLastMainWindowBgColor = c;
@@ -626,11 +704,40 @@ public final class SBrowserXHooks {
             sBackdropExecutor.execute(() -> {
                 try {
                     String mode = SBrowserXPrefs.getStartPageWallpaperMode(appCtx);
+                    if (SBrowserXStartPageServer.WALLPAPER_AMOLED.equals(mode)) {
+                        sCachedBackdropBitmap = null;
+                        sCachedBackdropBlurred = null;
+                        sStartPageTopAvgColor = 0xFF000000;
+                        sStartPageBotAvgColor = 0xFF000000;
+                        act.runOnUiThread(() -> {
+                            try {
+                                if (act.isFinishing() || act.isDestroyed()) return;
+                                android.view.Window win = act.getWindow();
+                                if (win == null) return;
+                                sStartPageBackdropActive = true;
+                                sStartPageTopBright = false;
+                                sLastMainWindowBgColor = 0;
+                                win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF000000));
+                                applyStartPageSystemBarViews(act, true, false);
+                                View dView = win.getDecorView();
+                                if (dView != null) {
+                                    dView.postDelayed(() -> {
+                                        if (sStartPageBackdropActive) {
+                                            applyStartPageSystemBarViews(act, true, sStartPageTopBright);
+                                        }
+                                    }, 140L);
+                                }
+                            } catch (Throwable ignored) {}
+                        });
+                        return;
+                    }
                     java.io.File wpFile = null;
                     if (SBrowserXStartPageServer.WALLPAPER_LOCAL.equals(mode)) {
                         wpFile = SBrowserXStartPageServer.getLocalWallpaperFile(appCtx);
                     } else if (SBrowserXStartPageServer.WALLPAPER_ONLINE.equals(mode)) {
                         wpFile = SBrowserXStartPageServer.getOnlineWallpaperFile(appCtx);
+                    } else if (SBrowserXStartPageServer.WALLPAPER_SAMSUNG.equals(mode)) {
+                        wpFile = SBrowserXStartPageServer.getSamsungWallpaperFile(appCtx);
                     }
                     if (wpFile == null || !wpFile.exists() || wpFile.length() == 0L) return;
                     final Bitmap bmp = loadStartPageBackdropBitmap(appCtx, wpFile);
@@ -675,6 +782,16 @@ public final class SBrowserXHooks {
                     wic.setSystemBarsAppearance(darkBg ? 0 : mask, mask);
                 }
             }
+            View decor = window.getDecorView();
+            if (decor != null) {
+                int flags = decor.getSystemUiVisibility();
+                if (darkBg) {
+                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                } else {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                decor.setSystemUiVisibility(flags);
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -701,7 +818,9 @@ public final class SBrowserXHooks {
             Context ctx = window != null ? window.getContext() : SBrowserXPrefs.getAppContext();
             boolean night = isBrowserNightMode(ctx);
             if (isWindowOnQuickAccess(window)) {
-                if (sStartPageBackdropActive && window != null && window.getDecorView() != null) {
+                if (isCompactLayoutActive() && !sStartPageBackdropActive && ctx != null && SBrowserXPrefs.isStartPageEnabled(ctx)) {
+                    syncStartPageWindowBackdrop(true);
+                } else if (sStartPageBackdropActive && window != null && window.getDecorView() != null) {
                     final Activity act = sMainActivityRef.get();
                     if (act != null) {
                         window.getDecorView().post(() -> {
@@ -741,6 +860,7 @@ public final class SBrowserXHooks {
     public static boolean adjustApi35NavBarDarkIconFlag(boolean stockDarkIcon) {
         try {
             if (isCompactLayoutActive()) {
+                if (sStartPageBackdropActive) return false;
                 Context ctx = SBrowserXPrefs.getAppContext();
                 return !isBrowserNightMode(ctx);
             }
@@ -770,25 +890,35 @@ public final class SBrowserXHooks {
                 }
                 return 0x00000000;
             }
+            boolean night = isBrowserNightMode(ctx);
             if (isCompactLayoutActive()) {
                 clearSystemBarFadeWindow(window);
                 if (window != null && window.getDecorView() != null) {
                     final android.view.Window wRef = window;
                     window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
                 }
-                int c = isBrowserNightMode(ctx)
+                int c = night
                         ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212)
                         : 0xFFFFFFFF;
+                syncStatusBarIconAppearance(window, !night);
                 syncMainWindowBackground(window, c);
                 return c;
             }
             if (stockColor == 0 && isBottomBarBlurEnabled()) {
                 // Preserve stock transparent status bar so Chromium's live BITMAP_LAYER_TOPBAR blur shows on scroll
+                syncStatusBarIconAppearance(window, !night);
                 return 0x00000000;
             }
-            if (isBrowserNightMode(ctx)) {
+            if (night) {
+                syncStatusBarIconAppearance(window, false);
                 return isAmoledBlackEnabled() ? 0xFF000000 : 0xFF141418;
             }
+            boolean brightStock = (stockColor == 0)
+                    || ((stockColor >>> 24) >= 0x80
+                        && ((((stockColor >> 16) & 0xFF) * 299
+                            + ((stockColor >> 8) & 0xFF) * 587
+                            + (stockColor & 0xFF) * 114) / 1000) >= 150);
+            syncStatusBarIconAppearance(window, brightStock);
         } catch (Throwable ignored) {}
         return stockColor;
     }
@@ -796,8 +926,15 @@ public final class SBrowserXHooks {
     public static void setStatusBarViewBgIfNotStartPage(View view, int color) {
         if (view == null) return;
         try {
-            if (sStartPageBackdropActive && view.getBackground() instanceof WindowSliceWallpaperDrawable) {
-                return;
+            if (sStartPageBackdropActive) {
+                android.graphics.drawable.Drawable bg = view.getBackground();
+                if (bg instanceof WindowSliceWallpaperDrawable) {
+                    return;
+                }
+                if (bg instanceof android.graphics.drawable.ColorDrawable
+                        && ((android.graphics.drawable.ColorDrawable) bg).getColor() == 0xFF000000) {
+                    return;
+                }
             }
         } catch (Throwable ignored) {}
         view.setBackgroundColor(color);
@@ -1029,30 +1166,51 @@ public final class SBrowserXHooks {
             boolean compact = isCompactLayoutActive();
             if (compact) {
                 boolean qa = isWindowOnQuickAccess(win);
-                boolean night = isBrowserNightMode(activity);
-                int themeColor = night
-                        ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212)
-                        : 0xFFFFFFFF;
-                int barColor = qa ? 0x00000000 : themeColor;
-                syncSystemBarIconAppearance(win, night);
-                syncMainWindowBackground(win, themeColor);
-                win.setNavigationBarColor(barColor);
-                win.setStatusBarColor(barColor);
-                clearSystemBarFadeWindow(win);
-                View decor = win.getDecorView();
-                String pkg = activity.getPackageName();
-                if (decor != null && pkg != null) {
-                    int navId = activity.getResources().getIdentifier("navigation_bar_background", "id", pkg);
-                    if (navId != 0) {
-                        View navView = decor.findViewById(navId);
-                        if (navView != null) navView.setBackgroundColor(barColor);
+                if ((qa || sStartPageBackdropActive) && SBrowserXPrefs.isStartPageEnabled(activity)) {
+                    clearSystemBarFadeWindow(win);
+                    if (sStartPageBackdropActive) {
+                        applyStartPageSystemBarViews(activity, true, sStartPageTopBright);
+                    } else {
+                        syncStartPageWindowBackdrop(true);
                     }
-                    int stId = activity.getResources().getIdentifier("status_bar_background", "id", pkg);
-                    if (stId != 0) {
-                        View stView = decor.findViewById(stId);
-                        if (stView != null) stView.setBackgroundColor(barColor);
+                    View decorQa = win.getDecorView();
+                    if (decorQa != null) {
+                        decorQa.postDelayed(() -> {
+                            clearSystemBarFadeWindow(win);
+                            if (sStartPageBackdropActive) {
+                                applyStartPageSystemBarViews(activity, true, sStartPageTopBright);
+                            } else if (isWindowOnQuickAccess(win)) {
+                                syncStartPageWindowBackdrop(true);
+                            }
+                        }, 150L);
                     }
-                    decor.post(() -> clearSystemBarFadeWindow(win));
+                } else {
+                    boolean night = isBrowserNightMode(activity);
+                    int themeColor = night
+                            ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212)
+                            : 0xFFFFFFFF;
+                    int barColor = qa ? 0x00000000 : themeColor;
+                    syncSystemBarIconAppearance(win, night);
+                    syncStatusBarIconAppearance(win, !night);
+                    syncMainWindowBackground(win, themeColor);
+                    win.setNavigationBarColor(barColor);
+                    win.setStatusBarColor(barColor);
+                    clearSystemBarFadeWindow(win);
+                    View decor = win.getDecorView();
+                    String pkg = activity.getPackageName();
+                    if (decor != null && pkg != null) {
+                        int navId = activity.getResources().getIdentifier("navigation_bar_background", "id", pkg);
+                        if (navId != 0) {
+                            View navView = decor.findViewById(navId);
+                            if (navView != null) navView.setBackgroundColor(barColor);
+                        }
+                        int stId = activity.getResources().getIdentifier("status_bar_background", "id", pkg);
+                        if (stId != 0) {
+                            View stView = decor.findViewById(stId);
+                            if (stView != null) stView.setBackgroundColor(barColor);
+                        }
+                        decor.post(() -> clearSystemBarFadeWindow(win));
+                    }
                 }
             }
             View decorObj = win.getDecorView();
@@ -1187,6 +1345,9 @@ public final class SBrowserXHooks {
             Context ctx = SBrowserXPrefs.getAppContext();
             int transparency = ctx != null ? SBrowserXPrefs.getBottomBarTransparency(ctx) : 50;
             int opacity = 100 - transparency; // 15..85
+            if (ctx != null && !isBrowserNightMode(ctx) && opacity < 60) {
+                opacity = 60; // Milky frosted Light-mode floor so dark text/icons stay crisp over dark wallpapers/sites
+            }
             return clampByte(Math.round(255f * opacity / 100f));
         } catch (Throwable t) {
             return 0x80;
@@ -1629,7 +1790,11 @@ public final class SBrowserXHooks {
             }
             int transparency = ctx != null ? SBrowserXPrefs.getCompactBarTransparency(ctx) : 50;
             int opacity = 100 - transparency; // 15..85
-            int alpha = clampByte(Math.round(255f * opacity / 100f) + 28);
+            boolean light = ctx != null && !isBrowserNightMode(ctx);
+            if (light && opacity < 60) {
+                opacity = 60;
+            }
+            int alpha = clampByte(Math.round(255f * opacity / 100f) + (light ? 36 : 28));
             return withAlpha(rgb, alpha);
         } catch (Throwable t) {
             return stockColor;
@@ -1659,8 +1824,11 @@ public final class SBrowserXHooks {
                 if (ctx != null && !SBrowserXPrefs.isCompactBarBlurEnabled(ctx)) return stockColor;
                 int rgb = normalizeGlassBaseRgb(stockColor);
                 int transparency = ctx != null ? SBrowserXPrefs.getCompactBarTransparency(ctx) : 50;
-                int baseAlpha = clampByte(Math.round(255f * (100 - transparency) / 100f));
-                int tintAlpha = clampByte(Math.round(baseAlpha * 0.40f));
+                int op = 100 - transparency;
+                boolean light = !isBrowserNightMode(ctx);
+                if (light && op < 60) op = 60;
+                int baseAlpha = clampByte(Math.round(255f * op / 100f));
+                int tintAlpha = clampByte(Math.round(baseAlpha * (light ? 0.56f : 0.40f)));
                 return withAlpha(rgb, tintAlpha);
             }
             if (!isBottomBarBlurEnabled()) return stockColor;
@@ -1889,8 +2057,17 @@ public final class SBrowserXHooks {
             int radiusId = res.getIdentifier("search_window_popup_radius", "dimen", pkg);
             int cornerPx = radiusId != 0 ? res.getDimensionPixelOffset(radiusId) : Math.round(26f * density);
             int baseRgb = night ? (isAmoledBlackEnabled() ? 0x000000 : 0x1E1E22) : 0xF6F6F8;
+            if (compact && sStartPageBackdropActive) {
+                try {
+                    dialog.getWindow().setNavigationBarColor(0x00000000);
+                    if (android.os.Build.VERSION.SDK_INT >= 29) {
+                        dialog.getWindow().setNavigationBarContrastEnforced(false);
+                    }
+                } catch (Throwable ignored) {}
+            }
+
             int strokePx = Math.max(1, Math.round(density * 0.75f));
-            int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
+            int strokeColor = night ? 0x26FFFFFF : 0x66FFFFFF;
 
             if (!enabled) {
                 if (outer != null) {
@@ -1903,13 +2080,16 @@ public final class SBrowserXHooks {
             }
 
             int opacity = 100 - transparency; // 15..85
+            if (!night && opacity < 68) {
+                opacity = 68; // Milky frosted Light-mode floor so black text stays crisp over dark wallpapers/sites
+            }
             int alpha = clampByte(Math.round(255f * opacity / 100f));
             boolean windowBlurApplied = false;
 
             // Tier 1: Native Samsung One UI hardware window blur (flagship Galaxy S/Z/Tab S)
             if (outer != null && isOneUiWindowBlurHardwareSupported()) {
                 int blurRadius = Math.round(60f + transparency * 1.4f); // 81..179
-                int tintAlpha = clampByte(Math.round(alpha * 0.45f));
+                int tintAlpha = clampByte(Math.round(alpha * (night ? 0.45f : 0.60f)));
                 int tintColor = withAlpha(baseRgb, tintAlpha);
                 windowBlurApplied = applySemBlurInfo(outer, blurRadius, tintColor, (float) cornerPx);
             }
@@ -1982,7 +2162,7 @@ public final class SBrowserXHooks {
             int cornerPx = radiusId != 0 ? res.getDimensionPixelOffset(radiusId) : Math.round(26f * density);
             int baseRgb = night ? (isAmoledBlackEnabled() ? 0x000000 : 0x1E1E22) : 0xF6F6F8;
             int strokePx = Math.max(1, Math.round(density * 0.75f));
-            int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
+            int strokeColor = night ? 0x26FFFFFF : 0x66FFFFFF;
 
             if (popup != null) {
                 popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
@@ -2001,12 +2181,15 @@ public final class SBrowserXHooks {
             }
 
             int opacity = 100 - transparency; // 15..85
+            if (!night && opacity < 68) {
+                opacity = 68; // Milky frosted Light-mode floor matching More menu over dark wallpapers/sites
+            }
             int alpha = clampByte(Math.round(255f * opacity / 100f));
             boolean windowBlurApplied = false;
 
             if (isOneUiWindowBlurHardwareSupported()) {
                 int blurRadius = Math.round(60f + transparency * 1.4f); // 81..179
-                int tintAlpha = clampByte(Math.round(alpha * 0.45f));
+                int tintAlpha = clampByte(Math.round(alpha * (night ? 0.45f : 0.60f)));
                 int tintColor = withAlpha(baseRgb, tintAlpha);
                 windowBlurApplied = applySemBlurInfo(extView, blurRadius, tintColor, (float) cornerPx);
             } else {
@@ -3916,6 +4099,8 @@ public final class SBrowserXHooks {
     public static String filterHomepageRadioSummary(Object pref, String summary) {
         if (pref == null) return summary;
         try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx != null && !SBrowserXPrefs.isStartPageEnabled(ctx)) return summary;
             Object key = pref.getClass().getMethod("getKey").invoke(pref);
             if ("quick_access".equals(key)) {
                 return SBrowserXStrings.get(SBrowserXStrings.SP_SUMMARY);
@@ -4355,6 +4540,14 @@ public final class SBrowserXHooks {
                         if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
                     } catch (Throwable ignored) {}
                     try {
+                        Field vmField = searchWindowView.getClass().getDeclaredField("mSearchWindowViewModel");
+                        vmField.setAccessible(true);
+                        Object vm = vmField.get(searchWindowView);
+                        if (vm != null) {
+                            vm.getClass().getMethod("onDismissRequested").invoke(vm);
+                        }
+                    } catch (Throwable ignored) {}
+                    try {
                         searchWindowView.getClass().getMethod("dismiss").invoke(searchWindowView);
                     } catch (Throwable ignored) {}
                     try {
@@ -4524,7 +4717,9 @@ public final class SBrowserXHooks {
                     try {
                         key = (String) pref.getClass().getMethod("getKey").invoke(pref);
                     } catch (Throwable ignored) {}
-                    if ("quick_access".equals(key) || (pinnedIdx >= 0 && i == pinnedIdx)) {
+                    Context hpCtx = SBrowserXPrefs.getAppContext();
+                    boolean spOn = (hpCtx == null) || SBrowserXPrefs.isStartPageEnabled(hpCtx);
+                    if (spOn && ("quick_access".equals(key) || (pinnedIdx >= 0 && i == pinnedIdx))) {
                         String spTitle = SBrowserXStrings.get(SBrowserXStrings.SP_TITLE);
                         String spSummary = SBrowserXStrings.get(SBrowserXStrings.SP_SUMMARY);
                         try {
@@ -4576,6 +4771,70 @@ public final class SBrowserXHooks {
                         } catch (Throwable ignored) {}
                     }
                 }
+
+                // Inject master toggle card right below Samsung's radio card so users can toggle
+                // SBrowserX Start Page <-> Stock Samsung Start Page directly from Homepage Settings!
+                try {
+                    Method findPrefM = screen.getClass().getMethod("findPreference", CharSequence.class);
+                    Object existingToggle = findPrefM.invoke(screen, "sbrowserx_hp_master_toggle");
+                    Context fragCtx = (Context) fragment.getClass().getMethod("getContext").invoke(fragment);
+                    if (fragCtx != null) {
+                        boolean curEnabled = SBrowserXPrefs.isStartPageEnabled(fragCtx);
+                        if (existingToggle == null) {
+                            Class<?> catCls = Class.forName("androidx.preference.PreferenceCategory");
+                            Class<?> prefCls = Class.forName("androidx.preference.Preference");
+                            Class<?> swCls = Class.forName("androidx.preference.SwitchPreferenceCompat");
+                            Object cat = catCls.getConstructor(Context.class).newInstance(fragCtx);
+                            catCls.getMethod("setKey", String.class).invoke(cat, "sbrowserx_hp_master_cat");
+                            catCls.getMethod("setOrder", int.class).invoke(cat, 900);
+                            screen.getClass().getMethod("addPreference", prefCls).invoke(screen, cat);
+
+                            Object sw = swCls.getConstructor(Context.class).newInstance(fragCtx);
+                            swCls.getMethod("setKey", String.class).invoke(sw, "sbrowserx_hp_master_toggle");
+                            swCls.getMethod("setTitle", CharSequence.class).invoke(sw, SBrowserXStrings.get(SBrowserXStrings.SP_MASTER_TITLE));
+                            swCls.getMethod("setSummary", CharSequence.class).invoke(sw, SBrowserXStrings.get(SBrowserXStrings.SP_MASTER_SUMMARY));
+                            swCls.getMethod("setPersistent", boolean.class).invoke(sw, false);
+                            swCls.getMethod("setChecked", boolean.class).invoke(sw, curEnabled);
+                            swCls.getMethod("setOrder", int.class).invoke(sw, 901);
+
+                            // Find OnPreferenceChangeListener interface on Preference.setOnPreferenceChangeListener
+                            Method setChangeM = null;
+                            for (Method m : prefCls.getMethods()) {
+                                if ("setOnPreferenceChangeListener".equals(m.getName()) && m.getParameterTypes().length == 1) {
+                                    setChangeM = m;
+                                    break;
+                                }
+                            }
+                            if (setChangeM != null) {
+                                Class<?> listenerIface = setChangeM.getParameterTypes()[0];
+                                final Object fragRef2 = fragment;
+                                final Context ctxRef = fragCtx.getApplicationContext();
+                                Object proxy = java.lang.reflect.Proxy.newProxyInstance(
+                                        listenerIface.getClassLoader(),
+                                        new Class<?>[] { listenerIface },
+                                        (pObj, mObj, args) -> {
+                                            if (args != null && args.length >= 2 && args[1] instanceof Boolean) {
+                                                boolean nextVal = (Boolean) args[1];
+                                                SBrowserXPrefs.setStartPageEnabled(ctxRef, nextVal);
+                                                SBrowserXNativeStartPageView.refreshAllAttachedViews();
+                                                try {
+                                                    Object actObj = fragRef2.getClass().getMethod("getActivity").invoke(fragRef2);
+                                                    if (actObj instanceof Activity) {
+                                                        ((Activity) actObj).recreate();
+                                                    }
+                                                } catch (Throwable ignored) {}
+                                                return Boolean.TRUE;
+                                            }
+                                            return Boolean.TRUE;
+                                        });
+                                setChangeM.invoke(sw, proxy);
+                            }
+                            catCls.getMethod("addPreference", prefCls).invoke(cat, sw);
+                        } else {
+                            existingToggle.getClass().getMethod("setChecked", boolean.class).invoke(existingToggle, curEnabled);
+                        }
+                    }
+                } catch (Throwable ignored) {}
             }
         } catch (Throwable ignored) {}
     }
@@ -4850,6 +5109,10 @@ public final class SBrowserXHooks {
     public static String formatMainSettingsHomepageSummary(String stockSummary) {
         try {
             Class<?> hpsCls = Class.forName("com.sec.android.app.sbrowser.homepage.HomePageSettings");
+            Context spCtx = SBrowserXPrefs.getAppContext();
+            if (spCtx != null && !SBrowserXPrefs.isStartPageEnabled(spCtx)) {
+                return stockSummary;
+            }
             Object inst = hpsCls.getMethod("getInstance").invoke(null);
             if (inst != null) {
                 Object typeObj = hpsCls.getMethod("getHomePageType").invoke(inst);
@@ -4858,7 +5121,10 @@ public final class SBrowserXHooks {
                 }
             }
         } catch (Throwable ignored) {}
-        if (stockSummary != null && (isStartPageOmniboxUrl(stockSummary) || "internet-native://newtab/".equals(stockSummary.trim()))) {
+        Context spCtx2 = SBrowserXPrefs.getAppContext();
+        if ((spCtx2 == null || SBrowserXPrefs.isStartPageEnabled(spCtx2))
+                && stockSummary != null
+                && (isStartPageOmniboxUrl(stockSummary) || "internet-native://newtab/".equals(stockSummary.trim()))) {
             return SBrowserXStrings.get(SBrowserXStrings.SP_TITLE);
         }
         return stockSummary;
