@@ -31,7 +31,7 @@
 <p>
   <a href="https://github.com/vortexnode/SBrowserX/releases/latest"><img src="https://img.shields.io/github/v/release/vortexnode/SBrowserX?style=flat-square&label=release&color=00ACC1" alt="Latest Release" /></a>
   <a href="https://github.com/vortexnode/SBrowserX/releases"><img src="https://img.shields.io/github/downloads/vortexnode/SBrowserX/total?style=flat-square&label=downloads&color=brightgreen" alt="Total Downloads" /></a>
-  <img src="https://img.shields.io/badge/patches-16-blue?style=flat-square" alt="16 Patches" />
+  <img src="https://img.shields.io/badge/patches-17-blue?style=flat-square" alt="17 Patches" />
   <img src="https://img.shields.io/badge/Samsung%20Internet-31.0.2.41-1428A0?style=flat-square" alt="Target Samsung Internet 31.0.2.41" />
   <img src="https://img.shields.io/badge/Android%2011%2B-Any%20Device%20%E2%80%A2%20No%20Root-2EA043?style=flat-square" alt="Android 11+ Any Device No Root" />
   <img src="https://img.shields.io/badge/languages-20-6f42c1?style=flat-square" alt="20 Languages" />
@@ -58,6 +58,7 @@
 
 ## ✨ Highlights
 
+- 📱 **Install Any Website as a Standalone App:** Turn any website (including YouTube and regular pages) into a real standalone Android app via **Add to → Install app**, completely on-device without Samsung servers, with its own launcher icon and dark/AMOLED launch screen.
 - 🧩 **Full Chrome Web Store & Extensions on Any Android:** Install **uBlock Origin Lite**, **SponsorBlock**, **Voice Over Translation (VOT)**, **All Fingerprint Defender**, **AdGuard**, **Bitwarden**, **Mate Translate**, or any `.crx` / `.zip` extension directly on Samsung, Pixel, Xiaomi, OnePlus, and other Android 11+ devices, with crash-free background extension auto-updates and built-in Manifest V2 protection.
 - 🏠 **SBrowserX Native Start Page & Seamless Compact Mode:** Built directly into the browser's native layer for instant zero-flicker launch and edge-to-edge wallpapers (including the navigation bar) in Compact Mode. Includes **Samsung Wallpapers & Colors**, a One UI glass search pill in Standard layout, 3 Open-Meteo weather styles with a One UI 8.5/9 Hero card, optional dynamic weather background, hourly and 5-day daily forecast, unified-width shortcuts grid, address bar shortcuts (even with search history off), live sliders, and a 1-tap toggle back to the stock Samsung Start Page.
 - 🤖 **5-Engine Built-in Translator & Gemini AI Summaries:** Translate entire pages (including complex news sites like Google News, Reuters, Le Monde, and GSMArena) with **Bing** (default), **Yandex**, **Google Translate**, **DeepL API**, or **Gemini 3.5 Flash-Lite (AI)**, and summarize any article into crisp bullet points in one tap with your free Gemini API key.
@@ -129,6 +130,7 @@
 | ❌ Built-in downloader only | ✅ **External downloaders** (AB DM, Seal, 1DM, etc.) |
 | ❌ Basic video player (2x cap, no sleep timer, loop, or download) | ✅ **Video Assistant Pro:** `0.25x-4.0x` speeds, hold `2.0x`, custom seek step, download/HLS, external player, frame capture, loop & sleep timer |
 | ❌ No automatic text reflow when pinching to zoom | ✅ **Opera-style text reflow on zoom** |
+| ❌ Web apps locked to Samsung servers & signature | ✅ **Install any website as a standalone Android app** locally on-device |
 | ❌ Limited Samsung Cloud sync only | ✅ **100% standalone install** + full **Local & Google Drive Backup v2** (HTML/JSON bookmarks) |
 
 ---
@@ -436,6 +438,7 @@ Every patch is modular and selectable inside **Morphe Manager**. Tap any categor
 - **Close Last Tab to Start Page:** Optional toggle so tapping `[×]` on the only open webpage tab opens a clean Start Page instead of exiting.
 - **Opera-Style Text Reflow on Zoom:** Automatically re-wraps text to fit your screen width after pinch-to-zoom so you never have to scroll sideways.
 - **20 Languages, Version History & Non-Samsung Polish:** Full **Per-App Language** support across **20 languages**, Morphe-style teal new-feature dots, frosted-glass **What's New** sheet with collapsible version history, one-tap **Restart** button, and improved soft keyboard dismissal after Enter on OnePlus, Pixel, and other devices.
+- **Install Any Website as a Standalone App:** Installs any site (including YouTube and regular web pages) as a standalone Android app via **Add to → Install app**, with its own app icon and dark/AMOLED launch screen, completely independent of Samsung servers.
 - **Standalone Package, App Name & Icon Choice:** Installs cleanly side-by-side (and runs with zero crash even if stock Samsung Internet is uninstalled), with your choice of the SBrowserX **X** launcher icon or the original icon.
 
 <table>

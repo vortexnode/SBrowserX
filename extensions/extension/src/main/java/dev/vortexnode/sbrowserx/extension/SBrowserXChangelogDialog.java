@@ -26,8 +26,8 @@ import java.lang.reflect.Method;
  * Shown once on first launch after updating SBrowserX.
  */
 public final class SBrowserXChangelogDialog {
-    public static final String CURRENT_VERSION = "1.4.8";
-    private static final String ACK_KEY_VERSION = "1.4.8-release";
+    public static final String CURRENT_VERSION = "1.4.9";
+    private static final String ACK_KEY_VERSION = "1.4.9-release";
     private static volatile boolean sShowing = false;
 
     private SBrowserXChangelogDialog() {}
@@ -142,13 +142,9 @@ public final class SBrowserXChangelogDialog {
             cards.setOrientation(LinearLayout.VERTICAL);
 
             int cardStroke = Math.max(2, dp(d, 1));
-            String[] card1Media = freshInstall ? null : new String[] { "va_bar", "va_speed" };
-            String[] card2Media = freshInstall ? null : (night
-                    ? new String[] { "va_menu_dark", "va_stream_dark", "va_sleep_dark" }
-                    : new String[] { "va_menu_light", "va_stream_light", "va_sleep_light" });
-            String[] card3Media = freshInstall ? null : (night
-                    ? new String[] { "va_dtap_dark", "va_settings_dark" }
-                    : new String[] { "va_dtap_light", "va_settings_light" });
+            String[] card1Media = new String[] { "webapk_patches", "webapk_youtube" };
+            String[] card2Media = null;
+            String[] card3Media = null;
 
             if (hPromo != null && !hPromo.isEmpty() && promoBody != null && !promoBody.isEmpty()) {
                 cards.addView(buildSectionCard(act, d, promoBg, promoBorder,

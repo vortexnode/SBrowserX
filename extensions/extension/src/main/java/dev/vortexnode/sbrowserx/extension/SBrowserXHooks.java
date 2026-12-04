@@ -6453,4 +6453,78 @@ public final class SBrowserXHooks {
             }
         } catch (Throwable ignored) {}
     }
+
+    // ======================== Local WebAPK Installer (bypass Samsung signature) ========================
+
+    public static void onWebApkTabEventHandler(Object tabEventHandler) {
+        dev.vortexnode.sbrowserx.extension.webapk.SBrowserXWebApkInstaller.setActiveTabEventHandler(tabEventHandler);
+    }
+
+    public static boolean tryInstallLocalWebApk(Object tabObj, int type, int source) {
+        if (type != 5 || tabObj == null) return false;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx == null) return false;
+            Object terrace = tabObj.getClass().getMethod("getTerrace").invoke(tabObj);
+            Object urlObj = tabObj.getClass().getMethod("getUrl").invoke(tabObj);
+            Object titleObj = tabObj.getClass().getMethod("getTitle").invoke(tabObj);
+            String url = urlObj instanceof String ? (String) urlObj : null;
+            String title = titleObj instanceof String ? (String) titleObj : "";
+            if (terrace == null || url == null) return false;
+            dev.vortexnode.sbrowserx.extension.webapk.SBrowserXWebApkInstaller.installFromTab(ctx, terrace, url, title, source);
+            return true;
+        } catch (Throwable t) {
+            android.util.Log.e("SBrowserXWebApk", "tryInstallLocalWebApk failed", t);
+            return false;
+        }
+    }
+
+    public static boolean isSBrowserXWebApkSignature(byte[] certBytes) {
+        if (certBytes == null || certBytes.length == 0) return false;
+        try {
+            byte[] expected = dev.vortexnode.sbrowserx.extension.webapk.SBrowserXWebApkTemplate.getCertDer();
+            return java.security.MessageDigest.isEqual(certBytes, expected);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static void applyWebappDarkWindowBackground(Activity activity) {
+        if (activity == null) return;
+        try {
+            int darkBg = getTerraceBackgroundColorOverride(activity);
+            if (darkBg != 0 && activity.getWindow() != null) {
+                activity.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(darkBg));
+                activity.getWindow().setStatusBarColor(darkBg);
+                activity.getWindow().setNavigationBarColor(darkBg);
+                syncSystemBarIconAppearance(activity.getWindow(), true);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static int adjustWebappSplashBackground(Activity activity, int stockColor) {
+        try {
+            int darkBg = getTerraceBackgroundColorOverride(activity);
+            if (darkBg != 0) {
+                if (activity != null && activity.getWindow() != null) {
+                    activity.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(darkBg));
+                    activity.getWindow().setStatusBarColor(darkBg);
+                    activity.getWindow().setNavigationBarColor(darkBg);
+                    syncSystemBarIconAppearance(activity.getWindow(), true);
+                }
+                int r = (stockColor >> 16) & 0xFF;
+                int g = (stockColor >> 8) & 0xFF;
+                int b = stockColor & 0xFF;
+                double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+                if (lum > 0.35 || isAmoledBlackEnabled()) {
+                    return darkBg;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return stockColor;
+    }
+
+    public static int forceAddToMenuWebApk(int pwaType) {
+        return 5;
+    }
 }
