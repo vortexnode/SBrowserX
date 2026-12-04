@@ -66,7 +66,8 @@
 - ⚙️ **Redesigned One UI 8 Settings, 20 Languages & Version History:** Unified One UI 8 `SBrowserX settings` top card with native One UI 8 switches, Morphe-style teal new-feature dots, frosted-glass **What's New** dialog with collapsible version history, full **Android Per-App Language** support, and localization across **20 world languages**.
 - 🔑 **Out-of-the-Box Password Manager Autofill:** Native inline suggestions right inside your keyboard (Gboard, Samsung Keyboard) for **Bitwarden**, **1Password**, **KeePassDX**, and any system autofill provider. Samsung Pass nags are removed and local payment cards work without Knox.
 - 🛡️ **Private, Fast & Bloat-Free:** Strips analytics, shopping/coupon banners, Samsung homepage promos, promotional badges, and store update prompts; blocks third-party cookies by default; adds WebRTC IP leak protection and anti-fingerprinting.
-- ⚡ **Power-User Browsing & External Downloaders:** **Per-site zoom** (remembered per domain and saved in backups), **Force Reader Mode** on any webpage (including forums), **Close last tab to Start Page**, **Long-press Home** (`~500 ms`) to close background tabs, Opera-style automatic text reflow on zoom, up to **9,999 open tabs**, *"After 1 day"* auto-close, and handoff to **AB Download Manager**, **Seal**, **1DM**, or any external downloader.
+- 🎬 **Video Assistant Pro (Supercharged Video Player):** 11 playback speeds (`0.25x - 4.0x`), press-and-hold for instant `2.0x` playback (YouTube-style), configurable double-tap seek step (`5/10/15/30` sec), 4 new landscape quick buttons plus an expanded `⋮` menu: video download with a One UI Light/Dark dialog for HLS/MSE streams (`1DM+`, `Seal`, `YTDLnis`), open in external player, clean full-resolution frame capture to Gallery, seamless loop, and sleep timer (`5-60` min or end of video) with automatic backup.
+- ⚡ **Power-User Browsing & External Downloaders:** **Per-site zoom** (remembered per domain and saved in backups), **Force Reader Mode** on any webpage (including forums), **Close last tab to Start Page**, **Long-press Home** (`~500 ms`) to close background tabs, smooth pinch-to-zoom & Opera-style text reflow with zero stutter, up to **9,999 open tabs**, *"After 1 day"* auto-close, and handoff to **AB Download Manager**, **Seal**, **1DM**, or any external downloader.
 
 ---
 
@@ -126,6 +127,7 @@
 | ❌ Telemetry, shopping promos, update nags & badge dots | ✅ **100% clean:** zero analytics, ads, promos, or update prompts |
 | ❌ Hard 99-tab limit | ✅ **Up to 9,999 tabs**, *"After 1 day"* auto-close & **Long-press Home** tab cleaner |
 | ❌ Built-in downloader only | ✅ **External downloaders** (AB DM, Seal, 1DM, etc.) |
+| ❌ Basic video player (2x cap, no sleep timer, loop, or download) | ✅ **Video Assistant Pro:** `0.25x-4.0x` speeds, hold `2.0x`, custom seek step, download/HLS, external player, frame capture, loop & sleep timer |
 | ❌ No automatic text reflow when pinching to zoom | ✅ **Opera-style text reflow on zoom** |
 | ❌ Limited Samsung Cloud sync only | ✅ **100% standalone install** + full **Local & Google Drive Backup v2** (HTML/JSON bookmarks) |
 
@@ -213,6 +215,79 @@ Every patch is modular and selectable inside **Morphe Manager**. Tap any categor
 </details>
 
 <details>
+<summary><b>🎬 Video Assistant Pro (Supercharged Video Player)</b> · 0.25x-4.0x, hold 2x, downloads, loop, sleep timer &amp; frame capture</summary>
+<br />
+
+- **Extended Speeds & Gestures:** 11 playback speed steps (`0.25x` - `4.0x`), press-and-hold anywhere in the fullscreen player for instant `2.0x` playback (just like YouTube), and configurable double-tap seek step (`5`, `10`, `15`, or `30` seconds).
+- **4 Landscape Quick Buttons & Expanded `⋮` Menu:** Capture Frame, Loop Video, Sleep Timer, and Download Video sit right on the landscape player bar, while the 3-dot (`⋮`) menu exposes every action in any orientation, including **Open in external player** (`MX Player`, `VLC`, etc.).
+- **Smart Stream Downloads, Loop & Sleep Timer:** Direct video files download immediately, while HLS/MSE streams open an adaptive One UI Light/Dark dialog with Copy and Share buttons for **1DM+**, **Seal**, or **YTDLnis**. Seamless loop works on YouTube and standard HTML5 sites (auto-resetting when switching videos), and Sleep Timer supports `5`, `15`, `30`, `45`, `60` minutes or **End of video**.
+- **Settings & Backup:** `Hold video for 2x speed` and `Double-tap seek step` integrate cleanly under **Settings → Useful features → Videos**, are localized across all **20 languages**, and are automatically synced in local and Google Drive backups.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/33-va-player-bar.jpg" width="420" alt="Fullscreen player bar with 4 new quick buttons" /><br />
+      <sub><b>4 New Quick Buttons in Player</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/34-va-speed-picker.jpg" width="420" alt="Extended playback speed picker 0.25x - 4.0x" /><br />
+      <sub><b>Extended Speeds 0.25x - 4.0x</b></sub>
+    </td>
+  </tr>
+</table>
+
+#### Player Menu, HLS/MSE Streams, Sleep Timer, Seek Step &amp; Settings (Light / Dark)
+
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/35-va-menu-light.jpg" width="160" alt="Expanded player menu (Light)" /><br />
+      <sub><b>Menu ⋮ (Light)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/37-va-stream-dialog-light.jpg" width="160" alt="HLS/MSE stream dialog (Light)" /><br />
+      <sub><b>HLS/MSE Stream (Light)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/39-va-sleep-timer-light.jpg" width="160" alt="Sleep timer dialog (Light)" /><br />
+      <sub><b>Sleep Timer (Light)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/41-va-double-tap-light.jpg" width="160" alt="Double-tap seek step dialog (Light)" /><br />
+      <sub><b>Seek Step (Light)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/43-va-settings-light.jpg" width="160" alt="Video settings in Useful features (Light)" /><br />
+      <sub><b>Settings (Light)</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/36-va-menu-dark.jpg" width="160" alt="Expanded player menu (Dark)" /><br />
+      <sub><b>Menu ⋮ (Dark)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/38-va-stream-dialog-dark.jpg" width="160" alt="HLS/MSE stream dialog (Dark)" /><br />
+      <sub><b>HLS/MSE Stream (Dark)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/40-va-sleep-timer-dark.jpg" width="160" alt="Sleep timer dialog (Dark)" /><br />
+      <sub><b>Sleep Timer (Dark)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/42-va-double-tap-dark.jpg" width="160" alt="Double-tap seek step dialog (Dark)" /><br />
+      <sub><b>Seek Step (Dark)</b></sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/screenshots/44-va-settings-dark.jpg" width="160" alt="Video settings in Useful features (Dark)" /><br />
+      <sub><b>Settings (Dark)</b></sub>
+    </td>
+  </tr>
+</table>
+
+</details>
+
+<details>
 <summary><b>🧩 Extensions &amp; Chrome Web Store</b> · Full desktop-grade extensions on mobile</summary>
 <br />
 
@@ -245,7 +320,7 @@ Every patch is modular and selectable inside **Morphe Manager**. Tap any categor
 - **Frosted Glass Toolbars, Menus & Light Mode Polish:** Independent blur and transparency sliders for the bottom bar, address bar, and compact floating pill, with matching glass styling across the **More** menu and **Add-ons** popup, boosted light-mode milky frosted-glass readability over dark wallpapers, accurate status bar icon contrast across all 3 layouts, and Compact-mode status bar blur during URL editing.
 - **Native Chromium Dark Mode & True AMOLED (`v1.4.4`):** Disables Samsung's tinted dark shader (VAX) and dimming veil (NightDim) at the engine level and switches directly to native Chromium Blink CIELAB dark mode. Native dark websites load with zero white flash and accurate colors, light websites darken cleanly with built-in icon/logo protection, manual Light/Dark switching from the `...` menu works live, and an optional standalone patch **Dark Mode: Auto High Contrast** (off by default) is available.
 - **AMOLED Black Mode (Experimental):** Optional pure `#000000` surfaces in Dark Mode (marked *Experimental* across Settings while further device-specific polish continues).
-- **Unlock Compact Layout:** Floating Compact bottom bar with seamless edge-to-edge wallpaper and AMOLED navigation bar (both 3-button and gesture), clean address pill, and customizable extra toolbar button.
+- **Unlock Compact Layout:** Floating Compact bottom bar with seamless edge-to-edge wallpaper and AMOLED navigation bar (both 3-button and gesture), clean address pill, customizable extra toolbar button, and rock-solid stability after returning from background, switching apps, and closing YouTube PiP.
 
 <table>
   <tr>
