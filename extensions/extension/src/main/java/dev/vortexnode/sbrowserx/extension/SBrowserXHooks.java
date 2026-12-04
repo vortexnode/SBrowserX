@@ -59,6 +59,8 @@ public final class SBrowserXHooks {
     private static volatile Field sCompactFieldOffset;
     private static volatile Field sCompactFieldTopBar;
     private static volatile Method sCompactMethodShowTopBar;
+    private static boolean sCompactNeedsRegionSync;
+    private static float sCompactLastRegionSyncTy = -1.0f;
     private static volatile Object sBitmapLayerBottom;
     private static volatile Class<?> sBitmapLayerEnumCls;
     private static volatile Method sTabMethodUpdateBitmapLayer;
@@ -2963,9 +2965,25 @@ public final class SBrowserXHooks {
             }
 
             // Deadzone (4px) + loading lock + 0.25px dedup for silky 120Hz scrolling with zero reflection overhead
+            float prevTy = topBarView.getTranslationY();
             float ty = (loading || bottomControlsOffsetYPix <= 4.0f) ? 0.0f : bottomControlsOffsetYPix;
-            if (Math.abs(topBarView.getTranslationY() - ty) >= 0.25f) {
+            if (Math.abs(prevTy - ty) >= 0.25f) {
                 topBarView.setTranslationY(ty);
+            }
+            if (ty > 4.0f) {
+                // While translated off-screen, a layout traversal (e.g. YouTube PiP closing -> updateToolbarButtons)
+                // can shrink SurfaceFlinger's visible region to just the status bar (0..102).
+                // Resync transparent region when sliding back onto the screen.
+                sCompactNeedsRegionSync = true;
+                if (ty < prevTy && (sCompactLastRegionSyncTy < 0.0f || Math.abs(ty - sCompactLastRegionSyncTy) >= 24.0f)) {
+                    sCompactLastRegionSyncTy = ty;
+                    syncCompactTransparentRegion(topBarView);
+                }
+            } else if (sCompactNeedsRegionSync || prevTy > 0.25f) {
+                sCompactNeedsRegionSync = false;
+                sCompactLastRegionSyncTy = -1.0f;
+                syncCompactTransparentRegion(topBarView);
+                topBarView.invalidate();
             }
             if (topBarView.getAlpha() != 1.0f) topBarView.setAlpha(1.0f);
             if (topBarView.getScaleX() != 1.0f) topBarView.setScaleX(1.0f);
@@ -2974,6 +2992,16 @@ public final class SBrowserXHooks {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    private static void syncCompactTransparentRegion(View topBarView) {
+        if (topBarView == null) return;
+        try {
+            android.view.ViewParent parent = topBarView.getParent();
+            if (parent != null) {
+                parent.requestTransparentRegion(topBarView);
+            }
+        } catch (Throwable ignored) {}
     }
 
     public static void resetCompactBarTranslation(Object handler) {
@@ -2993,8 +3021,153 @@ public final class SBrowserXHooks {
                 v.setAlpha(1.0f);
                 v.setScaleX(1.0f);
                 v.setScaleY(1.0f);
+                sCompactNeedsRegionSync = false;
+                sCompactLastRegionSyncTy = -1.0f;
+                syncCompactTransparentRegion(v);
+                v.invalidate();
             }
         } catch (Throwable ignored) {}
+    }
+
+    public static void onCompactHandlerShow(Object handler, Object tabDelegate) {
+        if (handler == null || tabDelegate == null) return;
+        try {
+            Class<?> tdCls = tabDelegate.getClass();
+            if (Boolean.TRUE.equals(tdCls.getMethod("isFullScreenMode").invoke(tabDelegate))) return;
+            try {
+                if (Boolean.TRUE.equals(tdCls.getMethod("isFullscreenVideoMode").invoke(tabDelegate))) return;
+            } catch (Throwable ignored) {}
+
+            Class<?> baseCls = handler.getClass().getSuperclass();
+            if (baseCls == null) return;
+
+            Field fCtx = baseCls.getDeclaredField("mContext");
+            fCtx.setAccessible(true);
+            Object ctx = fCtx.get(handler);
+            if (ctx instanceof Context) {
+                try {
+                    Class<?> dlu = Class.forName("com.sec.android.app.sbrowser.common.device.DeviceLayoutUtil");
+                    if (Boolean.TRUE.equals(dlu.getMethod("isImmersiveMode", Context.class).invoke(null, ctx))) {
+                        return;
+                    }
+                } catch (Throwable ignored) {}
+            }
+
+            Field fDel = baseCls.getDeclaredField("mDelegate");
+            fDel.setAccessible(true);
+            Object delegate = fDel.get(handler);
+            if (delegate != null) {
+                Class<?> delCls = delegate.getClass();
+                if (Boolean.TRUE.equals(delCls.getMethod("isFindOnPageRunning").invoke(delegate))) return;
+                if (Boolean.TRUE.equals(delCls.getMethod("isResultViewShowing").invoke(delegate))) return;
+                if (Boolean.TRUE.equals(delCls.getMethod("isLocationBarEditMode").invoke(delegate))) return;
+                if (Boolean.TRUE.equals(delCls.getMethod("isMultiTabShowing").invoke(delegate))) return;
+                if (!Boolean.TRUE.equals(delCls.getMethod("shouldTopBarShow").invoke(delegate))) return;
+            }
+
+            try {
+                if (sBitmapLayerEnumCls == null) {
+                    sBitmapLayerEnumCls = Class.forName("com.sec.terrace.content.browser.TerraceBitmapLayer$BitmapLayer");
+                    sBitmapLayerBottom = Enum.valueOf((Class<Enum>) sBitmapLayerEnumCls, "BITMAP_LAYER_BOTTOMBAR");
+                }
+                tdCls.getMethod("updateBitmapToolbarLayerVisibility", sBitmapLayerEnumCls, boolean.class)
+                        .invoke(tabDelegate, sBitmapLayerBottom, false);
+            } catch (Throwable ignored) {}
+
+            Field fOff = baseCls.getDeclaredField("mBottomControlsOffsetYPix");
+            fOff.setAccessible(true);
+            fOff.setFloat(handler, 0.0f);
+
+            resetCompactBarTranslation(handler);
+            baseCls.getMethod("showTopBar").invoke(handler);
+        } catch (Throwable ignored) {}
+    }
+
+    public static boolean restoreCompactBarOnResume(Object manager) {
+        if (manager == null) return false;
+        try {
+            Class<?> mgrCls = manager.getClass();
+            Field fHandler = mgrCls.getDeclaredField("mHandler");
+            fHandler.setAccessible(true);
+            Object handler = fHandler.get(manager);
+            if (handler == null || !"HideToolbarHandlerCompact".equals(handler.getClass().getSimpleName())) {
+                return false;
+            }
+
+            Field fDel = mgrCls.getDeclaredField("mDelegate");
+            fDel.setAccessible(true);
+            Object delegate = fDel.get(manager);
+            if (delegate == null) return false;
+
+            Class<?> delCls = delegate.getClass();
+            Object tab = delCls.getMethod("getCurrentTab").invoke(delegate);
+            if (tab == null) return false;
+
+            Class<?> tabIface = Class.forName("com.sec.android.app.sbrowser.common.model.sbrowser_tab.SBrowserTabDelegate");
+            Method mInvalid = mgrCls.getMethod("isInvalidTab", tabIface);
+            if (Boolean.TRUE.equals(mInvalid.invoke(manager, tab))) return false;
+
+            Class<?> tdCls = tab.getClass();
+            if (Boolean.TRUE.equals(tdCls.getMethod("isFullScreenMode").invoke(tab))) return false;
+            try {
+                if (Boolean.TRUE.equals(tdCls.getMethod("isFullscreenVideoMode").invoke(tab))) return false;
+            } catch (Throwable ignored) {}
+
+            Field fCtx = mgrCls.getDeclaredField("mContext");
+            fCtx.setAccessible(true);
+            Object ctx = fCtx.get(manager);
+            if (ctx instanceof Context) {
+                try {
+                    Class<?> dlu = Class.forName("com.sec.android.app.sbrowser.common.device.DeviceLayoutUtil");
+                    if (Boolean.TRUE.equals(dlu.getMethod("isImmersiveMode", Context.class).invoke(null, ctx))) {
+                        return false;
+                    }
+                } catch (Throwable ignored) {}
+            }
+
+            if (Boolean.TRUE.equals(delCls.getMethod("isFindOnPageRunning").invoke(delegate))) return false;
+            if (Boolean.TRUE.equals(delCls.getMethod("isResultViewShowing").invoke(delegate))) return false;
+            if (Boolean.TRUE.equals(delCls.getMethod("isLocationBarEditMode").invoke(delegate))) return false;
+            if (Boolean.TRUE.equals(delCls.getMethod("isMultiTabShowing").invoke(delegate))) return false;
+            if (!Boolean.TRUE.equals(delCls.getMethod("shouldTopBarShow").invoke(delegate))) return false;
+
+            // Reset native Compact pill state & disable stale GPU bitmap layer
+            onCompactHandlerShow(handler, tab);
+
+            // Force Chromium browser controls to SHOWN (1) immediately so stuck offset=464 resets to 0,
+            // then restore BOTH (3) on the next frame (setBrowserControlsState auto-respects isToolbarFixed()).
+            Method mSetState = mgrCls.getMethod("setBrowserControlsState", tabIface, int.class, boolean.class);
+            mSetState.invoke(manager, tab, 1, false);
+
+            Class<?> baseCls = handler.getClass().getSuperclass();
+            Object topBarObj = null;
+            if (baseCls != null) {
+                Field fTop = baseCls.getDeclaredField("mTopBar");
+                fTop.setAccessible(true);
+                topBarObj = fTop.get(handler);
+            }
+            final Object finalManager = manager;
+            final Object finalTab = tab;
+            final Method finalSetState = mSetState;
+            final Object finalHandler = handler;
+            Runnable restoreBoth = new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        resetCompactBarTranslation(finalHandler);
+                        finalSetState.invoke(finalManager, finalTab, 3, false);
+                    } catch (Throwable ignored) {}
+                }
+            };
+            if (topBarObj instanceof View) {
+                ((View) topBarObj).postDelayed(restoreBoth, 80L);
+            } else {
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(restoreBoth, 80L);
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static void notifyCompactToolbarUpdated() {
