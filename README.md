@@ -477,7 +477,10 @@ Works on **any Android 11+ device** (Samsung Galaxy, Google Pixel, Xiaomi, OnePl
 
    *(Or add manually in Morphe Manager via `Settings → Patch sources → Add source`: `https://github.com/vortexnode/SBrowserX`)*
 3. **Download the base APK**: get **Samsung Internet Browser `31.0.2.41`** (`arm64-v8a`, `nodpi`) from [APKMirror](https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-internet-for-android/).
-4. **Patch & Install**: pick the downloaded APK in Morphe Manager, keep the default patches selected (or customize them to your liking), tap **Patch**, and install **SBrowserX**.
+4. **Patch & Install**: pick the downloaded APK in Morphe Manager, keep the default patches selected (or customize them to your liking, including choosing the **SBrowserX (X logo)**, **Original Samsung Internet**, or **OneGlass (Eatos)** icon under **Change package and app name → App icon**), tap **Patch**, and install **SBrowserX**.
+
+> [!NOTE]
+> Keep **Pre-release patches** turned **OFF** for the `SBrowserX` source in Morphe Manager. All SBrowserX releases are published in the stable channel; enabling pre-release patches will cause Morphe Manager to report missing remote metadata.
 
 > [!TIP]
 > **First-time setup (30 seconds):** Open **Settings → SBrowserX** to customize your **Start Page**, install your favorite extensions (**uBlock Origin Lite**, **SponsorBlock**, **Mate Translate**, etc.) in one tap, and add your free **Gemini API key** in **Browsing assist** to unlock **Gemini 3.5 Flash-Lite** translation and AI Page Summaries.

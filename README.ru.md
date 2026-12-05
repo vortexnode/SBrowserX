@@ -478,6 +478,10 @@
    *(Или добавьте вручную в Morphe Manager: `Настройки → Источники патчей → Добавить источник` → `https://github.com/vortexnode/SBrowserX`)*
 3. **Скачайте базовый APK**: **Samsung Internet Browser `31.0.2.41`** (`arm64-v8a`, `nodpi`) с [APKMirror](https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-internet-for-android/).
 4. **Пропатчите и установите**: выберите скачанный APK в Morphe Manager, оставьте рекомендуемые патчи (или выберите нужные вручную), нажмите **Патч** и установите **SBrowserX**.
+   *(Перед патчем можно выбрать одну из 3 иконок: **SBrowserX (X logo)**, **Original Samsung Internet** или стеклянную **OneGlass (Eatos)** в настройках патча **Change package and app name → App icon**.)*
+
+> [!NOTE]
+> Не включайте тумблер **Pre-release patches** для источника `SBrowserX` в Morphe Manager. Все релизы SBrowserX выходят в стабильном канале; при включённом тумблере пре-релизов Morphe Manager выдаст ошибку недоступных метаданных.
 
 > [!TIP]
 > **Быстрая настройка после первого запуска (30 секунд):** откройте **Настройки → SBrowserX**, настройте **Стартовую страницу**, установите нужные расширения (**uBlock Origin Lite**, **SponsorBlock**, **Mate Translate** и др.) в пару кликов и добавьте бесплатный **ключ Gemini API** в **Помощнике при просмотре**, чтобы включить перевод через **Gemini 3.5 Flash-Lite** и ИИ-сводки страниц.

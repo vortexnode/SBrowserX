@@ -66,6 +66,7 @@ private val EXACT_AUTHORITY_SUFFIXES = setOf(
 
 private const val ICON_SBROWSERX = "sbrowserx"
 private const val ICON_ORIGINAL = "original"
+private const val ICON_ONEGLASS = "oneglass"
 
 internal object SBrowserPackageRenameTarget {
     @Volatile
@@ -75,7 +76,7 @@ internal object SBrowserPackageRenameTarget {
     var appName: String = SBROWSER_DEFAULT_APP_NAME
 
     @Volatile
-    var useCustomIcon: Boolean = true
+    var selectedIcon: String = ICON_SBROWSERX
 }
 
 internal val changePackageAndAppNameResourcePatch = resourcePatch(
@@ -99,6 +100,27 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 
             setAndroidLabel(application, newAppName)
             rewriteAppLabels(root, newAppName)
+
+            if (SBrowserPackageRenameTarget.selectedIcon == ICON_ONEGLASS) {
+                application.setAttributeNS(ANDROID_NS, "android:icon", "@drawable/internet_foreground")
+                if (application.hasAttributeNS(ANDROID_NS, "roundIcon") || application.hasAttribute("android:roundIcon")) {
+                    application.setAttributeNS(ANDROID_NS, "android:roundIcon", "@drawable/internet_foreground")
+                }
+                for (tag in listOf("activity", "activity-alias")) {
+                    val nodes = application.getElementsByTagName(tag)
+                    for (i in 0 until nodes.length) {
+                        val el = nodes.item(i) as? Element ?: continue
+                        val ic = el.getAttributeNS(ANDROID_NS, "icon").ifEmpty { el.getAttribute("android:icon") }
+                        if (ic.contains("sbrowser_icon") || ic.contains("sbrowser_beta_icon")) {
+                            el.setAttributeNS(ANDROID_NS, "android:icon", "@drawable/internet_foreground")
+                        }
+                        val ric = el.getAttributeNS(ANDROID_NS, "roundIcon").ifEmpty { el.getAttribute("android:roundIcon") }
+                        if (ric.contains("sbrowser_icon") || ric.contains("sbrowser_beta_icon")) {
+                            el.setAttributeNS(ANDROID_NS, "android:roundIcon", "@drawable/internet_foreground")
+                        }
+                    }
+                }
+            }
         }
 
         // Also update app_name & app_name_internet in res/values*/strings.xml so Share sheet,
@@ -129,16 +151,87 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
             patchResourcesArscAppName(arscFile, newAppName)
         }
 
-        // Apply custom SBrowserX launcher icon ("X" badge) across all densities + monochrome theme
-        // unless the user chose the original Samsung Internet icon in patch options.
-        if (SBrowserPackageRenameTarget.useCustomIcon) {
+        // Apply selected launcher icon across all densities + monochrome theme
+        val selectedIcon = SBrowserPackageRenameTarget.selectedIcon
+        if (selectedIcon == ICON_SBROWSERX || selectedIcon == ICON_ONEGLASS) {
+            val iconDir = if (selectedIcon == ICON_ONEGLASS) "sbrowserx/icon_oneglass" else "sbrowserx/icon"
+            val densities = if (selectedIcon == ICON_ONEGLASS) {
+                listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
+            } else {
+                listOf("mdpi", "xhdpi", "xxhdpi")
+            }
             val iconClassLoader = SBrowserPackageRenameTarget::class.java.classLoader
-            for (density in listOf("mdpi", "xhdpi", "xxhdpi")) {
+            for (density in densities) {
                 for (fileName in listOf("internet_foreground.webp", "internet_color_theme.webp")) {
                     val targetFile = get("res/drawable-$density/$fileName")
                     if (targetFile.exists()) {
-                        iconClassLoader.getResourceAsStream("sbrowserx/icon/drawable-$density/$fileName")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$density/$fileName")?.use { input ->
                             targetFile.outputStream().use { output -> input.copyTo(output) }
+                        }
+                    }
+                }
+            }
+            if (selectedIcon == ICON_ONEGLASS) {
+                // Convert <adaptive-icon> XMLs to plain <bitmap> referencing @drawable/internet_foreground
+                // without deleting any file from resources.arsc, so Android renders the transparent PNG/WebP
+                // directly over the wallpaper at 100% scale with no black adaptive mask.
+                for (mipmapXmlPath in listOf(
+                    "res/mipmap-anydpi-v26/sbrowser_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_icon.xml",
+                    "res/mipmap-anydpi-v26/sbrowser_beta_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_beta_icon.xml",
+                )) {
+                    val xmlFile = get(mipmapXmlPath)
+                    if (xmlFile.exists()) {
+                        document(mipmapXmlPath).use { doc ->
+                            val root = doc.documentElement
+                            if (root != null) {
+                                val bitmapEl = doc.createElement("bitmap")
+                                bitmapEl.setAttribute("xmlns:android", ANDROID_NS)
+                                bitmapEl.setAttributeNS(ANDROID_NS, "android:src", "@drawable/internet_foreground")
+                                doc.replaceChild(bitmapEl, root)
+                            }
+                        }
+                    }
+                }
+            }
+            if (selectedIcon == ICON_ONEGLASS && resDir.exists() && resDir.isDirectory) {
+                val transparentShape = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#00000000" />
+</shape>
+""".trimIndent()
+                resDir.listFiles()?.forEach { dir ->
+                    if (dir.isDirectory && (dir.name.startsWith("drawable") || dir.name.startsWith("mipmap"))) {
+                        val bgXml = java.io.File(dir, "internet_background.xml")
+                        if (bgXml.exists()) {
+                            bgXml.writeText(transparentShape, Charsets.UTF_8)
+                        }
+                        val bgWebp = java.io.File(dir, "internet_background.webp")
+                        if (bgWebp.exists()) {
+                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.webp")?.use { input ->
+                                bgWebp.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                        val bgPng = java.io.File(dir, "internet_background.png")
+                        if (bgPng.exists()) {
+                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.png")?.use { input ->
+                                bgPng.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                    }
+                    if (dir.isDirectory && (dir.name == "values" || dir.name.startsWith("values-"))) {
+                        val colorsFile = java.io.File(dir, "colors.xml")
+                        if (colorsFile.exists() && colorsFile.isFile) {
+                            val content = colorsFile.readText(Charsets.UTF_8)
+                            if (content.contains("internet_background") || content.contains("ic_launcher_background")) {
+                                val updated = content
+                                    .replace(Regex("""(<color\s+name="internet_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
+                                    .replace(Regex("""(<color\s+name="ic_launcher_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
+                                if (updated != content) {
+                                    colorsFile.writeText(updated, Charsets.UTF_8)
+                                }
+                            }
                         }
                     }
                 }
@@ -150,7 +243,7 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 @Suppress("unused")
 val changePackageAndAppNamePatch = bytecodePatch(
     name = "Change package and app name",
-    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo or original Samsung Internet icon) so SBrowserX runs cleanly alongside stock Samsung Internet.",
+    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo, original Samsung Internet, or OneGlass by Eatos) so SBrowserX runs cleanly alongside stock Samsung Internet.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SBROWSER)
@@ -191,13 +284,14 @@ val changePackageAndAppNamePatch = bytecodePatch(
         values = linkedMapOf(
             "SBrowserX (X logo)" to ICON_SBROWSERX,
             "Original Samsung Internet" to ICON_ORIGINAL,
+            "OneGlass (Eatos)" to ICON_ONEGLASS,
         ),
         title = "App icon",
-        description = "Choose between the SBrowserX icon with the X logo (default) or the original Samsung Internet icon.",
+        description = "Choose between the SBrowserX icon with the X logo (default), the original Samsung Internet icon, or the OneGlass icon by Eatos.",
         required = true,
     ) { value ->
         val trimmed = value?.trim()
-        trimmed == ICON_SBROWSERX || trimmed == ICON_ORIGINAL
+        trimmed == ICON_SBROWSERX || trimmed == ICON_ORIGINAL || trimmed == ICON_ONEGLASS
     }
 
     execute {
@@ -213,7 +307,7 @@ val changePackageAndAppNamePatch = bytecodePatch(
 
         SBrowserPackageRenameTarget.packageName = newPackage
         SBrowserPackageRenameTarget.appName = newAppName
-        SBrowserPackageRenameTarget.useCustomIcon = (selectedIcon != ICON_ORIGINAL)
+        SBrowserPackageRenameTarget.selectedIcon = selectedIcon
 
         if (newPackage == SBROWSER_PACKAGE_NAME) return@execute
 
