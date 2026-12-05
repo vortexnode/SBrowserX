@@ -150,6 +150,25 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                     }
                 }
             }
+            if (selectedIcon == ICON_ONEGLASS) {
+                for (mipmapXmlPath in listOf(
+                    "res/mipmap-anydpi-v26/sbrowser_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_icon.xml",
+                    "res/mipmap-anydpi-v26/sbrowser_beta_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_beta_icon.xml",
+                )) {
+                    val xmlFile = get(mipmapXmlPath)
+                    if (xmlFile.exists()) {
+                        document(mipmapXmlPath).use { doc ->
+                            val bgNodes = doc.getElementsByTagName("background")
+                            for (i in 0 until bgNodes.length) {
+                                val bgEl = bgNodes.item(i) as? Element ?: continue
+                                bgEl.setAttributeNS(ANDROID_NS, "android:drawable", "@android:color/transparent")
+                            }
+                        }
+                    }
+                }
+            }
             if (selectedIcon == ICON_ONEGLASS && resDir.exists() && resDir.isDirectory) {
                 val transparentShape = """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
