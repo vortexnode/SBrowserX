@@ -134,8 +134,13 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
         val selectedIcon = SBrowserPackageRenameTarget.selectedIcon
         if (selectedIcon == ICON_SBROWSERX || selectedIcon == ICON_ONEGLASS) {
             val iconDir = if (selectedIcon == ICON_ONEGLASS) "sbrowserx/icon_oneglass" else "sbrowserx/icon"
+            val densities = if (selectedIcon == ICON_ONEGLASS) {
+                listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")
+            } else {
+                listOf("mdpi", "xhdpi", "xxhdpi")
+            }
             val iconClassLoader = SBrowserPackageRenameTarget::class.java.classLoader
-            for (density in listOf("mdpi", "xhdpi", "xxhdpi")) {
+            for (density in densities) {
                 for (fileName in listOf("internet_foreground.webp", "internet_color_theme.webp")) {
                     val targetFile = get("res/drawable-$density/$fileName")
                     if (targetFile.exists()) {
@@ -152,10 +157,36 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 </shape>
 """.trimIndent()
                 resDir.listFiles()?.forEach { dir ->
-                    if (dir.isDirectory && dir.name.startsWith("drawable")) {
+                    if (dir.isDirectory && (dir.name.startsWith("drawable") || dir.name.startsWith("mipmap"))) {
                         val bgXml = java.io.File(dir, "internet_background.xml")
                         if (bgXml.exists()) {
                             bgXml.writeText(transparentShape, Charsets.UTF_8)
+                        }
+                        val bgWebp = java.io.File(dir, "internet_background.webp")
+                        if (bgWebp.exists()) {
+                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.webp")?.use { input ->
+                                bgWebp.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                        val bgPng = java.io.File(dir, "internet_background.png")
+                        if (bgPng.exists()) {
+                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.png")?.use { input ->
+                                bgPng.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                    }
+                    if (dir.isDirectory && (dir.name == "values" || dir.name.startsWith("values-"))) {
+                        val colorsFile = java.io.File(dir, "colors.xml")
+                        if (colorsFile.exists() && colorsFile.isFile) {
+                            val content = colorsFile.readText(Charsets.UTF_8)
+                            if (content.contains("internet_background") || content.contains("ic_launcher_background")) {
+                                val updated = content
+                                    .replace(Regex("""(<color\s+name="internet_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
+                                    .replace(Regex("""(<color\s+name="ic_launcher_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
+                                if (updated != content) {
+                                    colorsFile.writeText(updated, Charsets.UTF_8)
+                                }
+                            }
                         }
                     }
                 }
