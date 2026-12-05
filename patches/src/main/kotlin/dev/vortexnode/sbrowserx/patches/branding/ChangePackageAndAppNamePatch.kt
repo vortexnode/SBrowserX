@@ -151,6 +151,8 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                 }
             }
             if (selectedIcon == ICON_ONEGLASS) {
+                // Remove <adaptive-icon> XMLs so Android/One UI renders the semi-transparent
+                // OneGlass PNG/WebP directly over the wallpaper instead of forcing an opaque black mask.
                 for (mipmapXmlPath in listOf(
                     "res/mipmap-anydpi-v26/sbrowser_icon.xml",
                     "res/mipmap-anydpi/sbrowser_icon.xml",
@@ -159,12 +161,30 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                 )) {
                     val xmlFile = get(mipmapXmlPath)
                     if (xmlFile.exists()) {
-                        document(mipmapXmlPath).use { doc ->
-                            val bgNodes = doc.getElementsByTagName("background")
-                            for (i in 0 until bgNodes.length) {
-                                val bgEl = bgNodes.item(i) as? Element ?: continue
-                                bgEl.setAttributeNS(ANDROID_NS, "android:drawable", "@android:color/transparent")
+                        xmlFile.delete()
+                    }
+                }
+                var replacedRasterMipmap = false
+                for (density in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
+                    for (iconBase in listOf("sbrowser_icon", "sbrowser_beta_icon")) {
+                        for (ext in listOf("webp", "png")) {
+                            val targetMipmap = get("res/mipmap-$density/$iconBase.$ext")
+                            if (targetMipmap.exists()) {
+                                iconClassLoader.getResourceAsStream("$iconDir/mipmap-$density/sbrowser_icon.$ext")?.use { input ->
+                                    targetMipmap.outputStream().use { output -> input.copyTo(output) }
+                                }
+                                replacedRasterMipmap = true
                             }
+                        }
+                    }
+                }
+                if (!replacedRasterMipmap) {
+                    for (density in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
+                        val dir = get("res/mipmap-$density")
+                        dir.mkdirs()
+                        val outFile = java.io.File(dir, "sbrowser_icon.png")
+                        iconClassLoader.getResourceAsStream("$iconDir/mipmap-$density/sbrowser_icon.png")?.use { input ->
+                            outFile.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
                 }
