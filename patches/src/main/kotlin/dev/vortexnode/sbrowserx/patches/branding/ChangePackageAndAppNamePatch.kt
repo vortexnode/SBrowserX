@@ -66,6 +66,7 @@ private val EXACT_AUTHORITY_SUFFIXES = setOf(
 
 private const val ICON_SBROWSERX = "sbrowserx"
 private const val ICON_ORIGINAL = "original"
+private const val ICON_ONEGLASS = "oneglass"
 
 internal object SBrowserPackageRenameTarget {
     @Volatile
@@ -75,7 +76,7 @@ internal object SBrowserPackageRenameTarget {
     var appName: String = SBROWSER_DEFAULT_APP_NAME
 
     @Volatile
-    var useCustomIcon: Boolean = true
+    var selectedIcon: String = ICON_SBROWSERX
 }
 
 internal val changePackageAndAppNameResourcePatch = resourcePatch(
@@ -129,16 +130,32 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
             patchResourcesArscAppName(arscFile, newAppName)
         }
 
-        // Apply custom SBrowserX launcher icon ("X" badge) across all densities + monochrome theme
-        // unless the user chose the original Samsung Internet icon in patch options.
-        if (SBrowserPackageRenameTarget.useCustomIcon) {
+        // Apply selected launcher icon across all densities + monochrome theme
+        val selectedIcon = SBrowserPackageRenameTarget.selectedIcon
+        if (selectedIcon == ICON_SBROWSERX || selectedIcon == ICON_ONEGLASS) {
+            val iconDir = if (selectedIcon == ICON_ONEGLASS) "sbrowserx/icon_oneglass" else "sbrowserx/icon"
             val iconClassLoader = SBrowserPackageRenameTarget::class.java.classLoader
             for (density in listOf("mdpi", "xhdpi", "xxhdpi")) {
                 for (fileName in listOf("internet_foreground.webp", "internet_color_theme.webp")) {
                     val targetFile = get("res/drawable-$density/$fileName")
                     if (targetFile.exists()) {
-                        iconClassLoader.getResourceAsStream("sbrowserx/icon/drawable-$density/$fileName")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$density/$fileName")?.use { input ->
                             targetFile.outputStream().use { output -> input.copyTo(output) }
+                        }
+                    }
+                }
+            }
+            if (selectedIcon == ICON_ONEGLASS && resDir.exists() && resDir.isDirectory) {
+                val transparentShape = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#00000000" />
+</shape>
+""".trimIndent()
+                resDir.listFiles()?.forEach { dir ->
+                    if (dir.isDirectory && dir.name.startsWith("drawable")) {
+                        val bgXml = java.io.File(dir, "internet_background.xml")
+                        if (bgXml.exists()) {
+                            bgXml.writeText(transparentShape, Charsets.UTF_8)
                         }
                     }
                 }
@@ -150,7 +167,7 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 @Suppress("unused")
 val changePackageAndAppNamePatch = bytecodePatch(
     name = "Change package and app name",
-    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo or original Samsung Internet icon) so SBrowserX runs cleanly alongside stock Samsung Internet.",
+    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo, original Samsung Internet, or OneGlass by Eatos) so SBrowserX runs cleanly alongside stock Samsung Internet.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SBROWSER)
@@ -191,13 +208,14 @@ val changePackageAndAppNamePatch = bytecodePatch(
         values = linkedMapOf(
             "SBrowserX (X logo)" to ICON_SBROWSERX,
             "Original Samsung Internet" to ICON_ORIGINAL,
+            "OneGlass (Eatos)" to ICON_ONEGLASS,
         ),
         title = "App icon",
-        description = "Choose between the SBrowserX icon with the X logo (default) or the original Samsung Internet icon.",
+        description = "Choose between the SBrowserX icon with the X logo (default), the original Samsung Internet icon, or the OneGlass icon by Eatos.",
         required = true,
     ) { value ->
         val trimmed = value?.trim()
-        trimmed == ICON_SBROWSERX || trimmed == ICON_ORIGINAL
+        trimmed == ICON_SBROWSERX || trimmed == ICON_ORIGINAL || trimmed == ICON_ONEGLASS
     }
 
     execute {
@@ -213,7 +231,7 @@ val changePackageAndAppNamePatch = bytecodePatch(
 
         SBrowserPackageRenameTarget.packageName = newPackage
         SBrowserPackageRenameTarget.appName = newAppName
-        SBrowserPackageRenameTarget.useCustomIcon = (selectedIcon != ICON_ORIGINAL)
+        SBrowserPackageRenameTarget.selectedIcon = selectedIcon
 
         if (newPackage == SBROWSER_PACKAGE_NAME) return@execute
 

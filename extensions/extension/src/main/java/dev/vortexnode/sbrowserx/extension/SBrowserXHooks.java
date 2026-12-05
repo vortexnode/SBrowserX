@@ -5779,6 +5779,14 @@ public final class SBrowserXHooks {
             }
 
             int actionHomeId = ctx.getResources().getIdentifier("action_home", "id", ctx.getPackageName());
+            if (actionHomeId == 0) {
+                actionHomeId = ctx.getResources().getIdentifier("action_home", "id", "com.sec.android.app.sbrowser");
+            }
+            if (actionHomeId == 0) {
+                try {
+                    actionHomeId = Class.forName("com.sec.android.app.sbrowser.R$id").getField("action_home").getInt(null);
+                } catch (Throwable ignored) {}
+            }
             if (actionHomeId == 0 || menuId != actionHomeId) {
                 return false;
             }
