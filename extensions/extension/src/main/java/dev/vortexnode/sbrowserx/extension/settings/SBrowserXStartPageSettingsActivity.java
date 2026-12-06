@@ -553,14 +553,29 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
     }
 
     private void launchPhoneWallpaperPicker() {
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-        i.setType("image/*");
-        try {
-            startActivityForResult(i, REQ_PICK_WALLPAPER);
-        } catch (Throwable t) {
-            Toast.makeText(this, "Picker unavailable", Toast.LENGTH_SHORT).show();
+        Intent gallery = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        gallery.setType("image/*");
+
+        Intent docs = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        docs.addCategory(Intent.CATEGORY_OPENABLE);
+        docs.setType("image/*");
+
+        Intent[] candidates;
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            Intent photoPicker = new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES);
+            photoPicker.setType("image/*");
+            candidates = new Intent[] { gallery, photoPicker, docs };
+        } else {
+            candidates = new Intent[] { gallery, docs };
         }
+
+        for (Intent i : candidates) {
+            try {
+                startActivityForResult(i, REQ_PICK_WALLPAPER);
+                return;
+            } catch (Throwable ignored) {}
+        }
+        Toast.makeText(this, "Picker unavailable", Toast.LENGTH_SHORT).show();
     }
 
     private void fetchNextWallpaperAsync() {

@@ -46,16 +46,23 @@ val unlockThirdPartyAutofillPatch = bytecodePatch(
             parameterTypes = emptyList(),
             returnType = "Z",
         )
-        spassCheck.addInstructions(
-            0,
-            """
-                invoke-virtual {p0}, Lorg/chromium/components/autofill/AutofillManagerWrapper;->isDisabled()Z
-                move-result v0
-                invoke-static {v0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->shouldEnableAutofillManagerWrapper(Z)Z
-                move-result v0
-                return v0
-            """.trimIndent(),
-        )
+        val spassInsns = spassCheck.implementation?.instructions
+            ?: error("Missing instructions in AutofillManagerWrapper.checkAutofillServiceIsSPass")
+        val returnIndices = spassInsns.withIndex()
+            .filter { it.value.opcode == Opcode.RETURN }
+            .map { it.index }
+            .reversed()
+        check(returnIndices.isNotEmpty()) { "No RETURN found in checkAutofillServiceIsSPass" }
+        for (retIdx in returnIndices) {
+            val reg = (spassInsns[retIdx] as OneRegisterInstruction).registerA
+            spassCheck.addInstructions(
+                retIdx,
+                """
+                    invoke-static {v$reg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onStockAutofillServiceIsSPassResult(Z)Z
+                    move-result v$reg
+                """.trimIndent(),
+            )
+        }
 
         val importantMethod = findMethodOrThrow(
             classType = TIN_CONTENT_VIEW_WITH_AUTOFILL_CLASS,

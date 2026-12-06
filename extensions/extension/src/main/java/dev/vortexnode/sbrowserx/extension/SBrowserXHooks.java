@@ -540,6 +540,15 @@ public final class SBrowserXHooks {
 
     public static void onSearchWindowVisibilityChanged(boolean showing) {
         try {
+            if (showing && android.os.Build.VERSION.SDK_INT >= 26) {
+                Activity a0 = sMainActivityRef.get();
+                if (a0 != null) {
+                    View focused = a0.getCurrentFocus();
+                    if (focused instanceof android.widget.EditText) {
+                        focused.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+                    }
+                }
+            }
             if (!isCompactLayoutActive()) return;
             Activity act = sMainActivityRef.get();
             if (act == null || act.isFinishing() || act.isDestroyed()) return;
@@ -1156,6 +1165,35 @@ public final class SBrowserXHooks {
     private static volatile long sAutofillCheckTs = 0L;
     private static volatile boolean sCachedThirdPartyAutofill = false;
     private static volatile boolean sCachedSamsungPassAutofill = false;
+    private static volatile boolean sStockDetectedSamsungPass = false;
+    private static final java.util.WeakHashMap<View, Boolean> sAutofillDisabledUrlViews = new java.util.WeakHashMap<>();
+
+    private static void disableAutofillTree(View v) {
+        if (v == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            if (sAutofillDisabledUrlViews.containsKey(v)) return;
+            sAutofillDisabledUrlViews.put(v, Boolean.TRUE);
+            if (v instanceof android.widget.EditText) {
+                v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            } else if (v instanceof ViewGroup) {
+                v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+                ViewGroup vg = (ViewGroup) v;
+                for (int i = 0; i < vg.getChildCount(); i++) {
+                    disableAutofillTree(vg.getChildAt(i));
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void disableAutofillOnLocationBar(Object locationBarObj) {
+        if (locationBarObj == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            Object parentObj = locationBarObj.getClass().getMethod("getUrlBarParent").invoke(locationBarObj);
+            if (parentObj instanceof View) {
+                disableAutofillTree((View) parentObj);
+            }
+        } catch (Throwable ignored) {}
+    }
 
     private static void refreshAutofillServiceState(Context ctx) {
         long now = android.os.SystemClock.uptimeMillis();
@@ -1192,13 +1230,32 @@ public final class SBrowserXHooks {
     }
 
     private static boolean isSamsungPassSystemAutofill(Context ctx) {
+        if (sStockDetectedSamsungPass) return true;
         refreshAutofillServiceState(ctx);
         return sCachedSamsungPassAutofill;
     }
 
     private static boolean hasActiveSystemAutofillService(Context ctx) {
+        if (sStockDetectedSamsungPass) return false;
         refreshAutofillServiceState(ctx);
         return sCachedThirdPartyAutofill;
+    }
+
+    public static boolean onStockAutofillServiceIsSPassResult(boolean stockIsSPass) {
+        sStockDetectedSamsungPass = stockIsSPass;
+        if (stockIsSPass) {
+            sCachedSamsungPassAutofill = true;
+            sCachedThirdPartyAutofill = false;
+            if (isTerraceInitialized()) {
+                try {
+                    Class<?> bridge = Class.forName("com.sec.terrace.browser.prefs.TerracePrefServiceBridge");
+                    bridge.getMethod("setPersonalDataSyncSetFlag", boolean.class).invoke(null, false);
+                    sTerracePersonalDataSyncSynced = true;
+                } catch (Throwable ignored) {}
+            }
+            return false;
+        }
+        return hasActiveSystemAutofillService(null);
     }
 
     public static boolean shouldEnableAutofillManagerWrapper(boolean isDisabled) {
@@ -3387,6 +3444,7 @@ public final class SBrowserXHooks {
 
     public static void applyUrlBarGlassStyle(Object locationBarObj) {
         if (locationBarObj == null) return;
+        disableAutofillOnLocationBar(locationBarObj);
         try {
             Context ctx = SBrowserXPrefs.getAppContext();
             if (ctx != null && !SBrowserXPrefs.isUrlBarBlurEnabled(ctx)) return;
