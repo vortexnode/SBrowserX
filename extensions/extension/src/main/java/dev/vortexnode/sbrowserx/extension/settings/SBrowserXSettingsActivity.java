@@ -325,8 +325,7 @@ public final class SBrowserXSettingsActivity extends Activity {
                     SBrowserXPrefs.setMoreMenuBlurEnabled(this, checked);
                     refreshDynamicViews();
                 });
-        appearanceCard.addView(divider(night));
-        addMoreMenuTransparencySliderRow(appearanceCard, textPrimary);
+
         appearanceCard.addView(divider(night));
         extPopupBlurDot = createTealDot();
         addSwitchRow(appearanceCard, SBrowserXStrings.get(SBrowserXStrings.EXT_POPUP_BLUR_TITLE),
@@ -557,14 +556,6 @@ public final class SBrowserXSettingsActivity extends Activity {
             compactBlurLevelValueView.setText(pct + "%");
             if (compactBlurLevelRow != null) {
                 compactBlurLevelRow.setAlpha(compactOn ? 1.0f : 0.45f);
-            }
-        }
-        if (moreMenuBlurLevelValueView != null) {
-            boolean mmOn = SBrowserXPrefs.isMoreMenuBlurEnabled(this);
-            int pct = SBrowserXPrefs.getMoreMenuTransparency(this);
-            moreMenuBlurLevelValueView.setText(pct + "%");
-            if (moreMenuBlurLevelRow != null) {
-                moreMenuBlurLevelRow.setAlpha(mmOn ? 1.0f : 0.45f);
             }
         }
         if (extPopupBlurLevelValueView != null) {

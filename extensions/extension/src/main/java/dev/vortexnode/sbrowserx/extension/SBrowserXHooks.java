@@ -540,15 +540,7 @@ public final class SBrowserXHooks {
 
     public static void onSearchWindowVisibilityChanged(boolean showing) {
         try {
-            if (showing && android.os.Build.VERSION.SDK_INT >= 26) {
-                Activity a0 = sMainActivityRef.get();
-                if (a0 != null) {
-                    View focused = a0.getCurrentFocus();
-                    if (focused instanceof android.widget.EditText) {
-                        focused.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-                    }
-                }
-            }
+
             if (!isCompactLayoutActive()) return;
             Activity act = sMainActivityRef.get();
             if (act == null || act.isFinishing() || act.isDestroyed()) return;
@@ -1162,19 +1154,12 @@ public final class SBrowserXHooks {
                 || d instanceof android.graphics.drawable.DrawableWrapper);
     }
 
-    private static volatile long sAutofillCheckTs = 0L;
-    private static volatile boolean sCachedThirdPartyAutofill = false;
-    private static volatile boolean sCachedSamsungPassAutofill = false;
-    private static volatile boolean sStockDetectedSamsungPass = false;
-    private static final java.util.WeakHashMap<View, Boolean> sAutofillDisabledUrlViews = new java.util.WeakHashMap<>();
-
     private static void disableAutofillTree(View v) {
         if (v == null || android.os.Build.VERSION.SDK_INT < 26) return;
         try {
-            if (sAutofillDisabledUrlViews.containsKey(v)) return;
-            sAutofillDisabledUrlViews.put(v, Boolean.TRUE);
             if (v instanceof android.widget.EditText) {
                 v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+                v.setAutofillHints((String[]) null);
             } else if (v instanceof ViewGroup) {
                 v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
                 ViewGroup vg = (ViewGroup) v;
@@ -1195,89 +1180,35 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {}
     }
 
-    private static void refreshAutofillServiceState(Context ctx) {
-        long now = android.os.SystemClock.uptimeMillis();
-        if (now - sAutofillCheckTs < 3000L && sAutofillCheckTs != 0L) {
-            return;
-        }
-        boolean isSPass = false;
-        boolean enabled = false;
+    private static boolean hasActiveSystemAutofillService(Context ctx) {
         Context[] candidates = new Context[] { ctx, sMainActivityRef.get(), SBrowserXPrefs.getAppContext() };
         for (Context c : candidates) {
             if (c == null) continue;
             try {
-                String svc = android.provider.Settings.Secure.getString(c.getContentResolver(), "autofill_service");
-                if (svc != null) {
-                    String lower = svc.toLowerCase(java.util.Locale.US);
-                    if (lower.contains("samsungpass") || lower.contains("authfw.pass") || lower.contains(".spass")) {
-                        isSPass = true;
-                        enabled = false;
-                        break;
-                    }
-                }
-            } catch (Throwable ignored) {}
-            try {
                 android.view.autofill.AutofillManager afm = c.getSystemService(android.view.autofill.AutofillManager.class);
                 if (afm != null && afm.isEnabled()) {
-                    enabled = true;
-                    break;
+                    return true;
                 }
             } catch (Throwable ignored) {}
         }
-        sCachedSamsungPassAutofill = isSPass;
-        sCachedThirdPartyAutofill = !isSPass && enabled;
-        sAutofillCheckTs = now;
-    }
-
-    private static boolean isSamsungPassSystemAutofill(Context ctx) {
-        if (sStockDetectedSamsungPass) return true;
-        refreshAutofillServiceState(ctx);
-        return sCachedSamsungPassAutofill;
-    }
-
-    private static boolean hasActiveSystemAutofillService(Context ctx) {
-        if (sStockDetectedSamsungPass) return false;
-        refreshAutofillServiceState(ctx);
-        return sCachedThirdPartyAutofill;
-    }
-
-    public static boolean onStockAutofillServiceIsSPassResult(boolean stockIsSPass) {
-        sStockDetectedSamsungPass = stockIsSPass;
-        if (stockIsSPass) {
-            sCachedSamsungPassAutofill = true;
-            sCachedThirdPartyAutofill = false;
-            if (isTerraceInitialized()) {
-                try {
-                    Class<?> bridge = Class.forName("com.sec.terrace.browser.prefs.TerracePrefServiceBridge");
-                    bridge.getMethod("setPersonalDataSyncSetFlag", boolean.class).invoke(null, false);
-                    sTerracePersonalDataSyncSynced = true;
-                } catch (Throwable ignored) {}
-            }
-            return false;
-        }
-        return hasActiveSystemAutofillService(null);
+        return false;
     }
 
     public static boolean shouldEnableAutofillManagerWrapper(boolean isDisabled) {
-        if (isDisabled) return false;
-        return !isSamsungPassSystemAutofill(null);
+        return !isDisabled;
     }
 
     public static boolean shouldUseTerraceAutofill(View view, boolean stockPersonalDataSyncFlag) {
-        Context ctx = view != null ? view.getContext() : null;
         if (!sTerracePersonalDataSyncSynced) {
-            ensureTerraceAutofillEnabled(ctx);
+            ensureTerraceAutofillEnabled(view != null ? view.getContext() : null);
         }
-        if (isSamsungPassSystemAutofill(ctx)) return false;
         if (stockPersonalDataSyncFlag) return true;
-        return hasActiveSystemAutofillService(ctx);
+        return hasActiveSystemAutofillService(view != null ? view.getContext() : null);
     }
 
     public static boolean adjustImportantForAutofill(View view, boolean stockImportant) {
-        Context ctx = view != null ? view.getContext() : null;
-        if (isSamsungPassSystemAutofill(ctx)) return false;
         if (stockImportant) return true;
-        return hasActiveSystemAutofillService(ctx);
+        return hasActiveSystemAutofillService(view != null ? view.getContext() : null);
     }
 
     public static boolean shouldHideMultiTabNavFade(View view, boolean forMultiTab) {
@@ -1300,9 +1231,7 @@ public final class SBrowserXHooks {
 
     public static void ensureTerraceAutofillEnabled(Context ctx) {
         if (sTerracePersonalDataSyncSynced) return;
-        boolean spass = isSamsungPassSystemAutofill(ctx);
-        boolean thirdParty = !spass && hasActiveSystemAutofillService(ctx);
-        if (!spass && !thirdParty) return;
+        if (!hasActiveSystemAutofillService(ctx)) return;
         if (!isTerraceInitialized()) {
             if (!sTerraceAutofillRetryPosted) {
                 sTerraceAutofillRetryPosted = true;
@@ -1320,13 +1249,12 @@ public final class SBrowserXHooks {
         try {
             Class<?> bridge = Class.forName("com.sec.terrace.browser.prefs.TerracePrefServiceBridge");
             Method setSyncFlag = bridge.getMethod("setPersonalDataSyncSetFlag", boolean.class);
-            setSyncFlag.invoke(null, thirdParty);
+            setSyncFlag.invoke(null, true);
             sTerracePersonalDataSyncSynced = true;
         } catch (Throwable ignored) {}
     }
 
     public static boolean adjustPersonalDataSyncSetFlag(boolean stockValue) {
-        if (isSamsungPassSystemAutofill(null)) return false;
         if (stockValue) return true;
         return hasActiveSystemAutofillService(null);
     }
@@ -2247,28 +2175,8 @@ public final class SBrowserXHooks {
             Context appCtx = SBrowserXPrefs.getAppContext();
             boolean compact = isCompactLayoutActive();
             boolean enabled = appCtx == null || SBrowserXPrefs.isMoreMenuBlurEnabled(appCtx);
-            int transparency = appCtx != null ? SBrowserXPrefs.getMoreMenuTransparency(appCtx) : 50;
 
-            Context ctx = dialog.getContext();
-            android.content.res.Resources res = ctx.getResources();
-            String pkg = ctx.getPackageName();
             android.view.Window win = dialog.getWindow();
-            View decor = win.getDecorView();
-
-            int containerId = res.getIdentifier("dialog_container", "id", pkg);
-            View container = containerId != 0 ? decor.findViewById(containerId) : null;
-            if (container == null) {
-                View content = decor.findViewById(android.R.id.content);
-                if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
-                    container = ((ViewGroup) content).getChildAt(0);
-                }
-            }
-
-            boolean night = isBrowserNightMode(ctx);
-            float density = res.getDisplayMetrics().density;
-            int radiusId = res.getIdentifier("search_window_popup_radius", "dimen", pkg);
-            int cornerPx = radiusId != 0 ? res.getDimensionPixelOffset(radiusId) : Math.round(26f * density);
-            int baseRgb = night ? (isAmoledBlackEnabled() ? 0x000000 : 0x1E1E22) : 0xF6F6F8;
             if (compact && sStartPageBackdropActive) {
                 try {
                     win.setNavigationBarColor(0x00000000);
@@ -2278,123 +2186,14 @@ public final class SBrowserXHooks {
                 } catch (Throwable ignored) {}
             }
 
-            int strokePx = Math.max(1, Math.round(density * 0.75f));
-            int strokeColor = night ? 0x26FFFFFF : 0x66FFFFFF;
-
-            // Linear slider range: 15% -> ~91% dense (alpha 232), 50% -> ~53% glass (135), 95% -> ~7% crystal clear (18)
-            float tNorm = Math.max(0f, Math.min(1f, (transparency - 15f) / 80f));
-            int targetAlpha = night
-                    ? clampByte(Math.round(232f - 214f * tNorm))
-                    : clampByte(Math.round(236f - 130f * tNorm));
+            if (!enabled) {
+                return;
+            }
 
             try {
-                // Zero background dim from ~28% upward so More Menu matches Extensions Popup brightness 1-to-1
-                float dimFactor = Math.max(0f, 1f - (tNorm / 0.18f));
-                float dimAmt = enabled
-                        ? (night ? (0.18f * dimFactor) : (0.16f * dimFactor))
-                        : 0.30f;
-                win.setDimAmount(dimAmt);
+                win.setDimAmount(0f);
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
             } catch (Throwable ignored) {}
-
-            final View fDecor = decor;
-            final View fContainer = container;
-            final android.view.Window fWin = win;
-            final boolean fEnabled = enabled;
-            final int fBaseRgb = baseRgb;
-            final int fTargetAlpha = targetAlpha;
-            final int fCornerPx = cornerPx;
-            final int fStrokePx = strokePx;
-            final int fStrokeColor = strokeColor;
-            final int fTransparency = transparency;
-            final float fDensity = density;
-            final Context fCtx = ctx;
-
-            // Pixel-measured luminance calibration against Extensions Popup (sunset midtones):
-            // - Dark mode 15% (t=0.00): alpha=215 dark -> Lum ~41 (matches Ext 15% Lum 43)
-            // - Dark mode 26% (t=0.14): alpha=0 pure Samsung live blur -> Lum 55 (matches Ext 26% Lum 55)
-            // - Dark mode 50% (t=0.44): soft frosted lift alpha=28 (0xE8EAF0) -> Lum ~78 (matches Ext 50% Lum 79!)
-            // - Dark mode 95% (t=1.00): soft frosted lift alpha=58 (0xE8EAF0) -> Lum ~103 (airy glass, crisp white text!)
-            // - Light mode 15%..95%: smooth quadratic (15%=235 solid, 50%=~65 frosted, 95%=0 airy)
-            final int fOverlayColor;
-            if (night) {
-                if (tNorm <= 0.14f) {
-                    float p = 1f - (tNorm / 0.14f);
-                    fOverlayColor = withAlpha(fBaseRgb, clampByte(Math.round(215f * p * p)));
-                } else {
-                    float u = (tNorm - 0.14f) / 0.86f; // 0.0 at 26% -> 0.35 at 50% -> 1.0 at 95%
-                    int liftAlpha;
-                    if (u <= 0.35f) {
-                        liftAlpha = clampByte(Math.round(28f * (u / 0.35f)));
-                    } else {
-                        liftAlpha = clampByte(Math.round(28f + 30f * ((u - 0.35f) / 0.65f)));
-                    }
-                    fOverlayColor = withAlpha(0xE8EAF0, liftAlpha);
-                }
-            } else {
-                float p = 1f - tNorm;
-                fOverlayColor = withAlpha(fBaseRgb, clampByte(Math.round(235f * p * p)));
-            }
-            final Runnable applyWindowBlurNow = () -> {
-                try {
-                    View contentRoot = fDecor.findViewById(android.R.id.content);
-                    if (!fEnabled) {
-                        if (contentRoot != null) {
-                            stripMoreMenuInnerStockLayers(contentRoot, fContainer);
-                        }
-                        clearSemBlurEffect(fDecor);
-                        GradientDrawable solidBg = new GradientDrawable();
-                        solidBg.setShape(GradientDrawable.RECTANGLE);
-                        solidBg.setCornerRadius(fCornerPx);
-                        solidBg.setColor(withAlpha(fBaseRgb, 0xFF));
-                        solidBg.setStroke(fStrokePx, fStrokeColor);
-                        fWin.setBackgroundDrawable(solidBg);
-                        fDecor.setClipToOutline(true);
-                        return;
-                    }
-
-                    boolean hwBlur = isOneUiWindowBlurHardwareSupported() || isAndroidCrossWindowBlurEnabled(fCtx);
-                    int rvColor = hwBlur ? fOverlayColor : withAlpha(fBaseRgb, 0xFF);
-
-                    ViewGroup rv = findRecyclerViewInTree(contentRoot != null ? contentRoot : fDecor);
-                    if (rv != null) {
-                        GradientDrawable rvBg = new GradientDrawable();
-                        rvBg.setShape(GradientDrawable.RECTANGLE);
-                        rvBg.setCornerRadius(fCornerPx);
-                        rvBg.setColor(rvColor);
-                        rv.setBackground(rvBg);
-                        rv.setClipToOutline(true);
-                        if (rv.getParent() instanceof ViewGroup) {
-                            ViewGroup rvParent = (ViewGroup) rv.getParent();
-                            for (int i = 0; i < rvParent.getChildCount(); i++) {
-                                View sib = rvParent.getChildAt(i);
-                                if (sib != null && sib != rv && sib.getVisibility() == View.VISIBLE && sib.getHeight() > 16) {
-                                    sib.setBackgroundColor(rvColor);
-                                }
-                            }
-                        }
-                    }
-                } catch (Throwable ignored) {}
-            };
-
-            applyWindowBlurNow.run();
-            View postAnchor = fContainer != null ? fContainer : fDecor;
-            if (postAnchor != null) {
-                postAnchor.post(applyWindowBlurNow);
-                postAnchor.postDelayed(applyWindowBlurNow, 60L);
-                postAnchor.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-                    private int runs = 0;
-                    @Override
-                    public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                        if (runs < 3) {
-                            runs++;
-                            v.post(applyWindowBlurNow);
-                        } else {
-                            v.removeOnLayoutChangeListener(this);
-                        }
-                    }
-                });
-            }
         } catch (Throwable t) {
             Log.w(TAG, "applyMoreMenuGlassStyle failed", t);
         }
@@ -4201,7 +4000,7 @@ public final class SBrowserXHooks {
             String layoutSum = (SBrowserXPrefs.isBottomBarBlurEnabled(ctx) ? SBrowserXPrefs.getBottomBarTransparency(ctx) + "%" : offLbl)
                     + " • " + (SBrowserXPrefs.isUrlBarBlurEnabled(ctx) ? SBrowserXPrefs.getUrlBarTransparency(ctx) + "%" : offLbl)
                     + " • " + (SBrowserXPrefs.isCompactBarBlurEnabled(ctx) ? SBrowserXPrefs.getCompactBarTransparency(ctx) + "%" : offLbl)
-                    + " • " + (SBrowserXPrefs.isMoreMenuBlurEnabled(ctx) ? SBrowserXPrefs.getMoreMenuTransparency(ctx) + "%" : offLbl)
+                    + " • " + (SBrowserXPrefs.isMoreMenuBlurEnabled(ctx) ? onLbl : offLbl)
                     + " • " + (SBrowserXPrefs.isExtensionsPopupBlurEnabled(ctx) ? SBrowserXPrefs.getExtensionsPopupTransparency(ctx) + "%" : offLbl);
             setNativePref(findPref, fragment, "sbrowserx_layout_transparency",
                     SBrowserXStrings.get(SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE),
@@ -4972,7 +4771,11 @@ public final class SBrowserXHooks {
     public static void onSearchWindowAdapterChanged(Object searchWindowView, Integer type) {
         if (!(searchWindowView instanceof View)) return;
         final View rootView = (View) searchWindowView;
-        rootView.post(() -> applySearchWindowShortcutsUi(searchWindowView, rootView, type));
+        disableAutofillTree(rootView);
+        rootView.post(() -> {
+            disableAutofillTree(rootView);
+            applySearchWindowShortcutsUi(searchWindowView, rootView, type);
+        });
     }
 
     private static boolean isSearchWindowToolbarAtBottom(Context ctx) {
