@@ -540,6 +540,15 @@ public final class SBrowserXHooks {
 
     public static void onSearchWindowVisibilityChanged(boolean showing) {
         try {
+            if (showing && android.os.Build.VERSION.SDK_INT >= 26) {
+                Activity a0 = sMainActivityRef.get();
+                if (a0 != null) {
+                    View focused = a0.getCurrentFocus();
+                    if (focused instanceof android.widget.EditText) {
+                        focused.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+                    }
+                }
+            }
             if (!isCompactLayoutActive()) return;
             Activity act = sMainActivityRef.get();
             if (act == null || act.isFinishing() || act.isDestroyed()) return;
@@ -1156,6 +1165,35 @@ public final class SBrowserXHooks {
     private static volatile long sAutofillCheckTs = 0L;
     private static volatile boolean sCachedThirdPartyAutofill = false;
     private static volatile boolean sCachedSamsungPassAutofill = false;
+    private static volatile boolean sStockDetectedSamsungPass = false;
+    private static final java.util.WeakHashMap<View, Boolean> sAutofillDisabledUrlViews = new java.util.WeakHashMap<>();
+
+    private static void disableAutofillTree(View v) {
+        if (v == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            if (sAutofillDisabledUrlViews.containsKey(v)) return;
+            sAutofillDisabledUrlViews.put(v, Boolean.TRUE);
+            if (v instanceof android.widget.EditText) {
+                v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            } else if (v instanceof ViewGroup) {
+                v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+                ViewGroup vg = (ViewGroup) v;
+                for (int i = 0; i < vg.getChildCount(); i++) {
+                    disableAutofillTree(vg.getChildAt(i));
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void disableAutofillOnLocationBar(Object locationBarObj) {
+        if (locationBarObj == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            Object parentObj = locationBarObj.getClass().getMethod("getUrlBarParent").invoke(locationBarObj);
+            if (parentObj instanceof View) {
+                disableAutofillTree((View) parentObj);
+            }
+        } catch (Throwable ignored) {}
+    }
 
     private static void refreshAutofillServiceState(Context ctx) {
         long now = android.os.SystemClock.uptimeMillis();
@@ -1192,13 +1230,32 @@ public final class SBrowserXHooks {
     }
 
     private static boolean isSamsungPassSystemAutofill(Context ctx) {
+        if (sStockDetectedSamsungPass) return true;
         refreshAutofillServiceState(ctx);
         return sCachedSamsungPassAutofill;
     }
 
     private static boolean hasActiveSystemAutofillService(Context ctx) {
+        if (sStockDetectedSamsungPass) return false;
         refreshAutofillServiceState(ctx);
         return sCachedThirdPartyAutofill;
+    }
+
+    public static boolean onStockAutofillServiceIsSPassResult(boolean stockIsSPass) {
+        sStockDetectedSamsungPass = stockIsSPass;
+        if (stockIsSPass) {
+            sCachedSamsungPassAutofill = true;
+            sCachedThirdPartyAutofill = false;
+            if (isTerraceInitialized()) {
+                try {
+                    Class<?> bridge = Class.forName("com.sec.terrace.browser.prefs.TerracePrefServiceBridge");
+                    bridge.getMethod("setPersonalDataSyncSetFlag", boolean.class).invoke(null, false);
+                    sTerracePersonalDataSyncSynced = true;
+                } catch (Throwable ignored) {}
+            }
+            return false;
+        }
+        return hasActiveSystemAutofillService(null);
     }
 
     public static boolean shouldEnableAutofillManagerWrapper(boolean isDisabled) {
@@ -2159,30 +2216,53 @@ public final class SBrowserXHooks {
         }
     }
 
+    private static void stripMoreMenuInnerStockLayers(View node, View rootCard) {
+        if (node == null) return;
+        String clsName = node.getClass().getName();
+        boolean isRv = clsName.contains("RecyclerView") || node instanceof android.widget.ListView;
+        clearSemBlurEffect(node);
+        if (isRv || clsName.contains("ViewPager") || (node instanceof ViewGroup && node.getBackground() != null)) {
+            int tw = rootCard != null ? rootCard.getWidth() : 0;
+            int nw = node.getWidth();
+            int nh = node.getHeight();
+            boolean isFullCardWrapper = isRv || clsName.contains("ViewPager")
+                    || (tw <= 0 && nh != 1 && nh != 2 && nh != 3)
+                    || (tw > 0 && nw >= (tw * 8) / 10 && nh >= 48);
+            if (isFullCardWrapper) {
+                node.setBackground(null);
+            }
+        }
+        if (isRv) return;
+        if (node instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) node;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                stripMoreMenuInnerStockLayers(vg.getChildAt(i), rootCard);
+            }
+        }
+    }
+
     public static void applyMoreMenuGlassStyle(Dialog dialog) {
         if (dialog == null || dialog.getWindow() == null) return;
         try {
             Context appCtx = SBrowserXPrefs.getAppContext();
             boolean compact = isCompactLayoutActive();
-            boolean enabled;
-            int transparency;
-            if (compact) {
-                enabled = appCtx == null || SBrowserXPrefs.isCompactBarBlurEnabled(appCtx);
-                transparency = appCtx != null ? SBrowserXPrefs.getCompactBarTransparency(appCtx) : 50;
-            } else {
-                enabled = appCtx == null || SBrowserXPrefs.isBottomBarBlurEnabled(appCtx);
-                transparency = appCtx != null ? SBrowserXPrefs.getBottomBarTransparency(appCtx) : 50;
-            }
+            boolean enabled = appCtx == null || SBrowserXPrefs.isMoreMenuBlurEnabled(appCtx);
+            int transparency = appCtx != null ? SBrowserXPrefs.getMoreMenuTransparency(appCtx) : 50;
 
             Context ctx = dialog.getContext();
             android.content.res.Resources res = ctx.getResources();
             String pkg = ctx.getPackageName();
-            View decor = dialog.getWindow().getDecorView();
+            android.view.Window win = dialog.getWindow();
+            View decor = win.getDecorView();
 
             int containerId = res.getIdentifier("dialog_container", "id", pkg);
-            int outerId = res.getIdentifier("dialog_container_outer", "id", pkg);
             View container = containerId != 0 ? decor.findViewById(containerId) : null;
-            View outer = outerId != 0 ? decor.findViewById(outerId) : null;
+            if (container == null) {
+                View content = decor.findViewById(android.R.id.content);
+                if (content instanceof ViewGroup && ((ViewGroup) content).getChildCount() > 0) {
+                    container = ((ViewGroup) content).getChildAt(0);
+                }
+            }
 
             boolean night = isBrowserNightMode(ctx);
             float density = res.getDisplayMetrics().density;
@@ -2191,9 +2271,9 @@ public final class SBrowserXHooks {
             int baseRgb = night ? (isAmoledBlackEnabled() ? 0x000000 : 0x1E1E22) : 0xF6F6F8;
             if (compact && sStartPageBackdropActive) {
                 try {
-                    dialog.getWindow().setNavigationBarColor(0x00000000);
+                    win.setNavigationBarColor(0x00000000);
                     if (android.os.Build.VERSION.SDK_INT >= 29) {
-                        dialog.getWindow().setNavigationBarContrastEnforced(false);
+                        win.setNavigationBarContrastEnforced(false);
                     }
                 } catch (Throwable ignored) {}
             }
@@ -2201,57 +2281,119 @@ public final class SBrowserXHooks {
             int strokePx = Math.max(1, Math.round(density * 0.75f));
             int strokeColor = night ? 0x26FFFFFF : 0x66FFFFFF;
 
-            if (!enabled) {
-                if (outer != null) {
-                    clearSemBlurEffect(outer);
+            // Linear slider range: 15% -> ~91% dense (alpha 232), 50% -> ~53% glass (135), 95% -> ~7% crystal clear (18)
+            float tNorm = Math.max(0f, Math.min(1f, (transparency - 15f) / 80f));
+            int targetAlpha = night
+                    ? clampByte(Math.round(232f - 214f * tNorm))
+                    : clampByte(Math.round(236f - 130f * tNorm));
+
+            try {
+                // Zero background dim from ~28% upward so More Menu matches Extensions Popup brightness 1-to-1
+                float dimFactor = Math.max(0f, 1f - (tNorm / 0.18f));
+                float dimAmt = enabled
+                        ? (night ? (0.18f * dimFactor) : (0.16f * dimFactor))
+                        : 0.30f;
+                win.setDimAmount(dimAmt);
+                win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+            } catch (Throwable ignored) {}
+
+            final View fDecor = decor;
+            final View fContainer = container;
+            final android.view.Window fWin = win;
+            final boolean fEnabled = enabled;
+            final int fBaseRgb = baseRgb;
+            final int fTargetAlpha = targetAlpha;
+            final int fCornerPx = cornerPx;
+            final int fStrokePx = strokePx;
+            final int fStrokeColor = strokeColor;
+            final int fTransparency = transparency;
+            final float fDensity = density;
+            final Context fCtx = ctx;
+
+            // Pixel-measured luminance calibration against Extensions Popup (sunset midtones):
+            // - Dark mode 15% (t=0.00): alpha=215 dark -> Lum ~41 (matches Ext 15% Lum 43)
+            // - Dark mode 26% (t=0.14): alpha=0 pure Samsung live blur -> Lum 55 (matches Ext 26% Lum 55)
+            // - Dark mode 50% (t=0.44): soft frosted lift alpha=28 (0xE8EAF0) -> Lum ~78 (matches Ext 50% Lum 79!)
+            // - Dark mode 95% (t=1.00): soft frosted lift alpha=58 (0xE8EAF0) -> Lum ~103 (airy glass, crisp white text!)
+            // - Light mode 15%..95%: smooth quadratic (15%=235 solid, 50%=~65 frosted, 95%=0 airy)
+            final int fOverlayColor;
+            if (night) {
+                if (tNorm <= 0.14f) {
+                    float p = 1f - (tNorm / 0.14f);
+                    fOverlayColor = withAlpha(fBaseRgb, clampByte(Math.round(215f * p * p)));
+                } else {
+                    float u = (tNorm - 0.14f) / 0.86f; // 0.0 at 26% -> 0.35 at 50% -> 1.0 at 95%
+                    int liftAlpha;
+                    if (u <= 0.35f) {
+                        liftAlpha = clampByte(Math.round(28f * (u / 0.35f)));
+                    } else {
+                        liftAlpha = clampByte(Math.round(28f + 30f * ((u - 0.35f) / 0.65f)));
+                    }
+                    fOverlayColor = withAlpha(0xE8EAF0, liftAlpha);
                 }
-                if (container != null && container.getBackground() != null) {
-                    container.getBackground().mutate().setAlpha(255);
-                }
-                return;
+            } else {
+                float p = 1f - tNorm;
+                fOverlayColor = withAlpha(fBaseRgb, clampByte(Math.round(235f * p * p)));
             }
-
-            int opacity = 100 - transparency; // 15..85
-            if (!night && opacity < 68) {
-                opacity = 68; // Milky frosted Light-mode floor so black text stays crisp over dark wallpapers/sites
-            }
-            int alpha = clampByte(Math.round(255f * opacity / 100f));
-            boolean windowBlurApplied = false;
-
-            // Tier 1: Native Samsung One UI hardware window blur (flagship Galaxy S/Z/Tab S)
-            if (outer != null && isOneUiWindowBlurHardwareSupported()) {
-                int blurRadius = Math.round(60f + transparency * 1.4f); // 81..179
-                int tintAlpha = clampByte(Math.round(alpha * (night ? 0.45f : 0.60f)));
-                int tintColor = withAlpha(baseRgb, tintAlpha);
-                windowBlurApplied = applySemBlurInfo(outer, blurRadius, tintColor, (float) cornerPx);
-            }
-
-            // Tier 2: Standard Android 12+ cross-window blur (non-Samsung / supported devices)
-            if (!windowBlurApplied && isAndroidCrossWindowBlurEnabled(ctx)) {
+            final Runnable applyWindowBlurNow = () -> {
                 try {
-                    int androidBlurPx = Math.round((30f + transparency * 0.5f) * density / 2.5f);
-                    dialog.getWindow().getClass()
-                            .getMethod("setBackgroundBlurRadius", int.class)
-                            .invoke(dialog.getWindow(), Math.max(24, androidBlurPx));
-                    windowBlurApplied = true;
+                    View contentRoot = fDecor.findViewById(android.R.id.content);
+                    if (!fEnabled) {
+                        if (contentRoot != null) {
+                            stripMoreMenuInnerStockLayers(contentRoot, fContainer);
+                        }
+                        clearSemBlurEffect(fDecor);
+                        GradientDrawable solidBg = new GradientDrawable();
+                        solidBg.setShape(GradientDrawable.RECTANGLE);
+                        solidBg.setCornerRadius(fCornerPx);
+                        solidBg.setColor(withAlpha(fBaseRgb, 0xFF));
+                        solidBg.setStroke(fStrokePx, fStrokeColor);
+                        fWin.setBackgroundDrawable(solidBg);
+                        fDecor.setClipToOutline(true);
+                        return;
+                    }
+
+                    boolean hwBlur = isOneUiWindowBlurHardwareSupported() || isAndroidCrossWindowBlurEnabled(fCtx);
+                    int rvColor = hwBlur ? fOverlayColor : withAlpha(fBaseRgb, 0xFF);
+
+                    ViewGroup rv = findRecyclerViewInTree(contentRoot != null ? contentRoot : fDecor);
+                    if (rv != null) {
+                        GradientDrawable rvBg = new GradientDrawable();
+                        rvBg.setShape(GradientDrawable.RECTANGLE);
+                        rvBg.setCornerRadius(fCornerPx);
+                        rvBg.setColor(rvColor);
+                        rv.setBackground(rvBg);
+                        rv.setClipToOutline(true);
+                        if (rv.getParent() instanceof ViewGroup) {
+                            ViewGroup rvParent = (ViewGroup) rv.getParent();
+                            for (int i = 0; i < rvParent.getChildCount(); i++) {
+                                View sib = rvParent.getChildAt(i);
+                                if (sib != null && sib != rv && sib.getVisibility() == View.VISIBLE && sib.getHeight() > 16) {
+                                    sib.setBackgroundColor(rvColor);
+                                }
+                            }
+                        }
+                    }
                 } catch (Throwable ignored) {}
-            }
+            };
 
-            // Tier 3: If hardware window blur is unavailable or disabled by system settings
-            // (e.g. Galaxy A/M/F without live blur, "Reduce transparency", custom Galaxy Theme),
-            // keep the popup cleanly opaque instead of raw unreadable alpha transparency.
-            int effectiveAlpha = windowBlurApplied ? alpha : 0xFF;
-            if (!windowBlurApplied && outer != null) {
-                clearSemBlurEffect(outer);
-            }
-
-            if (container != null) {
-                GradientDrawable gd = new GradientDrawable();
-                gd.setShape(GradientDrawable.RECTANGLE);
-                gd.setCornerRadius(cornerPx);
-                gd.setColor(withAlpha(baseRgb, effectiveAlpha));
-                gd.setStroke(strokePx, strokeColor);
-                container.setBackground(gd);
+            applyWindowBlurNow.run();
+            View postAnchor = fContainer != null ? fContainer : fDecor;
+            if (postAnchor != null) {
+                postAnchor.post(applyWindowBlurNow);
+                postAnchor.postDelayed(applyWindowBlurNow, 60L);
+                postAnchor.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                    private int runs = 0;
+                    @Override
+                    public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                        if (runs < 3) {
+                            runs++;
+                            v.post(applyWindowBlurNow);
+                        } else {
+                            v.removeOnLayoutChangeListener(this);
+                        }
+                    }
+                });
             }
         } catch (Throwable t) {
             Log.w(TAG, "applyMoreMenuGlassStyle failed", t);
@@ -2274,16 +2416,8 @@ public final class SBrowserXHooks {
             if (ctx == null || extView == null) return;
 
             Context appCtx = SBrowserXPrefs.getAppContext();
-            boolean compact = isCompactLayoutActive();
-            boolean enabled;
-            int transparency;
-            if (compact) {
-                enabled = appCtx == null || SBrowserXPrefs.isCompactBarBlurEnabled(appCtx);
-                transparency = appCtx != null ? SBrowserXPrefs.getCompactBarTransparency(appCtx) : 50;
-            } else {
-                enabled = appCtx == null || SBrowserXPrefs.isBottomBarBlurEnabled(appCtx);
-                transparency = appCtx != null ? SBrowserXPrefs.getBottomBarTransparency(appCtx) : 50;
-            }
+            boolean enabled = appCtx == null || SBrowserXPrefs.isExtensionsPopupBlurEnabled(appCtx);
+            int transparency = appCtx != null ? SBrowserXPrefs.getExtensionsPopupTransparency(appCtx) : 50;
 
             android.content.res.Resources res = ctx.getResources();
             String pkg = ctx.getPackageName();
@@ -2312,27 +2446,25 @@ public final class SBrowserXHooks {
                 return;
             }
 
-            int opacity = 100 - transparency; // 15..85
-            if (!night && opacity < 68) {
-                opacity = 68; // Milky frosted Light-mode floor matching More menu over dark wallpapers/sites
-            }
-            int alpha = clampByte(Math.round(255f * opacity / 100f));
-            boolean windowBlurApplied = false;
+            // Full linear dynamic range matching More Menu: 15% -> ~93% dense, 60% -> ~43% glass, 95% -> ~5% clear
+            float tNorm = Math.max(0f, Math.min(1f, (transparency - 15f) / 80f));
+            int targetAlpha = night
+                    ? clampByte(Math.round(238f - 226f * tNorm))
+                    : clampByte(Math.round(240f - 130f * tNorm));
+            boolean semBlurApplied = false;
 
             if (isOneUiWindowBlurHardwareSupported()) {
-                int blurRadius = Math.round(60f + transparency * 1.4f); // 81..179
-                int tintAlpha = clampByte(Math.round(alpha * (night ? 0.45f : 0.60f)));
-                int tintColor = withAlpha(baseRgb, tintAlpha);
-                windowBlurApplied = applySemBlurInfo(extView, blurRadius, tintColor, (float) cornerPx);
+                int blurRadius = Math.round(60f + transparency * 1.4f); // 81..193
+                int tintColor = withAlpha(baseRgb, targetAlpha);
+                semBlurApplied = applySemBlurInfo(extView, blurRadius, tintColor, (float) cornerPx);
             } else {
                 clearSemBlurEffect(extView);
             }
 
-            int effectiveAlpha = windowBlurApplied ? alpha : 0xFF;
             GradientDrawable gd = new GradientDrawable();
             gd.setShape(GradientDrawable.RECTANGLE);
             gd.setCornerRadius(cornerPx);
-            gd.setColor(withAlpha(baseRgb, effectiveAlpha));
+            gd.setColor(semBlurApplied ? 0x00000000 : withAlpha(baseRgb, 0xFF));
             gd.setStroke(strokePx, strokeColor);
             extView.setBackground(gd);
             extView.setClipToOutline(true);
@@ -2345,22 +2477,108 @@ public final class SBrowserXHooks {
         }
     }
 
-    private static void tintExtensionActionIcon(View root, int viewId, int tintColor, boolean addPillBg, boolean night, float density) {
-        if (root == null || viewId == 0) return;
-        View v = root.findViewById(viewId);
-        if (v instanceof android.widget.ImageView) {
-            android.widget.ImageView iv = (android.widget.ImageView) v;
-            iv.setImageTintList(android.content.res.ColorStateList.valueOf(tintColor));
-            iv.setAlpha(1.0f);
-            if (addPillBg) {
-                GradientDrawable pill = new GradientDrawable();
-                pill.setShape(GradientDrawable.OVAL);
-                pill.setColor(night ? 0x2EFFFFFF : 0x16000000);
-                iv.setBackground(pill);
-                int pad = Math.round(3f * density);
-                iv.setPadding(pad, pad, pad, pad);
+    private static final java.util.WeakHashMap<View, int[]> sExtRvColorMap = new java.util.WeakHashMap<>();
+    private static final java.util.WeakHashMap<View, Boolean> sExtRvListenerAttached = new java.util.WeakHashMap<>();
+
+    private static void disableRecyclerViewItemAnimator(ViewGroup rv) {
+        if (rv == null) return;
+        try {
+            for (Method m : rv.getClass().getMethods()) {
+                if ("setItemAnimator".equals(m.getName()) && m.getParameterTypes().length == 1) {
+                    m.invoke(rv, new Object[]{null});
+                    break;
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void tintExtensionImageView(android.widget.ImageView iv, int tintColor, boolean addPillBg, boolean night, float density) {
+        if (iv == null) return;
+        android.content.res.ColorStateList existing = iv.getImageTintList();
+        boolean tintMatches = existing != null && existing.getDefaultColor() == tintColor
+                && iv.getColorFilter() != null;
+        boolean pillMatches = !addPillBg || (iv.getBackground() instanceof GradientDrawable);
+        if (tintMatches && pillMatches) return;
+        iv.setImageTintMode(android.graphics.PorterDuff.Mode.SRC_IN);
+        iv.setImageTintList(android.content.res.ColorStateList.valueOf(tintColor));
+        iv.setColorFilter(tintColor, android.graphics.PorterDuff.Mode.SRC_IN);
+        iv.setAlpha(1.0f);
+        if (addPillBg) {
+            GradientDrawable pill = new GradientDrawable();
+            pill.setShape(GradientDrawable.OVAL);
+            pill.setColor(night ? 0x38FFFFFF : 0x1A000000);
+            iv.setBackground(pill);
+            int pad = Math.round(4f * density);
+            iv.setPadding(pad, pad, pad, pad);
+        }
+    }
+
+    private static boolean isExtensionAppIcon(android.widget.ImageView iv, View row) {
+        if (iv == null) return true;
+        if (iv instanceof android.widget.ImageButton) return false;
+        try {
+            int id = iv.getId();
+            if (id != View.NO_ID) {
+                String name = iv.getResources().getResourceEntryName(id).toLowerCase(java.util.Locale.ROOT);
+                if (name.contains("pin") || name.contains("more") || name.contains("overflow")
+                        || name.contains("menu") || name.contains("option") || name.contains("close")
+                        || name.contains("manage") || name.contains("setting") || name.contains("btn")
+                        || name.contains("button")) {
+                    return false;
+                }
+                if (name.contains("icon") || name.contains("logo") || name.contains("favicon") || name.contains("image")) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (iv.isClickable()) return false;
+        if (row != null && row.getWidth() > 0 && iv.getLeft() > row.getWidth() / 2) {
+            return false;
+        }
+        return true;
+    }
+
+    private static void walkAndTintExtensionPopup(View node, boolean insideRecycler, View currentRow, int iconColor, boolean night, float density) {
+        if (node == null) return;
+        boolean isRv = node.getClass().getName().contains("RecyclerView");
+        if (isRv && node instanceof ViewGroup) {
+            ViewGroup rv = (ViewGroup) node;
+            for (int i = 0; i < rv.getChildCount(); i++) {
+                View row = rv.getChildAt(i);
+                walkAndTintExtensionPopup(row, true, row, iconColor, night, density);
+            }
+            return;
+        }
+        if (node instanceof android.widget.ImageView) {
+            android.widget.ImageView iv = (android.widget.ImageView) node;
+            if (!insideRecycler) {
+                tintExtensionImageView(iv, iconColor, true, night, density);
+            } else if (!isExtensionAppIcon(iv, currentRow)) {
+                tintExtensionImageView(iv, iconColor, false, night, density);
+            }
+            return;
+        }
+        if (node instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) node;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                walkAndTintExtensionPopup(vg.getChildAt(i), insideRecycler, currentRow, iconColor, night, density);
             }
         }
+    }
+
+    private static ViewGroup findRecyclerViewInTree(View node) {
+        if (node == null) return null;
+        if (node.getClass().getName().contains("RecyclerView") && node instanceof ViewGroup) {
+            return (ViewGroup) node;
+        }
+        if (node instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) node;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                ViewGroup found = findRecyclerViewInTree(vg.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private static void applyExtensionsPopupIconContrast(
@@ -2369,57 +2587,43 @@ public final class SBrowserXHooks {
             final String pkg,
             final boolean night,
             final float density) {
-        if (extView == null || res == null) return;
-        final int iconColor = night ? 0xFFF2F4F8 : 0xFF1C1E22;
-        final int sectionTitleColor = night ? 0xFFC8CED8 : 0xFF3A3F47;
-        final int manageId = res.getIdentifier("manage_extensions_button", "id", pkg);
-        final int closeId = res.getIdentifier("close_button", "id", pkg);
-        final int pinId = res.getIdentifier("pin_button", "id", pkg);
-        final int overflowId = res.getIdentifier("overflow_button", "id", pkg);
-        final int sectionTitleId = res.getIdentifier("extension_section_title", "id", pkg);
-        final int rvId = res.getIdentifier("extensions_recycler_view", "id", pkg);
+        if (extView == null) return;
+        final int iconColor = night ? 0xFFFFFFFF : 0xFF000000;
 
-        tintExtensionActionIcon(extView, manageId, iconColor, false, night, density);
-        tintExtensionActionIcon(extView, closeId, iconColor, true, night, density);
+        final Runnable tintTree = () -> {
+            try {
+                walkAndTintExtensionPopup(extView, false, null, iconColor, night, density);
+            } catch (Throwable ignored) {}
+        };
 
-        if (rvId != 0) {
-            View rvView = extView.findViewById(rvId);
-            if (rvView instanceof ViewGroup) {
-                final ViewGroup rv = (ViewGroup) rvView;
-                final Runnable tintAllRows = () -> {
-                    for (int i = 0; i < rv.getChildCount(); i++) {
-                        View row = rv.getChildAt(i);
-                        tintExtensionActionIcon(row, pinId, iconColor, false, night, density);
-                        tintExtensionActionIcon(row, overflowId, iconColor, false, night, density);
-                        if (sectionTitleId != 0 && row != null) {
-                            View st = row.findViewById(sectionTitleId);
-                            if (st instanceof android.widget.TextView) {
-                                ((android.widget.TextView) st).setTextColor(sectionTitleColor);
-                            }
-                        }
-                    }
+        ViewGroup rv = findRecyclerViewInTree(extView);
+        if (rv != null) {
+            disableRecyclerViewItemAnimator(rv);
+            sExtRvColorMap.put(rv, new int[]{iconColor, night ? 1 : 0});
+            if (!Boolean.TRUE.equals(sExtRvListenerAttached.get(rv))) {
+                sExtRvListenerAttached.put(rv, Boolean.TRUE);
+                final boolean[] scheduled = new boolean[1];
+                final Runnable deferredTint = () -> {
+                    scheduled[0] = false;
+                    try {
+                        int[] cfg = sExtRvColorMap.get(rv);
+                        int curColor = cfg != null ? cfg[0] : iconColor;
+                        boolean curNight = cfg != null ? cfg[1] == 1 : night;
+                        walkAndTintExtensionPopup(extView, false, null, curColor, curNight, density);
+                    } catch (Throwable ignored) {}
                 };
-                tintAllRows.run();
-                rv.post(tintAllRows);
-                rv.postDelayed(tintAllRows, 120L);
-                rv.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
-                    @Override
-                    public void onChildViewAdded(View parent, View child) {
-                        tintExtensionActionIcon(child, pinId, iconColor, false, night, density);
-                        tintExtensionActionIcon(child, overflowId, iconColor, false, night, density);
-                        if (sectionTitleId != 0 && child != null) {
-                            View st = child.findViewById(sectionTitleId);
-                            if (st instanceof android.widget.TextView) {
-                                ((android.widget.TextView) st).setTextColor(sectionTitleColor);
-                            }
-                        }
+                rv.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                    if (!scheduled[0]) {
+                        scheduled[0] = true;
+                        v.post(deferredTint);
                     }
-
-                    @Override
-                    public void onChildViewRemoved(View parent, View child) {}
                 });
             }
         }
+
+        tintTree.run();
+        extView.post(tintTree);
+        extView.postDelayed(tintTree, 80L);
     }
 
 
@@ -3387,6 +3591,7 @@ public final class SBrowserXHooks {
 
     public static void applyUrlBarGlassStyle(Object locationBarObj) {
         if (locationBarObj == null) return;
+        disableAutofillOnLocationBar(locationBarObj);
         try {
             Context ctx = SBrowserXPrefs.getAppContext();
             if (ctx != null && !SBrowserXPrefs.isUrlBarBlurEnabled(ctx)) return;
@@ -3898,7 +4103,9 @@ public final class SBrowserXHooks {
             applyTealDotToKey(findPref, fragment, "pref_auto_close_unused_tabs",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AUTO_CLOSE_1DAY));
             applyTealDotToKey(findPref, fragment, "layout_and_menu",
-                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR));
+                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MORE_MENU_BLUR)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)));
             applyTealDotToKey(findPref, fragment, "privacy",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_WEBRTC)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_FINGERPRINT));
@@ -3993,7 +4200,9 @@ public final class SBrowserXHooks {
 
             String layoutSum = (SBrowserXPrefs.isBottomBarBlurEnabled(ctx) ? SBrowserXPrefs.getBottomBarTransparency(ctx) + "%" : offLbl)
                     + " • " + (SBrowserXPrefs.isUrlBarBlurEnabled(ctx) ? SBrowserXPrefs.getUrlBarTransparency(ctx) + "%" : offLbl)
-                    + " • " + (SBrowserXPrefs.isCompactBarBlurEnabled(ctx) ? SBrowserXPrefs.getCompactBarTransparency(ctx) + "%" : offLbl);
+                    + " • " + (SBrowserXPrefs.isCompactBarBlurEnabled(ctx) ? SBrowserXPrefs.getCompactBarTransparency(ctx) + "%" : offLbl)
+                    + " • " + (SBrowserXPrefs.isMoreMenuBlurEnabled(ctx) ? SBrowserXPrefs.getMoreMenuTransparency(ctx) + "%" : offLbl)
+                    + " • " + (SBrowserXPrefs.isExtensionsPopupBlurEnabled(ctx) ? SBrowserXPrefs.getExtensionsPopupTransparency(ctx) + "%" : offLbl);
             setNativePref(findPref, fragment, "sbrowserx_layout_transparency",
                     SBrowserXStrings.get(SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE),
                     layoutSum);
@@ -4056,7 +4265,9 @@ public final class SBrowserXHooks {
             applyTealDotToKey(findPref, fragment, "sbrowserx_dark_amoled",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED));
             applyTealDotToKey(findPref, fragment, "sbrowserx_layout_transparency",
-                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR));
+                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MORE_MENU_BLUR)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)));
             applyTealDotToKey(findPref, fragment, "sbrowserx_useful_translate",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_GOOGLE_TRANSLATE));
 

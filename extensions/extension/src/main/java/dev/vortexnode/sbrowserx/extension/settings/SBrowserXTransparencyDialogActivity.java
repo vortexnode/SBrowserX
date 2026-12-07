@@ -61,6 +61,22 @@ public final class SBrowserXTransparencyDialogActivity extends Activity {
                 enabled -> SBrowserXPrefs.setCompactBarBlurEnabled(this, enabled),
                 pct -> SBrowserXPrefs.setCompactBarTransparency(this, pct));
 
+        addToggleSliderBlock(root, night, textPrimary, textSecondary,
+                SBrowserXStrings.get(SBrowserXStrings.MORE_MENU_BLUR_TITLE),
+                true, null,
+                SBrowserXPrefs.isMoreMenuBlurEnabled(this),
+                SBrowserXPrefs.getMoreMenuTransparency(this), 95,
+                enabled -> SBrowserXPrefs.setMoreMenuBlurEnabled(this, enabled),
+                pct -> SBrowserXPrefs.setMoreMenuTransparency(this, pct));
+
+        addToggleSliderBlock(root, night, textPrimary, textSecondary,
+                SBrowserXStrings.get(SBrowserXStrings.EXT_POPUP_BLUR_TITLE),
+                true, null,
+                SBrowserXPrefs.isExtensionsPopupBlurEnabled(this),
+                SBrowserXPrefs.getExtensionsPopupTransparency(this), 95,
+                enabled -> SBrowserXPrefs.setExtensionsPopupBlurEnabled(this, enabled),
+                pct -> SBrowserXPrefs.setExtensionsPopupTransparency(this, pct));
+
         scroll.addView(root);
 
         new AlertDialog.Builder(this, theme)
@@ -82,6 +98,16 @@ public final class SBrowserXTransparencyDialogActivity extends Activity {
             LinearLayout parent, boolean night, int textPrimary, int textSecondary,
             String title, boolean layoutApplicable, String disabledHint,
             boolean initialOn, int initialPct,
+            BoolCb onToggle, IntCb onSlide
+    ) {
+        addToggleSliderBlock(parent, night, textPrimary, textSecondary, title,
+                layoutApplicable, disabledHint, initialOn, initialPct, 85, onToggle, onSlide);
+    }
+
+    private void addToggleSliderBlock(
+            LinearLayout parent, boolean night, int textPrimary, int textSecondary,
+            String title, boolean layoutApplicable, String disabledHint,
+            boolean initialOn, int initialPct, int maxPct,
             BoolCb onToggle, IntCb onSlide
     ) {
         LinearLayout block = new LinearLayout(this);
@@ -124,8 +150,9 @@ public final class SBrowserXTransparencyDialogActivity extends Activity {
 
         SeekBar sb = new SeekBar(this);
         SBrowserXSettingsActivity.styleOneUiSeekBar(sb, night);
-        sb.setMax(70); // 15%..85%
-        sb.setProgress(Math.max(0, Math.min(70, initialPct - 15)));
+        int span = Math.max(10, maxPct - 15);
+        sb.setMax(span);
+        sb.setProgress(Math.max(0, Math.min(span, initialPct - 15)));
         sb.setEnabled(layoutApplicable && initialOn);
         sb.setAlpha((layoutApplicable && initialOn) ? 1.0f : 0.45f);
         sb.setPadding(dp(10), dp(4), dp(10), dp(10));
