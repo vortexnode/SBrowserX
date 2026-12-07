@@ -11,6 +11,7 @@
 <p>
   <a href="https://morphe.software/add-source?github=vortexnode/SBrowserX"><img src="https://img.shields.io/badge/Add%20to%20Morphe-1--Tap%20Install-1a73e8?style=for-the-badge&logo=android&logoColor=white" alt="Add to Morphe: 1-Tap Install" /></a>
   <a href="#-support-the-author"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Boosty%20%E2%80%A2%20USDT%20%E2%80%A2%20BTC-F15F2C?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support the Author: Boosty, USDT, BTC" /></a>
+  <a href="https://t.me/vortex_node"><img src="https://img.shields.io/badge/Telegram-%40vortex__node-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram: @vortex_node" /></a>
 </p>
 
 <details>

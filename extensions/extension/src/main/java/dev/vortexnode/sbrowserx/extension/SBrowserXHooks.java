@@ -1170,10 +1170,23 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {}
     }
 
-    private static void disableAutofillOnLocationBar(Object locationBarObj) {
+    public static void disableAutofillOnUrlBar(View v) {
+        if (v == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            v.setAutofillHints((String[]) null);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void disableAutofillOnLocationBar(Object locationBarObj) {
         if (locationBarObj == null || android.os.Build.VERSION.SDK_INT < 26) return;
         try {
-            Object parentObj = locationBarObj.getClass().getMethod("getUrlBarParent").invoke(locationBarObj);
+            Object target = locationBarObj;
+            try {
+                target = locationBarObj.getClass().getMethod("getLocationBar").invoke(locationBarObj);
+                if (target == null) target = locationBarObj;
+            } catch (NoSuchMethodException ignored) {}
+            Object parentObj = target.getClass().getMethod("getUrlBarParent").invoke(target);
             if (parentObj instanceof View) {
                 disableAutofillTree((View) parentObj);
             }
@@ -3920,7 +3933,7 @@ public final class SBrowserXHooks {
             Object aboutVer = findPref.invoke(fragment, "sbrowserx_about_version");
             if (aboutVer != null) {
                 aboutVer.getClass().getMethod("setTitle", CharSequence.class).invoke(aboutVer, "SBrowserX");
-                setAccentSummary(aboutVer, ctx, "v1.4.1 • GitHub");
+                setAccentSummary(aboutVer, ctx, "v" + SBrowserXChangelogDialog.CURRENT_VERSION + " • GitHub");
                 bindUrlClick(aboutVer, ctx, "https://github.com/vortexnode/SBrowserX");
             }
             Object aboutMorphe = findPref.invoke(fragment, "sbrowserx_about_morphe");
@@ -3937,7 +3950,7 @@ public final class SBrowserXHooks {
             Object aboutSupport = findPref.invoke(fragment, "sbrowserx_about_support");
             if (aboutSupport != null) {
                 boolean showDot = SBrowserXPrefs.isSupportBadgeVisible(ctx);
-                CharSequence sTitle = titleWithColorDot(SBrowserXStrings.getSupportTitle(), showDot, 0xFFFF5252);
+                CharSequence sTitle = titleWithColorDot(SBrowserXStrings.getSupportTitle(), showDot, 0xFF00BFA5);
                 aboutSupport.getClass().getMethod("setTitle", CharSequence.class).invoke(aboutSupport, sTitle);
                 setAccentSummary(aboutSupport, ctx, SBrowserXStrings.getSupportSubtitle());
                 bindSupportDialogClick(aboutSupport, fragment, ctx);

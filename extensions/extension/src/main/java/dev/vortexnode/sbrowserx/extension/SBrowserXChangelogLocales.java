@@ -36,6 +36,11 @@ public final class SBrowserXChangelogLocales {
         if ("ru".equals(lang)) {
             return new String[][] {
                 {
+                    "v1.5.3",
+                    "Боковое меню: два стабильных режима и возврат надёжного автозаполнения",
+                    "• Боковое меню переведено в два стабильных режима (тумблер ВКЛ: штатное полупрозрачное меню без тёмной вуали; ВЫКЛ: полностью штатное меню).\n\n• На сайтах восстановлена проверенная логика автозаполнения для Bitwarden, 1Password, Proton Pass, KeePassDX и Google Менеджера паролей."
+                },
+                {
                     "v1.5.2",
                     "Стекло дополнений, нативные тумблеры One UI, Галерея и бэкап расширений",
                     "• Независимый тумблер и ползунок прозрачности окна дополнений, контрастные иконки и единые штатные тумблеры One UI на всех экранах.\n\n• Верхний отступ стартовой страницы увеличен до 54dp, выбор обоев переведён напрямую на Галерею.\n\n• Локальный и Google Drive бэкапы теперь сохраняют и восстанавливают установленные расширения Chrome."
@@ -100,6 +105,11 @@ public final class SBrowserXChangelogLocales {
         if ("uk".equals(lang)) {
             return new String[][] {
                 {
+                    "v1.5.3",
+                    "Бічне меню: два стабільні режими та повернення надійного автозаповнення",
+                    "• Бічне меню переведено у два стабільні режими (перемикач УВІМК: штатне напівпрозоре меню без темної вуалі; ВИМК: повністю штатне меню).\n\n• На сайтах відновлено перевірену логіку автозаповнення для Bitwarden, 1Password, Proton Pass, KeePassDX і Google Менеджера паролів."
+                },
+                {
                     "v1.5.2",
                     "Скло доповнень, нативні тумблери One UI, Галерея та бекап розширень",
                     "• Незалежний тумблер і повзунок прозорості вікна доповнень, контрастні іконки та єдині штатні тумблери One UI на всіх екранах.\n\n• Верхній відступ стартової сторінки збільшено до 54dp, вибір шпалер переведено напряму на Галерею.\n\n• Локальний та Google Drive бекапи тепер зберігають і відновлюють встановлені розширення Chrome."
@@ -157,6 +167,11 @@ public final class SBrowserXChangelogLocales {
             };
         }
         return new String[][] {
+            {
+                "v1.5.3",
+                "Side Menu two-mode rollback & autofill stability",
+                "• Simplified the Side Menu into two stable modes (toggle ON: stock translucent menu without dark dim veil; OFF: completely stock menu).\n\n• Restored proven webpage autofill behavior for Bitwarden, 1Password, Proton Pass, KeePassDX, and Google Password Manager."
+            },
             {
                 "v1.5.2",
                 "Extensions Glass, Native One UI Switches, Direct Gallery & Extension Backup",
@@ -225,10 +240,10 @@ public final class SBrowserXChangelogLocales {
         switch (lang) {
             case "ru": return new String[] {
                 "Что нового в SBrowserX",
-                "★ Боковое меню: два режима работы",
-                "В этом обновлении оставлены только два стабильных режима работы бокового меню, а остальные экспериментальные изменения по его оформлению я временно откатил из-за нестабильности на разных устройствах.\n\n• Тумблер включён: штатное полупрозрачное боковое меню с живым размытием и без тёмной вуали на фоне.\n\n• Тумблер выключен: полностью штатное боковое меню браузера как в оригинале.\n\n• Ползунок прозрачности бокового меню убран, чтобы избежать искажений углов и рамок на части устройств. У окна дополнений свой ползунок прозрачности остался.",
-                "Samsung Pass и автозаполнение",
-                "• Предпринята ещё одна попытка заглушки фонового спама Samsung Pass у тех, у кого он выбран менеджером паролей по умолчанию: блокировка перенесена точечно на адресную строку и всплывающее окно поиска.\n\n• На самих сайтах возвращена проверенная логика автозаполнения: Bitwarden, 1Password, Proton Pass, KeePassDX и Google Менеджер паролей снова стабильно предлагают ввод паролей.",
+                "★ Исправление ложных срабатываний Samsung Pass",
+                "Полностью устранены ложные срабатывания Samsung Pass на устройствах, где он выбран менеджером паролей по умолчанию:\n\n• Заблокирована передача структуры и данных адресной строки и окна поиска в системный Android Autofill, поэтому на сайтах и после закрытия браузера больше не всплывают ложные окна «Сохранить пароль в Samsung Pass?» и «Переместить данные входа в Samsung Pass?».\n\n• Дополнительно полностью отключены внутренние диалоги переноса и активации Samsung Pass в самом браузере.\n\n• Автозаполнение на самих веб-страницах продолжает стабильно работать для любого выбранного менеджера паролей: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX и Google Менеджера паролей.",
+                "Телеграм канал Vortex Node",
+                "Теперь у меня есть Telegram-канал! Там я буду публиковать анонсы обновлений, важные новости по проекту и тестовые сборки. Подписывайтесь, чтобы ничего не пропустить.\n\nЧуть позже я также включу там обратную связь, чтобы вы могли быстро связываться со мной, отправлять скриншоты и видео с багами или предлагать новые идеи, так как многим неудобно пользоваться GitHub.",
                 "",
                 "",
                 "От меня",
@@ -240,10 +255,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "uk": return new String[] {
                 "Що нового в SBrowserX",
-                "★ Бокове меню: два режими роботи",
-                "У цьому оновленні залишено лише два стабільні режими роботи бокового меню, а решту експериментальних змін оформлення тимчасово відкочено через нестабільність на різних пристроях.\n\n• Тумблер увімкнено: штатне напівпрозоре бокове меню з живим розмиттям і без темної завіси на тлі.\n\n• Тумблер вимкнено: повністю штатне бокове меню браузера як в оригіналі.\n\n• Повзунок прозорості бокового меню прибрано, щоб уникнути спотворень кутів і рамок на частині пристроїв. У вікна доповнень власний повзунок прозорості залишився.",
-                "Samsung Pass і автозаповнення",
-                "• Зроблено ще одну спробу заглушити фоновий спам Samsung Pass у тих, у кого він обраний менеджером паролів за замовчуванням: блокування перенесено точково на адресний рядок і спливаюче вікно пошуку.\n\n• На самих сайтах повернуто перевірену логіку автозаповнення: Bitwarden, 1Password, Proton Pass, KeePassDX і Google Менеджер паролів знову стабільно пропонують введення паролів.",
+                "★ Виправлення хибних спрацьовувань Samsung Pass",
+                "Повністю усунено хибні спрацьовування Samsung Pass на пристроях, де його обрано менеджером паролів за замовчуванням:\n\n• Заблоковано передачу структури й даних адресного рядка та вікна пошуку в системний Android Autofill, тож на сайтах і після закриття браузера більше не з'являються хибні вікна «Зберегти пароль у Samsung Pass?» і «Перемістити дані входу в Samsung Pass?».\n\n• Додатково повністю вимкнено внутрішні діалоги перенесення та активації Samsung Pass у самому браузері.\n\n• Автозаповнення на самих вебсторінках продовжує стабільно працювати для будь-якого обраного менеджера паролів: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX і Google Менеджера паролів.",
+                "Телеграм канал Vortex Node",
+                "Тепер у мене є Telegram-канал! Там я публікуватиму анонси оновлень, важливі новини проєкту та тестові збірки. Підписуйтесь, щоб нічого не пропустити.\n\nТрохи згодом я також увімкну там зворотний зв'язок, щоб ви могли швидко зв'язуватися зі мною, надсилати скриншоти й відео з багами або пропонувати нові ідеї, адже багатьом незручно користуватися GitHub.",
                 "",
                 "",
                 "Від мене",
@@ -255,10 +270,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "es": return new String[] {
                 "Novedades en SBrowserX",
-                "★ Menú lateral: dos modos estables",
-                "Esta actualización mantiene dos modos estables para el menú lateral y revierte temporalmente los demás cambios experimentales de diseño por inestabilidad en algunos dispositivos.\n\n• Interruptor activado: menú lateral semitransparente original con desenfoque en vivo y sin el velo oscuro de fondo.\n\n• Interruptor desactivado: menú lateral totalmente original del navegador.\n\n• Se quitó el deslizador de transparencia del menú lateral; la ventana de complementos conserva el suyo.",
-                "Samsung Pass y autocompletado",
-                "• Nuevo intento de silenciar el spam en segundo plano de Samsung Pass cuando está configurado como gestor predeterminado: el bloqueo se limita ahora a la barra de direcciones y a la ventana de búsqueda.\n\n• Se restauró el comportamiento estable del autocompletado en sitios web para Bitwarden, 1Password, Proton Pass, KeePassDX y Google.",
+                "★ Corrección de falsos avisos de Samsung Pass",
+                "Se eliminaron por completo los avisos falsos de Samsung Pass en dispositivos donde está configurado como gestor de contraseñas predeterminado:\n\n• Se bloqueó el envío de la estructura de la barra de direcciones y la ventana de búsqueda a Android Autofill, evitando las ventanas falsas de «¿Guardar contraseña en Samsung Pass?» en sitios web y al cerrar el navegador.\n\n• También se desactivaron por completo los diálogos internos de migración y activación de Samsung Pass en el navegador.\n\n• El autocompletado en páginas web sigue funcionando con normalidad para cualquier gestor: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX y Google.",
+                "Canal de Telegram de Vortex Node",
+                "¡Ahora tengo un canal de Telegram! Allí publicaré anuncios de actualizaciones, noticias importantes del proyecto y compilaciones de prueba. Suscríbete para no perderte nada.\n\nUn poco más adelante también activaré los comentarios allí para que puedas contactarme rápidamente, enviar capturas o videos de errores y proponer ideas sin tener que usar GitHub.",
                 "",
                 "",
                 "De mi parte",
@@ -270,10 +285,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "pt": return new String[] {
                 "Novidades no SBrowserX",
-                "★ Menu lateral: dois modos estáveis",
-                "Esta atualização mantém dois modos estáveis para o menu lateral e reverte temporariamente as demais alterações experimentais devido à instabilidade em alguns dispositivos.\n\n• Interruptor ligado: menu lateral semitransparente padrão com desfoque ao vivo e sem o véu escuro no fundo.\n\n• Interruptor desligado: menu lateral totalmente original do navegador.\n\n• O controle deslizante de transparência do menu lateral foi removido; a janela de extensões mantém o seu.",
-                "Samsung Pass e preenchimento automático",
-                "• Mais uma tentativa de silenciar o spam em segundo plano do Samsung Pass para quem o usa como gerenciador padrão: o bloqueio agora atua na barra de endereços e na janela de pesquisa.\n\n• Restaurado o preenchimento confiável em sites para Bitwarden, 1Password, Proton Pass, KeePassDX e Google.",
+                "★ Correção de falsos avisos do Samsung Pass",
+                "Eliminados por completo os falsos avisos do Samsung Pass em dispositivos onde ele está definido como gerenciador de senhas padrão:\n\n• A barra de endereços e a janela de pesquisa foram bloqueadas de expor estrutura ao Android Autofill, evitando janelas falsas como «Salvar senha no Samsung Pass?» em sites e após fechar o navegador.\n\n• Os diálogos internos de migração e ativação do Samsung Pass no navegador também foram totalmente desativados.\n\n• O preenchimento automático em páginas da web continua funcionando normalmente para qualquer gerenciador: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX e Google.",
+                "Canal do Telegram do Vortex Node",
+                "Agora eu tenho um canal no Telegram! Lá vou publicar anúncios de atualizações, novidades importantes do projeto e builds de teste. Inscreva-se para não perder nada.\n\nUm pouco mais tarde também vou ativar o feedback por lá para você falar comigo rapidamente, enviar capturas ou vídeos de bugs e sugerir ideias sem precisar usar o GitHub.",
                 "",
                 "",
                 "De mim",
@@ -285,10 +300,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "de": return new String[] {
                 "Neu in SBrowserX",
-                "★ Seitenmenü: Zwei stabile Modi",
-                "Dieses Update behält zwei stabile Modi für das Seitenmenü bei und setzt andere experimentelle Designänderungen wegen Instabilität auf einigen Geräten vorübergehend zurück.\n\n• Schalter EIN: originales halbtransparentes Seitenmenü mit Live-Unschärfe ohne dunklen Hintergrundschleier.\n\n• Schalter AUS: vollständig originales Browser-Seitenmenü.\n\n• Der Transparenz-Regler des Seitenmenüs wurde entfernt; das Erweiterungsfenster behält seinen eigenen Regler.",
-                "Samsung Pass & Autofill-Stabilität",
-                "• Ein weiterer Versuch, Hintergrund-Spam von Samsung Pass bei Nutzern mit Samsung Pass als Standardmanager zu unterdrücken: Die Blockierung greift gezielt in der Adressleiste und im Suchfenster.\n\n• Bewährtes Autofill-Verhalten auf Websites wiederhergestellt, sodass Bitwarden, 1Password, Proton Pass, KeePassDX und Google zuverlässig funktionieren.",
+                "★ Behebung falscher Samsung Pass-Meldungen",
+                "Falsche Samsung Pass-Abfragen auf Geräten mit Samsung Pass als Standard-Passwortmanager wurden vollständig behoben:\n\n• Adressleiste und Suchfenster geben keine Autofill-Struktur mehr an Android Autofill weiter, sodass auf Websites und nach dem Schließen des Browsers keine falschen „Passwort in Samsung Pass speichern?“-Fenster mehr erscheinen.\n\n• Interne Migrations- und Aktivierungsdialoge von Samsung Pass im Browser wurden ebenfalls vollständig deaktiviert.\n\n• Das Ausfüllen auf Webseiten funktioniert weiterhin zuverlässig mit jedem gewählten Manager: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX und Google.",
+                "Vortex Node Telegram-Kanal",
+                "Ich habe jetzt einen Telegram-Kanal! Dort poste ich Update-Ankündigungen, wichtige Projektnews und Test-Builds. Abonniere ihn, um nichts zu verpassen.\n\nEtwas später aktiviere ich dort auch Feedback, damit du mich schnell erreichen, Screenshots oder Videos von Bugs senden und neue Ideen vorschlagen kannst, ohne GitHub nutzen zu müssen.",
                 "",
                 "",
                 "Von mir",
@@ -300,10 +315,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "fr": return new String[] {
                 "Nouveautés dans SBrowserX",
-                "★ Menu latéral : deux modes stables",
-                "Cette mise à jour conserve deux modes stables pour le menu latéral et annule temporairement les autres modifications expérimentales en raison d'instabilités sur certains appareils.\n\n• Interrupteur activé : menu latéral semi-transparent d'origine avec flou en direct et sans voile sombre.\n\n• Interrupteur désactivé : menu latéral entièrement d'origine du navigateur.\n\n• Le curseur de transparence du menu latéral a été retiré ; la fenêtre des extensions garde le sien.",
-                "Samsung Pass et remplissage automatique",
-                "• Nouvelle tentative pour bloquer les fenêtres en arrière-plan de Samsung Pass lorsqu'il est défini par défaut : le blocage cible la barre d'adresse et la fenêtre de recherche.\n\n• Comportement fiable restauré sur les sites pour Bitwarden, 1Password, Proton Pass, KeePassDX et Google.",
+                "★ Correction des faux déclenchements Samsung Pass",
+                "Les faux messages de Samsung Pass sur les appareils où il est défini par défaut ont été entièrement corrigés :\n\n• La barre d'adresse et la fenêtre de recherche ne transmettent plus de structure à Android Autofill, supprimant les fenêtres « Enregistrer le mot de passe dans Samsung Pass ? » sur les sites et à la fermeture du navigateur.\n\n• Les dialogues internes de migration et d'activation de Samsung Pass ont également été désactivés.\n\n• Le remplissage automatique sur les pages web fonctionne toujours pour tous les gestionnaires : Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX et Google.",
+                "Chaîne Telegram Vortex Node",
+                "J'ai maintenant une chaîne Telegram ! J'y publierai les annonces de mises à jour, les actualités importantes du projet et les versions de test. Abonnez-vous pour ne rien manquer.\n\nUn peu plus tard, j'y activerai aussi les retours pour que vous puissiez me contacter rapidement, envoyer des captures ou vidéos de bugs et proposer des idées sans devoir passer par GitHub.",
                 "",
                 "",
                 "De ma part",
@@ -315,10 +330,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "it": return new String[] {
                 "Novità in SBrowserX",
-                "★ Menu laterale: due modalità stabili",
-                "Questo aggiornamento mantiene due modalità stabili per il menu laterale e annulla temporaneamente le altre modifiche sperimentali per instabilità su alcuni dispositivi.\n\n• Interruttore attivo: menu laterale semitrasparente originale con sfocatura live e senza velo scuro.\n\n• Interruttore spento: menu laterale completamente originale del browser.\n\n• Il cursore della trasparenza del menu laterale è stato rimosso; la finestra estensioni mantiene il proprio.",
-                "Samsung Pass e compilazione automatica",
-                "• Nuovo tentativo di bloccare lo spam in background di Samsung Pass per chi lo usa come gestore predefinito: il blocco è ora mirato alla barra degli indirizzi e alla finestra di ricerca.\n\n• Ripristinata la compilazione automatica affidabile sui siti per Bitwarden, 1Password, Proton Pass, KeePassDX e Google.",
+                "★ Correzione dei falsi avvisi di Samsung Pass",
+                "Eliminati del tutto i falsi avvisi di Samsung Pass sui dispositivi in cui è impostato come gestore password predefinito:\n\n• Barra degli indirizzi e finestra di ricerca non espongono più la struttura ad Android Autofill, fermando i popup «Salvare la password in Samsung Pass?» sui siti e alla chiusura del browser.\n\n• Disattivati completamente anche i dialoghi interni di migrazione e attivazione di Samsung Pass nel browser.\n\n• La compilazione automatica sulle pagine web continua a funzionare per qualsiasi gestore: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX e Google.",
+                "Canale Telegram Vortex Node",
+                "Ora ho un canale Telegram! Lì pubblicherò annunci sugli aggiornamenti, novità importanti sul progetto e build di test. Iscriviti per non perdere nulla.\n\nPiù avanti attiverò anche il feedback per contattarmi rapidamente, inviare screenshot o video dei bug e proporre nuove idee senza dover usare GitHub.",
                 "",
                 "",
                 "Da parte mia",
@@ -330,10 +345,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "pl": return new String[] {
                 "Nowości w SBrowserX",
-                "★ Menu boczne: dwa stabilne tryby",
-                "Ta aktualizacja zachowuje dwa stabilne tryby menu bocznego i tymczasowo cofa pozostałe eksperymentalne zmiany z powodu niestabilności na części urządzeń.\n\n• Przełącznik WŁ.: fabryczne półprzezroczyste menu boczne z rozmyciem na żywo i bez ciemnej zasłony tła.\n\n• Przełącznik WYŁ.: całkowicie fabryczne menu boczne przeglądarki.\n\n• Suwak przezroczystości menu bocznego został usunięty; okno dodatków zachowało własny suwak.",
-                "Samsung Pass i autouzupełnianie",
-                "• Kolejna próba wyciszenia spamu w tle z Samsung Pass dla osób używających go jako domyślnego menedżera haseł: blokada obejmuje teraz pasek adresu i okno wyszukiwania.\n\n• Przywrócono sprawdzone autouzupełnianie na stronach dla Bitwarden, 1Password, Proton Pass, KeePassDX i Google.",
+                "★ Naprawa fałszywych komunikatów Samsung Pass",
+                "Całkowicie wyeliminowano fałszywe komunikaty Samsung Pass na urządzeniach, gdzie jest on ustawiony jako domyślny menedżer haseł:\n\n• Zablokowano przekazywanie struktury paska adresu i okna wyszukiwania do Android Autofill, dzięki czemu na stronach i po zamknięciu przeglądarki nie pojawiają się już okna „Zapisać hasło w Samsung Pass?”.\n\n• Dodatkowo całkowicie wyłączono wewnętrzne okna migracji i aktywacji Samsung Pass w samej przeglądarce.\n\n• Autouzupełnianie na stronach internetowych nadal działa stabilnie dla każdego menedżera: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX i Google.",
+                "Kanał Telegram Vortex Node",
+                "Mam teraz kanał na Telegramie! Będę tam publikować zapowiedzi aktualizacji, ważne wiadomości o projekcie i wersje testowe. Zasubskrybuj, aby nic nie przegapić.\n\nNieco później włączę tam również kontakt zwrotny, abyś mógł szybko się ze mną skontaktować, wysłać zrzuty ekranu lub wideo błędów i zaproponować pomysły bez konieczności używania GitHuba.",
                 "",
                 "",
                 "Ode mnie",
@@ -345,10 +360,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "tr": return new String[] {
                 "SBrowserX Yenilikleri",
-                "★ Yan menü: iki kararlı mod",
-                "Bu güncelleme yan menü için iki kararlı modu korur ve farklı cihazlardaki kararsızlık nedeniyle diğer deneysel tasarım değişikliklerini geçici olarak geri alır.\n\n• Anahtar AÇIK: arka plan karartması olmadan canlı bulanıklığa sahip yarı saydam stok yan menü.\n\n• Anahtar KAPALI: tamamen stok tarayıcı yan menüsü.\n\n• Yan menü şeffaflık kaydırıcısı kaldırıldı; eklenti penceresi kendi kaydırıcısını koruyor.",
-                "Samsung Pass ve otomatik doldurma",
-                "• Varsayılan parola yöneticisi olarak Samsung Pass kullananlar için arka plan spamını susturmaya yönelik yeni bir deneme: engelleme adres çubuğu ve arama penceresine odaklandı.\n\n• Bitwarden, 1Password, Proton Pass, KeePassDX ve Google için web sitelerinde güvenilir otomatik doldurma geri getirildi.",
+                "★ Samsung Pass Yanlış Uyarı Düzeltmesi",
+                "Samsung Pass'ın varsayılan parola yöneticisi olduğu cihazlardaki yanlış Samsung Pass uyarıları tamamen giderildi:\n\n• Adres çubuğu ve arama penceresinin Android Autofill'e yapı göndermesi engellendi; böylece sitelerde ve tarayıcı kapatıldıktan sonra «Parola Samsung Pass'a kaydedilsin mi?» pencereleri artık çıkmıyor.\n\n• Tarayıcı içindeki Samsung Pass aktarım ve etkinleştirme pencereleri de tamamen kapatıldı.\n\n• Web sayfalarındaki otomatik doldurma tüm yöneticiler için sorunsuz çalışmaya devam ediyor: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX ve Google.",
+                "Vortex Node Telegram Kanalı",
+                "Artık bir Telegram kanalım var! Orada güncelleme duyurularını, önemli proje haberlerini ve test sürümlerini paylaşacağım. Hiçbir şeyi kaçırmamak için abone olabilirsiniz.\n\nBiraz sonra orada geri bildirimi de açacağım; böylece GitHub kullanmakta zorlananlar bana hızlıca ulaşabilecek, hata ekran görüntüsü veya videosu gönderebilecek ve yeni fikirler önerebilecek.",
                 "",
                 "",
                 "Benden",
@@ -360,10 +375,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "ar": return new String[] {
                 "الجديد في SBrowserX",
-                "★ القائمة الجانبية: وضعان مستقران",
-                "يحتفظ هذا التحديث بوضعين مستقرين للقائمة الجانبية، مع التراجع مؤقتاً عن بقية التغييرات التجريبية بسبب عدم الاستقرار على بعض الأجهزة.\n\n• التبديل مفعّل: القائمة الجانبية الأصلية شبه الشفافة مع الضبابية الحية وبدون الغطاء الداكن في الخلفية.\n\n• التبديل متوقف: القائمة الجانبية الأصلية للمتصفح بالكامل.\n\n• تمت إزالة شريط التمرير الخاص بشفافية القائمة الجانبية، بينما احتفظت نافذة الإضافات بشريطها.",
-                "Samsung Pass والملء التلقائي",
-                "• محاولة جديدة لإيقاف إشعارات Samsung Pass المزعجة في الخلفية لمن يستخدمونه كمدير افتراضي: يتركز المنع الآن على شريط العناوين ونافذة البحث.\n\n• استعادة الملء التلقائي الموثوق على المواقع لخدمات Bitwarden و1Password وProton Pass وKeePassDX وGoogle.",
+                "★ إصلاح التنبيهات الخاطئة في Samsung Pass",
+                "تم القضاء تماماً على نوافذ Samsung Pass الخاطئة على الأجهزة التي تستخدمه كمدير كلمات مرور افتراضي:\n\n• تم منع شريط العناوين ونافذة البحث من إرسال بنية الحقول إلى Android Autofill، مما يوقف ظهور نوافذ «حفظ كلمة المرور في Samsung Pass؟» على المواقع وبعد إغلاق المتصفح.\n\n• كما تم تعطيل نوافذ الترحيل والتفعيل الداخلية الخاصة بـ Samsung Pass داخل المتصفح.\n\n• يستمر الملء التلقائي على صفحات الويب بالعمل بثبات مع أي مدير كلمات مرور تختاره: Samsung Pass وBitwarden و1Password وProton Pass وKeePassDX وGoogle.",
+                "قناة تيليجرام Vortex Node",
+                "لدي الآن قناة على تيليجرام! سأنشر فيها إعلانات التحديثات وأخبار المشروع المهمة والنسخ التجريبية. اشترك حتى لا يفوتك أي جديد.\n\nلاحقاً سأفعّل هناك أيضاً خيار التواصل والملاحظات لتتمكن من مراسلتي بسرعة وإرسال لقطات شاشة أو فيديو للأخطاء أو اقتراح أفكار جديدة دون الحاجة لاستخدام GitHub.",
                 "",
                 "",
                 "منّي إليكم",
@@ -375,10 +390,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "fa": return new String[] {
                 "تغییرات جدید SBrowserX",
-                "★ منوی کناری: دو حالت پایدار",
-                "این به‌روزرسانی دو حالت پایدار را برای منوی کناری نگه می‌دارد و سایر تغییرات آزمایشی را به‌طور موقت به دلیل ناپایداری در برخی دستگاه‌ها برمی‌گرداند.\n\n• کلید روشن: منوی کناری نیمه‌شفاف اصلی با تاری زنده و بدون لایه تیره پس‌زمینه.\n\n• کلید خاموش: منوی کناری کاملاً اصلی مرورگر.\n\n• نوار لغزنده شفافیت منوی کناری حذف شد؛ پنجره افزونه‌ها نوار لغزنده خود را حفظ کرده است.",
-                "Samsung Pass و تکمیل خودکار",
-                "• تلاش جدید برای جلوگیری از مزاحمت‌های پس‌زمینه Samsung Pass برای کاربرانی که آن را به‌عنوان مدیر پیش‌فرض انتخاب کرده‌اند: مسدودسازی روی نوار آدرس و پنجره جستجو متمرکز شد.\n\n• عملکرد پایدار تکمیل خودکار در وب‌سایت‌ها برای Bitwarden، 1Password، Proton Pass، KeePassDX و Google بازگردانده شد.",
+                "★ رفع هشدارهای اشتباه Samsung Pass",
+                "پنجره‌های اشتباه Samsung Pass در دستگاه‌هایی که به‌عنوان مدیر گذرواژه پیش‌فرض انتخاب شده است به‌طور کامل برطرف شد:\n\n• نوار آدرس و پنجره جستجو از ارسال ساختار به Android Autofill مسدود شدند تا دیگر در وب‌سایت‌ها و پس از بستن مرورگر پیام «ذخیره گذرواژه در Samsung Pass؟» ظاهر نشود.\n\n• همچنین پنجره‌های داخلی انتقال و فعال‌سازی Samsung Pass در مرورگر کاملاً غیرفعال شدند.\n\n• تکمیل خودکار در صفحات وب همچنان برای همه مدیران گذرواژه به‌خوبی کار می‌کند: Samsung Pass، Bitwarden، 1Password، Proton Pass، KeePassDX و Google.",
+                "کانال تلگرام Vortex Node",
+                "اکنون یک کانال تلگرام دارم! در آنجا اطلاعیه‌های به‌روزرسانی، اخبار مهم پروژه و نسخه‌های آزمایشی را منتشر می‌کنم. برای از دست ندادن خبرها عضو شوید.\n\nکمی بعد قابلیت بازخورد را هم در آنجا فعال می‌کنم تا بتوانید سریع با من در ارتباط باشید، اسکرین‌شات یا ویدیوی خطاها را بفرستید و ایده‌های جدید پیشنهاد دهید بدون اینکه نیاز به کار با GitHub داشته باشید.",
                 "",
                 "",
                 "از طرف من",
@@ -390,10 +405,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "hi": return new String[] {
                 "SBrowserX में नया क्या है",
-                "★ साइड मेनू: दो स्थिर मोड",
-                "यह अपडेट साइड मेनू के लिए दो स्थिर मोड रखता है और विभिन्न डिवाइसों पर अस्थिरता के कारण अन्य प्रयोगात्मक बदलावों को अस्थायी रूप से वापस लेता है।\n\n• टॉगल चालू: बिना डार्क बैकग्राउंड परत के लाइव ब्लर वाला स्टॉक अर्ध-पारदर्शी साइड मेनू।\n\n• टॉगल बंद: पूरी तरह से स्टॉक ब्राउज़र साइड मेनू।\n\n• साइड मेनू पारदर्शिता स्लाइडर हटा दिया गया है; एक्सटेंशन पॉपअप में अपना स्लाइडर बना हुआ है।",
-                "Samsung Pass और ऑटोफिल स्थिरता",
-                "• डिफ़ॉल्ट पासवर्ड मैनेजर के रूप में Samsung Pass का उपयोग करने वालों के लिए बैकग्राउंड स्पैम रोकने का एक और प्रयास: अवरोधन अब एड्रेस बार और सर्च विंडो पर केंद्रित है।\n\n• वेबसाइटों पर Bitwarden, 1Password, Proton Pass, KeePassDX और Google के लिए विश्वसनीय ऑटोफिल बहाल किया गया।",
+                "★ Samsung Pass के गलत पॉपअप का समाधान",
+                "जिन डिवाइस पर Samsung Pass डिफ़ॉल्ट पासवर्ड मैनेजर है, वहाँ आने वाले गलत Samsung Pass पॉपअप पूरी तरह हटा दिए गए हैं:\n\n• एड्रेस बार और सर्च विंडो को Android Autofill को स्ट्रक्चर भेजने से रोक दिया गया है, जिससे वेबसाइटों पर और ब्राउज़र बंद करने के बाद «Samsung Pass में पासवर्ड सेव करें?» जैसे गलत पॉपअप नहीं आते।\n\n• ब्राउज़र के अंदर मौजूद Samsung Pass माइग्रेशन और एक्टिवेशन डायलॉग भी पूरी तरह बंद कर दिए गए हैं।\n\n• वेब पेजों पर ऑटोफ़िल सभी पासवर्ड मैनेजरों के लिए स्थिर रूप से काम करता रहता है: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX और Google।",
+                "Vortex Node टेलीग्राम चैनल",
+                "अब मेरा एक टेलीग्राम चैनल है! वहाँ मैं अपडेट की घोषणाएँ, प्रोजेक्ट की महत्वपूर्ण खबरें और टेस्ट बिल्ड साझा करूँगा। कुछ भी मिस न करने के लिए सब्सक्राइब करें।\n\nथोड़े समय बाद मैं वहाँ फ़ीडबैक भी चालू करूँगा ताकि आप मुझसे जल्दी संपर्क कर सकें, बग के स्क्रीनशॉट या वीडियो भेज सकें और बिना GitHub इस्तेमाल किए नए विचार सुझा सकें।",
                 "",
                 "",
                 "मेरी ओर से",
@@ -405,10 +420,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "zh": return new String[] {
                 "SBrowserX 更新内容",
-                "★ 侧边菜单：两种稳定模式",
-                "本次更新为侧边菜单保留了两种稳定模式，并因部分设备上的不稳定问题暂时回退了其余实验性外观修改。\n\n• 开关开启：原生半透明侧边菜单，带实时模糊且无背景暗色遮罩。\n\n• 开关关闭：完全原生的浏览器侧边菜单。\n\n• 已移除侧边菜单透明度滑块，扩展弹窗仍保留各自的透明度滑块。",
-                "Samsung Pass 与自动填充稳定性",
-                "• 再次尝试屏蔽将 Samsung Pass 设为默认密码管理器时的后台弹窗干扰：拦截范围已限定在地址栏与搜索弹窗。\n\n• 恢复可靠的网页自动填充逻辑，Bitwarden、1Password、Proton Pass、KeePassDX 和 Google 可稳定提示密码。",
+                "★ 修复 Samsung Pass 误触发弹窗",
+                "彻底修复了将 Samsung Pass 设为默认密码管理器时的误触发弹窗问题：\n\n• 已阻止地址栏和搜索窗口向 Android Autofill 暴露视图结构，在网页上及关闭浏览器后不再误弹“将密码保存到 Samsung Pass？”窗口。\n\n• 同时完全禁用了浏览器内部自带的 Samsung Pass 迁移与激活弹窗。\n\n• 网页表单自动填充仍可稳定支持所有主流密码管理器：Samsung Pass、Bitwarden、1Password、Proton Pass、KeePassDX 和 Google 密码管理器。",
+                "Vortex Node Telegram 频道",
+                "我现在有了 Telegram 频道！我会在那里发布更新公告、项目重要动态和测试版本，欢迎订阅以免错过任何消息。\n\n稍后我还会在频道中开启反馈入口，方便大家快速联系我、发送 Bug 截图或视频以及提出新想法，无需再为使用 GitHub 而困扰。",
                 "",
                 "",
                 "开发者寄语",
@@ -420,10 +435,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "ja": return new String[] {
                 "SBrowserX の新機能",
-                "★ サイドメニュー：2つの安定モード",
-                "今回のアップデートではサイドメニューに2つの安定モードのみを残し、端末ごとの不安定さを避けるためその他の実験的な変更を一時的に元に戻しました。\n\n• トグルON：背景の暗いベールなしのライブぼかし付き純正半透明サイドメニュー。\n\n• トグルOFF：完全な純正ブラウザのサイドメニュー。\n\n• サイドメニューの透明度スライダーは削除され、拡張機能ポップアップのスライダーのみ残っています。",
-                "Samsung Pass と自動入力の安定性",
-                "• Samsung Pass をデフォルトのパスワードマネージャーに設定している場合のバックグラウンド通知スパムを抑える新たな対策を適用し、アドレスバーと検索ウィンドウを対象にしました。\n\n• Bitwarden、1Password、Proton Pass、KeePassDX、Google がウェブサイトで安定して自動入力を提案するよう復元しました。",
+                "★ Samsung Pass の誤作動ポップアップを修正",
+                "Samsung Pass をデフォルトのパスワードマネージャーに設定している端末での誤作動ポップアップを完全に解消しました：\n\n• アドレスバーと検索ウィンドウが Android Autofill にビュー構造を渡さないよう遮断し、サイト閲覧中やブラウザ終了後に「Samsung Pass にパスワードを保存しますか？」が誤表示されなくなりました。\n\n• ブラウザ内部の Samsung Pass 移行・有効化ダイアログも完全に無効化しました。\n\n• ウェブページ上の自動入力は Samsung Pass、Bitwarden、1Password、Proton Pass、KeePassDX、Google パスワードマネージャーすべてで安定して動作します。",
+                "Vortex Node Telegram チャンネル",
+                "Telegram チャンネルを開設しました！アップデートの告知、プロジェクトの重要なお知らせ、テストビルドなどを配信しますので、ぜひ登録してください。\n\nもう少ししたらフィードバック機能も有効にする予定ですので、GitHub の操作が難しい方でも、バグのスクリーンショットや動画の送信、新機能の提案などで気軽に連絡できるようになります。",
                 "",
                 "",
                 "開発者より",
@@ -435,10 +450,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "ko": return new String[] {
                 "SBrowserX 새로운 기능",
-                "★ 사이드 메뉴: 두 가지 안정 모드",
-                "이번 업데이트에서는 사이드 메뉴에 두 가지 안정 모드만 유지하고, 기기별 불안정성으로 인해 나머지 실험적 스타일 변경은 일시적으로 되돌렸습니다.\n\n• 토글 ON: 어두운 배경 가림막 없이 라이브 블러가 적용된 순정 반투명 사이드 메뉴.\n\n• 토글 OFF: 완전한 순정 브라우저 사이드 메뉴.\n\n• 사이드 메뉴 투명도 슬라이더는 제거되었으며, 확장 프로그램 팝업은 자체 슬라이더를 유지합니다.",
-                "Samsung Pass 및 자동 완성 안정성",
-                "• Samsung Pass를 기본 비밀번호 관리자로 사용하는 환경에서 백그라운드 스팸 팝업을 막기 위한 추가 시도를 적용해 주소창과 검색 창을 대상으로 차단합니다.\n\n• Bitwarden, 1Password, Proton Pass, KeePassDX, Google이 웹사이트에서 안정적으로 비밀번호 입력을 제안하도록 복원했습니다.",
+                "★ Samsung Pass 오작동 팝업 수정",
+                "Samsung Pass가 기본 비밀번호 관리자로 설정된 기기에서 발생하던 오작동 팝업을 완전히 해결했습니다:\n\n• 주소창과 검색 창이 Android Autofill에 뷰 구조를 노출하지 않도록 차단하여 웹사이트나 브라우저 종료 후 «Samsung Pass에 비밀번호를 저장할까요?» 팝업이 뜨지 않습니다.\n\n• 브라우저 내부의 Samsung Pass 마이그레이션 및 활성화 대화상자도 완전히 비활성화했습니다.\n\n• 웹페이지 자동 완성은 Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX, Google 비밀번호 관리자 모두에서 안정적으로 작동합니다.",
+                "Vortex Node Telegram 채널",
+                "이제 Telegram 채널이 생겼습니다! 업데이트 공지, 프로젝트 주요 소식, 테스트 빌드를 그곳에 올릴 예정이니 놓치지 않도록 구독해 주세요.\n\n조금 뒤에는 피드백 기능도 열어 GitHub 사용이 번거로운 분들도 저에게 빠르게 연락하고 버그 스크린샷이나 영상을 보내거나 새 아이디어를 제안하실 수 있게 할 예정입니다.",
                 "",
                 "",
                 "개발자 한마디",
@@ -450,10 +465,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "id": return new String[] {
                 "Yang Baru di SBrowserX",
-                "★ Menu samping: dua mode stabil",
-                "Pembaruan ini mempertahankan dua mode stabil untuk menu samping dan mengembalikan sementara perubahan eksperimental lainnya karena ketidakstabilan di beberapa perangkat.\n\n• Sakelar AKTIF: menu samping semitransparan bawaan dengan blur langsung tanpa lapisan gelap di latar.\n\n• Sakelar NONAKTIF: menu samping browser sepenuhnya bawaan.\n\n• Penggeser transparansi menu samping telah dihapus; popup ekstensi tetap memiliki penggesernya sendiri.",
-                "Samsung Pass & stabilitas isi otomatis",
-                "• Upaya lanjutan untuk meredam spam latar belakang Samsung Pass bagi pengguna yang menjadikannya pengelola sandi default: pemblokiran difokuskan pada bilah alamat dan jendela pencarian.\n\n• Memulihkan isi otomatis situs web yang stabil untuk Bitwarden, 1Password, Proton Pass, KeePassDX, dan Google.",
+                "★ Perbaikan Pemicu Palsu Samsung Pass",
+                "Masalah pop-up palsu Samsung Pass pada perangkat yang menjadikannya pengelola sandi default kini teratasi sepenuhnya:\n\n• Bilah alamat dan jendela pencarian diblokir agar tidak mengirim struktur ke Android Autofill, sehingga pop-up «Simpan kata sandi ke Samsung Pass?» tidak lagi muncul di situs maupun setelah menutup browser.\n\n• Dialog internal migrasi dan aktivasi Samsung Pass di dalam browser juga dinonaktifkan sepenuhnya.\n\n• Isi otomatis pada halaman web tetap berjalan stabil untuk semua pengelola sandi: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX, dan Google.",
+                "Saluran Telegram Vortex Node",
+                "Sekarang saya punya saluran Telegram! Saya akan membagikan pengumuman pembaruan, berita penting proyek, dan build uji coba di sana. Silakan berlangganan agar tidak ketinggalan.\n\nNanti saya juga akan mengaktifkan masukan di sana agar Anda bisa menghubungi saya dengan cepat, mengirim tangkapan layar atau video bug, maupun mengusulkan ide baru tanpa harus memakai GitHub.",
                 "",
                 "",
                 "Dari saya",
@@ -465,10 +480,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "vi": return new String[] {
                 "Có gì mới trong SBrowserX",
-                "★ Menu bên: hai chế độ ổn định",
-                "Bản cập nhật này giữ lại hai chế độ ổn định cho menu bên và tạm thời hoàn tác các thay đổi thử nghiệm khác do thiếu ổn định trên một số thiết bị.\n\n• Bật công tắc: menu bên bán trong suốt mặc định với làm mờ trực tiếp và không có lớp phủ tối nền.\n\n• Tắt công tắc: menu bên hoàn toàn mặc định của trình duyệt.\n\n• Thanh trượt độ trong suốt menu bên đã được gỡ bỏ; cửa sổ tiện ích vẫn giữ thanh trượt riêng.",
-                "Samsung Pass & độ ổn định tự điền",
-                "• Thử nghiệm thêm một giải pháp chặn thông báo nền của Samsung Pass cho người dùng đặt làm trình quản lý mật khẩu mặc định: việc chặn tập trung vào thanh địa chỉ và cửa sổ tìm kiếm.\n\n• Khôi phục tính năng tự điền ổn định trên trang web cho Bitwarden, 1Password, Proton Pass, KeePassDX và Google.",
+                "★ Sửa lỗi bật nhầm thông báo Samsung Pass",
+                "Đã khắc phục hoàn toàn tình trạng bật nhầm thông báo Samsung Pass trên các thiết bị đặt nó làm trình quản lý mật khẩu mặc định:\n\n• Chặn thanh địa chỉ và cửa sổ tìm kiếm gửi cấu trúc tới Android Autofill, giúp không còn hiện nhầm cửa sổ «Lưu mật khẩu vào Samsung Pass?» trên trang web và sau khi đóng trình duyệt.\n\n• Vô hiệu hóa hoàn toàn các hộp thoại di chuyển và kích hoạt Samsung Pass nội bộ trong trình duyệt.\n\n• Tính năng tự động điền trên trang web vẫn hoạt động ổn định với mọi trình quản lý: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX và Google.",
+                "Kênh Telegram Vortex Node",
+                "Giờ đây tôi đã có kênh Telegram! Tôi sẽ đăng thông báo cập nhật, tin tức quan trọng của dự án và các bản thử nghiệm tại đó. Hãy theo dõi để không bỏ lỡ.\n\nMột chút nữa tôi cũng sẽ bật phản hồi tại đó để bạn có thể liên hệ nhanh với tôi, gửi ảnh hoặc video lỗi và đề xuất ý tưởng mới mà không cần dùng GitHub.",
                 "",
                 "",
                 "Từ mình",
@@ -480,10 +495,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "nl": return new String[] {
                 "Nieuw in SBrowserX",
-                "★ Zijmenu: twee stabiele modi",
-                "Deze update behoudt twee stabiele modi voor het zijmenu en draait andere experimentele wijzigingen tijdelijk terug vanwege instabiliteit op sommige apparaten.\n\n• Schakelaar AAN: standaard semitransparant zijmenu met live vervaging zonder donkere achtergrondwaas.\n\n• Schakelaar UIT: volledig standaard zijmenu van de browser.\n\n• De transparantieschuifregelaar voor het zijmenu is verwijderd; het extensievenster behoudt zijn eigen schuifregelaar.",
-                "Samsung Pass & automatisch invullen",
-                "• Nieuwe poging om achtergrondspam van Samsung Pass te dempen voor gebruikers die dit als standaard wachtwoordbeheerder hebben ingesteld: de blokkering richt zich nu op de adresbalk en het zoekvenster.\n\n• Betrouwbaar automatisch invullen op websites hersteld voor Bitwarden, 1Password, Proton Pass, KeePassDX en Google.",
+                "★ Oplossing voor valse Samsung Pass-meldingen",
+                "Valse meldingen van Samsung Pass op apparaten waarop dit de standaard wachtwoordbeheerder is, zijn volledig verholpen:\n\n• De adresbalk en het zoekvenster geven geen structuur meer door aan Android Autofill, waardoor er geen valse vensters zoals «Wachtwoord opslaan in Samsung Pass?» meer verschijnen op websites en na het sluiten van de browser.\n\n• Interne migratie- en activeringsvensters van Samsung Pass in de browser zijn ook volledig uitgeschakeld.\n\n• Automatisch invullen op webpagina's blijft stabiel werken voor elke wachtwoordbeheerder: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX en Google.",
+                "Vortex Node Telegram-kanaal",
+                "Ik heb nu een Telegram-kanaal! Daar deel ik update-aankondigingen, belangrijk projectnieuws en testbuilds. Abonneer je om niets te missen.\n\nIets later schakel ik daar ook feedback in zodat je snel contact met me kunt opnemen, screenshots of video's van bugs kunt sturen en nieuwe ideeën kunt voorstellen zonder GitHub te hoeven gebruiken.",
                 "",
                 "",
                 "Van mij",
@@ -495,10 +510,10 @@ public final class SBrowserXChangelogLocales {
             };
             case "sw": return new String[] {
                 "Vipya katika SBrowserX",
-                "★ Menyu ya pembeni: njia mbili thabiti",
-                "Sasisho hili linabakiza njia mbili thabiti za menyu ya pembeni na kurudisha nyuma kwa muda mabadiliko mengine ya majaribio kutokana na kutokuwa thabiti kwenye baadhi ya vifaa.\n\n• Swichi IMEWASHWA: menyu asili ya pembeni yenye uwazi na ukungu wa moja kwa moja bila pazia jeusi nyuma.\n\n• Swichi IMEZIMWA: menyu asili kabisa ya kivinjari.\n\n• Kitelezi cha uwazi wa menyu ya pembeni kimeondolewa; dirisha la viendelezi limebakiza kitelezi chake.",
-                "Samsung Pass na ujazaji kiotomatiki",
-                "• Jaribio jingine la kuzuia usumbufu wa chinichini wa Samsung Pass kwa wanaotumia kama kidhibiti chaguomsingi: kizuizi kinalenga upau wa anwani na dirisha la utafutaji.\n\n• Ujazaji thabiti wa tovuti umerejeshwa kwa Bitwarden, 1Password, Proton Pass, KeePassDX, na Google.",
+                "★ Marekebisho ya Arifa za Uongo za Samsung Pass",
+                "Arifa za uongo za Samsung Pass kwenye vifaa vilivyomweka kama kidhibiti chaguomsingi cha manenosiri zimeondolewa kabisa:\n\n• Upau wa anwani na dirisha la utafutaji vimezuiwa kutuma muundo kwa Android Autofill, hivyo madirisha ya «Hifadhi nenosiri kwenye Samsung Pass?» hayatokei tena kwenye tovuti wala baada ya kufunga kivinjari.\n\n• Madirisha ya ndani ya uhamishaji na uwashaji wa Samsung Pass ndani ya kivinjari pia yamezimwa kabisa.\n\n• Ujazaji otomatiki kwenye kurasa za wavuti unaendelea kufanya kazi vizuri kwa kidhibiti chochote: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX na Google.",
+                "Kituo cha Telegram cha Vortex Node",
+                "Sasa nina kituo cha Telegram! Nitachapisha matangazo ya masasisho, habari muhimu za mradi na matoleo ya majaribio huko. Jiunge ili usikose chochote.\n\nBaadaye kidogo nitawasha pia maoni huko ili uweze kuwasiliana nami haraka, kutuma picha au video za hitilafu na kupendekeza mawazo mapya bila kulazimika kutumia GitHub.",
                 "",
                 "",
                 "Kutoka kwangu",
@@ -510,10 +525,10 @@ public final class SBrowserXChangelogLocales {
             };
             default: return new String[] {
                 "What's New in SBrowserX",
-                "★ Side Menu: Two Stable Modes",
-                "This update keeps two stable modes for the Side Menu, while all other experimental Side Menu styling changes have been temporarily rolled back due to instability across different devices.\n\n• Toggle ON: stock semi-transparent Side Menu with live blur and without the dark background dim veil.\n\n• Toggle OFF: completely stock browser Side Menu.\n\n• The Side Menu transparency slider has been removed to avoid corner and frame glitches on some devices. The Extensions Popup keeps its own transparency slider.",
-                "Samsung Pass & Autofill Stability",
-                "• Another attempt to silence background Samsung Pass spam for users who have Samsung Pass set as their default password manager: blocking is now scoped directly to the address bar and the search window popup.\n\n• Restored proven webpage autofill behavior so Bitwarden, 1Password, Proton Pass, KeePassDX, and Google Password Manager reliably offer password prompts on websites.",
+                "★ Samsung Pass False-Trigger Fix",
+                "Completely eliminated false Samsung Pass prompts on devices where Samsung Pass is set as the default password manager:\n\n• Blocked the address bar and search window from exposing autofill structure to Android Autofill, stopping false \"Save password to Samsung Pass?\" and \"Save sign-in info to Samsung Pass?\" popups on websites and after closing the browser.\n\n• Unconditionally disabled Samsung Internet's internal Samsung Pass migration and activation dialogs.\n\n• Webpage autofill continues to work reliably for any selected system password manager: Samsung Pass, Bitwarden, 1Password, Proton Pass, KeePassDX, and Google Password Manager.",
+                "Vortex Node Telegram Channel",
+                "I now have a Telegram channel! I will post update announcements, important project news, and test builds there. Subscribe so you don't miss anything.\n\nA bit later I will also enable feedback there so you can quickly reach me, share screenshots or videos of bugs, and suggest new ideas without having to use GitHub.",
                 "",
                 "",
                 "From me",

@@ -93,7 +93,7 @@ public final class SBrowserXPrefs {
     public static final String KEY_TRANS_NEVER_SITES = "google_translate_never_sites";
     public static final String KEY_TRANS_GUIDE_ACK = "trans_guide_ack_v137";
     public static final String KEY_CHANGELOG_VER = "last_seen_changelog_ver";
-    public static final String KEY_SUPPORT_VIEWED = "support_viewed_v137";
+    public static final String KEY_SUPPORT_VIEWED = "support_viewed_v154";
     public static final String KEY_HIGHLIGHT_DAYS = "new_feature_highlight_days";
 
     public static final String WEBRTC_DEFAULT = "default";
