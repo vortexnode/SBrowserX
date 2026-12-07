@@ -29,6 +29,8 @@ private const val SAMSUNG_PASS_MIGRATION_DIALOG_CLASS =
     "Lcom/sec/android/app/sbrowser/autofill/password/SamsungPassMigrationDialog;"
 private const val AUTOFILL_POPUP_EXTENSION_CLASS =
     "Lcom/sec/android/app/sbrowser/autofill/personal_data/AutofillPopupExtension;"
+private const val URL_BAR_CLASS =
+    "Lcom/sec/android/app/sbrowser/omnibox/UrlBar;"
 
 @Suppress("unused")
 val unlockThirdPartyAutofillPatch = bytecodePatch(
@@ -217,6 +219,32 @@ val unlockThirdPartyAutofillPatch = bytecodePatch(
             """
                 invoke-static {p3}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustSuggestPasswordStore(Z)Z
                 move-result p3
+            """.trimIndent(),
+        )
+
+        // Prevent UrlBar (location_bar_edit_text) from leaking ViewStructure or triggering
+        // Samsung Pass / AutofillManager heuristics on Android 14+ regardless of package name.
+        findMethodOrThrow(
+            classType = URL_BAR_CLASS,
+            methodName = "onProvideAutofillStructure",
+            parameterTypes = listOf("Landroid/view/ViewStructure;", "I"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                return-void
+            """.trimIndent(),
+        )
+
+        findMethodOrThrow(
+            classType = URL_BAR_CLASS,
+            methodName = "onAttachedToWindow",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->disableAutofillOnUrlBar(Landroid/view/View;)V
             """.trimIndent(),
         )
     }

@@ -1170,6 +1170,14 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {}
     }
 
+    public static void disableAutofillOnUrlBar(View v) {
+        if (v == null || android.os.Build.VERSION.SDK_INT < 26) return;
+        try {
+            v.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            v.setAutofillHints((String[]) null);
+        } catch (Throwable ignored) {}
+    }
+
     private static void disableAutofillOnLocationBar(Object locationBarObj) {
         if (locationBarObj == null || android.os.Build.VERSION.SDK_INT < 26) return;
         try {
