@@ -32,6 +32,7 @@ import dev.vortexnode.sbrowserx.extension.SBrowserXRestartManager;
 import dev.vortexnode.sbrowserx.extension.SBrowserXPrefs;
 import dev.vortexnode.sbrowserx.extension.SBrowserXSearchEngineManager;
 import dev.vortexnode.sbrowserx.extension.SBrowserXStrings;
+import dev.vortexnode.sbrowserx.extension.SBrowserXUpdateDialog;
 import dev.vortexnode.sbrowserx.extension.SBrowserXWebRtcManager;
 
 public final class SBrowserXSettingsActivity extends Activity {
@@ -353,6 +354,11 @@ public final class SBrowserXSettingsActivity extends Activity {
                 SBrowserXStrings.get(SBrowserXStrings.HOME_LONG_PRESS_SUMMARY),
                 SBrowserXPrefs.isHomeLongPressCloseBgEnabled(this), night, textPrimary, textSecondary, null,
                 (btn, checked) -> SBrowserXPrefs.setHomeLongPressCloseBgEnabled(this, checked));
+        appearanceCard.addView(divider(night));
+        addSwitchRow(appearanceCard, SBrowserXStrings.get(SBrowserXStrings.TABS_LONG_PRESS_TITLE),
+                SBrowserXStrings.get(SBrowserXStrings.TABS_LONG_PRESS_SUMMARY),
+                SBrowserXPrefs.isTabsLongPressCloseBgEnabled(this), night, textPrimary, textSecondary, null,
+                (btn, checked) -> SBrowserXPrefs.setTabsLongPressCloseBgEnabled(this, checked));
         root.addView(appearanceCard);
 
         // --- New Features Highlight ---
@@ -398,6 +404,12 @@ public final class SBrowserXSettingsActivity extends Activity {
                 isRuLang ? "Просмотреть, сохранить или отправить отчёт о вылете" : "View, save or share the last crash report",
                 textPrimary, textSecondary, null,
                 v -> SBrowserXLogManager.showLastCrashDialog(this));
+        debugCard.addView(divider(night));
+        addActionRow(debugCard,
+                isRuLang ? "Предпросмотр окна обновления" : "Preview update dialog",
+                isRuLang ? "Показать окно уведомления о новых патчах" : "Show the new patches available dialog",
+                textPrimary, textSecondary, null,
+                v -> SBrowserXUpdateDialog.showPreview(this));
         root.addView(debugCard);
 
         // --- Restart ---

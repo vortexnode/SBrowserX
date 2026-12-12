@@ -158,6 +158,7 @@ public final class SBrowserXHooks {
                 SBrowserXLogManager.installCrashHandler(activity);
                 decor.postDelayed(() -> {
                     SBrowserXChangelogDialog.showIfNeeded(activity);
+                    SBrowserXUpdateDialog.checkAndShowIfNeeded(activity);
                     SBrowserXLogManager.showPendingCrashDialogIfNeeded(activity);
                 }, 950L);
             }
@@ -1202,18 +1203,29 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {}
     }
 
+    private static volatile boolean sCachedAutofillEnabled = false;
+    private static volatile long sCachedAutofillCheckMs = 0L;
+
     private static boolean hasActiveSystemAutofillService(Context ctx) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (sCachedAutofillCheckMs != 0L && (now - sCachedAutofillCheckMs) < 3000L) {
+            return sCachedAutofillEnabled;
+        }
+        boolean enabled = false;
         Context[] candidates = new Context[] { ctx, sMainActivityRef.get(), SBrowserXPrefs.getAppContext() };
         for (Context c : candidates) {
             if (c == null) continue;
             try {
                 android.view.autofill.AutofillManager afm = c.getSystemService(android.view.autofill.AutofillManager.class);
                 if (afm != null && afm.isEnabled()) {
-                    return true;
+                    enabled = true;
+                    break;
                 }
             } catch (Throwable ignored) {}
         }
-        return false;
+        sCachedAutofillEnabled = enabled;
+        sCachedAutofillCheckMs = now;
+        return enabled;
     }
 
     public static boolean shouldEnableAutofillManagerWrapper(boolean isDisabled) {
@@ -4142,6 +4154,12 @@ public final class SBrowserXHooks {
                     SBrowserXPrefs.isHomeLongPressCloseBgEnabled(ctx),
                     checked -> SBrowserXPrefs.setHomeLongPressCloseBgEnabled(ctx, checked));
 
+            bindNativeSwitch(findPref, fragment, "sbrowserx_tabs_long_press_close_bg",
+                    SBrowserXStrings.get(SBrowserXStrings.TABS_LONG_PRESS_TITLE),
+                    SBrowserXStrings.get(SBrowserXStrings.TABS_LONG_PRESS_SUMMARY),
+                    SBrowserXPrefs.isTabsLongPressCloseBgEnabled(ctx),
+                    checked -> SBrowserXPrefs.setTabsLongPressCloseBgEnabled(ctx, checked));
+
             // Always bind every SBrowserX settings intent to the live runtime package name
             // so arbitrary custom package names (e.g. com.sec.android.app.sbrowsers) never crash.
             String livePkg = ctx.getPackageName();
@@ -4215,6 +4233,24 @@ public final class SBrowserXHooks {
                     });
             applyTealDotToKey(findPref, fragment, "sbrowserx_va_experimental_pip",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_VA_EXPERIMENTAL_PIP));
+
+            bindNativeSwitch(findPref, fragment, "sbrowserx_va_pip_ignore_audio_focus",
+                    SBrowserXVideoLocales.getPipIgnoreAudioFocusTitle(),
+                    SBrowserXVideoLocales.getPipIgnoreAudioFocusSummary(),
+                    SBrowserXPrefs.isVaPipIgnoreAudioFocusEnabled(ctx),
+                    checked -> SBrowserXPrefs.setVaPipIgnoreAudioFocusEnabled(ctx, checked));
+
+            bindNativeSwitch(findPref, fragment, "sbrowserx_va_aggressive_ambient",
+                    SBrowserXVideoLocales.getAggressiveAmbientTitle(),
+                    SBrowserXVideoLocales.getAggressiveAmbientSummary(),
+                    SBrowserXPrefs.isVaAggressiveAmbientEnabled(ctx),
+                    checked -> SBrowserXPrefs.setVaAggressiveAmbientEnabled(ctx, checked));
+
+            bindNativeSwitch(findPref, fragment, "sbrowserx_va_mirror_button",
+                    SBrowserXVideoLocales.getMirrorToggleTitle(),
+                    SBrowserXVideoLocales.getMirrorToggleSummary(),
+                    SBrowserXPrefs.isVaMirrorButtonEnabled(ctx),
+                    checked -> SBrowserXPrefs.setVaMirrorButtonEnabled(ctx, checked));
 
             try {
                 final Object stepPref = findPref.invoke(fragment, "sbrowserx_va_double_tap_step");
@@ -4957,9 +4993,12 @@ public final class SBrowserXHooks {
     public static void onSearchWindowAdapterChanged(Object searchWindowView, Integer type) {
         if (!(searchWindowView instanceof View)) return;
         final View rootView = (View) searchWindowView;
-        disableAutofillTree(rootView);
-        rootView.post(() -> {
+        final int tagAutofillDisabled = 0x7F0B9921;
+        if (!Boolean.TRUE.equals(rootView.getTag(tagAutofillDisabled))) {
             disableAutofillTree(rootView);
+            rootView.setTag(tagAutofillDisabled, Boolean.TRUE);
+        }
+        rootView.post(() -> {
             applySearchWindowShortcutsUi(searchWindowView, rootView, type);
         });
     }
@@ -6150,7 +6189,49 @@ public final class SBrowserXHooks {
             if (actionHomeId == 0 || menuId != actionHomeId) {
                 return false;
             }
+            return performCloseBgTabsAndOpenStartPage(handler, ctx, activity);
+        } catch (Throwable t) {
+            Log.e(TAG, "onToolbarButtonLongClick failed", t);
+            return false;
+        }
+    }
 
+    public static boolean onToolbarTabsLongClick(Object handler) {
+        if (handler == null) return false;
+        try {
+            Context ctx = null;
+            Activity activity = null;
+            try {
+                Field fAct = handler.getClass().getDeclaredField("mActivity");
+                fAct.setAccessible(true);
+                Object a = fAct.get(handler);
+                if (a instanceof Activity) {
+                    activity = (Activity) a;
+                    ctx = activity;
+                }
+            } catch (Throwable ignored) {}
+            if (ctx == null) {
+                try {
+                    Field fCtx = handler.getClass().getDeclaredField("mContext");
+                    fCtx.setAccessible(true);
+                    Object c = fCtx.get(handler);
+                    if (c instanceof Context) ctx = (Context) c;
+                } catch (Throwable ignored) {}
+            }
+            if (ctx == null) ctx = SBrowserXPrefs.getAppContext();
+            if (ctx == null) return false;
+            if (!SBrowserXPrefs.isTabsLongPressCloseBgEnabled(ctx)) {
+                return false;
+            }
+            return performCloseBgTabsAndOpenStartPage(handler, ctx, activity);
+        } catch (Throwable t) {
+            Log.e(TAG, "onToolbarTabsLongClick failed", t);
+            return false;
+        }
+    }
+
+    private static boolean performCloseBgTabsAndOpenStartPage(Object handler, Context ctx, Activity activity) {
+        try {
             // Subtle haptic feedback on the window decor view
             if (activity != null && activity.getWindow() != null) {
                 try {
@@ -6306,7 +6387,7 @@ public final class SBrowserXHooks {
 
             return true;
         } catch (Throwable t) {
-            Log.e(TAG, "onToolbarButtonLongClick failed", t);
+            Log.e(TAG, "performCloseBgTabsAndOpenStartPage failed", t);
             return false;
         }
     }
@@ -6608,6 +6689,10 @@ public final class SBrowserXHooks {
     /**
      * Ensures soft keyboard hides reliably on non-Samsung devices (e.g. OnePlus + Gboard) after pressing Enter.
      */
+    public static long clampKeyboardDelay(long delayMs) {
+        return Math.min(delayMs, 16L);
+    }
+
     public static void forceHideKeyboardCompat(android.app.Activity activity) {
         if (activity == null) return;
         try {

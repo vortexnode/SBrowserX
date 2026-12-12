@@ -66,6 +66,12 @@ public final class SBrowserXVideoHelper {
     private static WeakReference<android.widget.ImageView> sSleepIconRef = new WeakReference<>(null);
     private static WeakReference<TextView> sSleepTextRef = new WeakReference<>(null);
     private static WeakReference<LinearLayout> sBottomBarRef = new WeakReference<>(null);
+    private static volatile boolean sMirrorEnabled = false;
+    private static WeakReference<android.widget.ImageView> sMirrorBtnRef = new WeakReference<>(null);
+    private static volatile boolean sPillMuted = false;
+    private static WeakReference<Object> sAmbientCtrlRef = new WeakReference<>(null);
+    private static Method sAmbientInternalMethod = null;
+    private static Runnable sAmbientFastRunnable = null;
 
     private static final Handler sMainHandler = new Handler(Looper.getMainLooper());
     private static Runnable sPendingLongPress;
@@ -126,6 +132,83 @@ public final class SBrowserXVideoHelper {
     public static boolean isExperimentalPipEnabled() {
         Context ctx = SBrowserXPrefs.getAppContext();
         return ctx != null && SBrowserXPrefs.isVaExperimentalPipEnabled(ctx);
+    }
+
+    public static boolean shouldIgnoreAudioFocusLossInPip(int focusChange) {
+        if (focusChange >= 0) return false;
+        if (!sInPipSession && !isAutoEnterPipRequested()) return false;
+        Context ctx = SBrowserXPrefs.getAppContext();
+        return ctx != null && SBrowserXPrefs.isVaPipIgnoreAudioFocusEnabled(ctx);
+    }
+
+    public static Bitmap enhanceAmbientBitmap(Bitmap src) {
+        if (src == null || src.isRecycled()) return src;
+        Context ctx = SBrowserXPrefs.getAppContext();
+        if (ctx == null || !SBrowserXPrefs.isVaAggressiveAmbientEnabled(ctx)) return src;
+        try {
+            Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+            android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            android.graphics.ColorMatrix satMatrix = new android.graphics.ColorMatrix();
+            satMatrix.setSaturation(1.85f);
+            android.graphics.ColorMatrix brightMatrix = new android.graphics.ColorMatrix();
+            brightMatrix.setScale(1.35f, 1.35f, 1.35f, 1.0f);
+            satMatrix.postConcat(brightMatrix);
+            paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(satMatrix));
+            canvas.drawBitmap(src, 0f, 0f, paint);
+            return out;
+        } catch (Throwable ignored) {
+            return src;
+        }
+    }
+
+    public static void onAmbientShowGradient(Object ambientCtrl) {
+        if (ambientCtrl == null) return;
+        sAmbientCtrlRef = new WeakReference<>(ambientCtrl);
+        Context ctx = SBrowserXPrefs.getAppContext();
+        if (ctx == null || !SBrowserXPrefs.isVaAggressiveAmbientEnabled(ctx)) {
+            stopAmbientFastLoop();
+            return;
+        }
+        startAmbientFastLoop();
+    }
+
+    public static void onAmbientStopGradient(Object ambientCtrl) {
+        stopAmbientFastLoop();
+    }
+
+    private static void startAmbientFastLoop() {
+        stopAmbientFastLoop();
+        sAmbientFastRunnable = new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Object ctrl = sAmbientCtrlRef.get();
+                    Context ctx = SBrowserXPrefs.getAppContext();
+                    if (ctrl == null || sInPipSession || ctx == null || !SBrowserXPrefs.isVaAggressiveAmbientEnabled(ctx)) {
+                        sAmbientFastRunnable = null;
+                        return;
+                    }
+                    if (sAmbientInternalMethod == null || sAmbientInternalMethod.getDeclaringClass() != ctrl.getClass()) {
+                        Method m = ctrl.getClass().getDeclaredMethod("showGradientInternal");
+                        m.setAccessible(true);
+                        sAmbientInternalMethod = m;
+                    }
+                    sAmbientInternalMethod.invoke(ctrl);
+                    sMainHandler.postDelayed(this, 180L);
+                } catch (Throwable ignored) {
+                    sAmbientFastRunnable = null;
+                }
+            }
+        };
+        sMainHandler.postDelayed(sAmbientFastRunnable, 180L);
+    }
+
+    private static void stopAmbientFastLoop() {
+        if (sAmbientFastRunnable != null) {
+            sMainHandler.removeCallbacks(sAmbientFastRunnable);
+            sAmbientFastRunnable = null;
+        }
     }
 
     public static boolean shouldBlockAutoPauseForPip() {
@@ -1050,6 +1133,81 @@ public final class SBrowserXVideoHelper {
         return bmp;
     }
 
+    private static Bitmap buildOneUiMirrorIcon(float density, boolean active) {
+        int size = Math.max(48, Math.round(24f * density));
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bmp);
+        android.graphics.Paint p = createOneUiStrokePaint(density, Color.WHITE);
+        if (active) {
+            p.setStrokeWidth(2.0f * density);
+        }
+        float cx = size * 0.50f;
+        // Clean One UI vertical mirror axis (dashed feel via two crisp segments)
+        c.drawLine(cx, size * 0.18f, cx, size * 0.44f, p);
+        c.drawLine(cx, size * 0.56f, cx, size * 0.82f, p);
+        // Left rounded half-frame
+        android.graphics.Path leftHalf = new android.graphics.Path();
+        leftHalf.moveTo(size * 0.39f, size * 0.27f);
+        leftHalf.lineTo(size * 0.24f, size * 0.27f);
+        leftHalf.quadTo(size * 0.18f, size * 0.27f, size * 0.18f, size * 0.33f);
+        leftHalf.lineTo(size * 0.18f, size * 0.67f);
+        leftHalf.quadTo(size * 0.18f, size * 0.73f, size * 0.24f, size * 0.73f);
+        leftHalf.lineTo(size * 0.39f, size * 0.73f);
+        c.drawPath(leftHalf, p);
+        // Right mirrored rounded half-frame
+        android.graphics.Path rightHalf = new android.graphics.Path();
+        rightHalf.moveTo(size * 0.61f, size * 0.27f);
+        rightHalf.lineTo(size * 0.76f, size * 0.27f);
+        rightHalf.quadTo(size * 0.82f, size * 0.27f, size * 0.82f, size * 0.33f);
+        rightHalf.lineTo(size * 0.82f, size * 0.67f);
+        rightHalf.quadTo(size * 0.82f, size * 0.73f, size * 0.76f, size * 0.73f);
+        rightHalf.lineTo(size * 0.61f, size * 0.73f);
+        c.drawPath(rightHalf, p);
+        // Subtle bidirectional flip arrows across the center
+        float arrowY = size * 0.50f;
+        float tip = size * 0.10f;
+        c.drawLine(size * 0.31f, arrowY, size * 0.69f, arrowY, p);
+        c.drawLine(size * 0.31f, arrowY, size * 0.31f + tip, arrowY - tip * 0.85f, p);
+        c.drawLine(size * 0.31f, arrowY, size * 0.31f + tip, arrowY + tip * 0.85f, p);
+        c.drawLine(size * 0.69f, arrowY, size * 0.69f - tip, arrowY - tip * 0.85f, p);
+        c.drawLine(size * 0.69f, arrowY, size * 0.69f - tip, arrowY + tip * 0.85f, p);
+        return bmp;
+    }
+
+    private static void applyMirrorToTextureViews(View v, float sx) {
+        if (v == null) return;
+        if (v instanceof android.view.TextureView) {
+            v.setScaleX(sx);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                applyMirrorToTextureViews(vg.getChildAt(i), sx);
+            }
+        }
+    }
+
+    private static void applyVideoMirrorState(Activity act, Object controller, boolean mirrored) {
+        float sx = mirrored ? -1f : 1f;
+        try {
+            if (controller != null) {
+                Object videoViewObj = getFieldRecursive(controller, "mVideoView");
+                if (videoViewObj instanceof View) {
+                    applyMirrorToTextureViews((View) videoViewObj, sx);
+                }
+                Object mainViewObj = getFieldRecursive(controller, "mFullscreenMainView");
+                if (mainViewObj instanceof View) {
+                    applyMirrorToTextureViews((View) mainViewObj, sx);
+                }
+            }
+        } catch (Throwable ignored) {}
+        if (act != null) {
+            String js = "(function(){try{var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){"
+                    + (mirrored ? "vs[i].style.setProperty('transform','scaleX(-1)','important');" : "vs[i].style.removeProperty('transform');")
+                    + "}}catch(e){}})();";
+            evalInlineVideoJs(act, js);
+        }
+    }
+
     private static GradientDrawable buildActivePillBg(float density, float radiusDp) {
         GradientDrawable gd = new GradientDrawable();
         gd.setColor(0xE60381FE);
@@ -1225,6 +1383,33 @@ public final class SBrowserXVideoHelper {
                 }
                 btnLp.setMarginEnd(stockGap);
                 sleepBtn.setLayoutParams(btnLp);
+            }
+
+            // 3. Mirror video button (dynamic active state)
+            android.widget.ImageView mirrorBtn = sMirrorBtnRef.get();
+            if (mirrorBtn != null && mirrorBtn.getContext() != null) {
+                Context ctx = mirrorBtn.getContext();
+                boolean showMirror = SBrowserXPrefs.isVaMirrorButtonEnabled(ctx);
+                mirrorBtn.setVisibility(showMirror ? View.VISIBLE : View.GONE);
+                float d = ctx.getResources().getDisplayMetrics().density;
+                int stockSize = getStockButtonSize(ctx);
+                int stockGap = getStockButtonGap(ctx);
+                mirrorBtn.setImageBitmap(buildOneUiMirrorIcon(d, sMirrorEnabled));
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mirrorBtn.getLayoutParams();
+                if (sMirrorEnabled) {
+                    mirrorBtn.setBackground(buildActivePillBg(d, 12f));
+                    int pad = Math.round(2f * d);
+                    mirrorBtn.setPadding(pad, pad, pad, pad);
+                    lp.width = stockSize + Math.round(4f * d);
+                    lp.height = stockSize;
+                } else {
+                    applyRippleBg(mirrorBtn, ctx);
+                    mirrorBtn.setPadding(0, 0, 0, 0);
+                    lp.width = stockSize;
+                    lp.height = stockSize;
+                }
+                lp.setMarginEnd(stockGap);
+                mirrorBtn.setLayoutParams(lp);
             }
 
             LinearLayout bar = sBottomBarRef.get();
@@ -1456,7 +1641,32 @@ public final class SBrowserXVideoHelper {
             sSleepIconRef = new WeakReference<>(sleepIcon);
             sSleepTextRef = new WeakReference<>(sleepText);
 
-            // 4. Download video button
+            // 4. Mirror video button (landscape fullscreen)
+            android.widget.ImageView mirrorBtn = new android.widget.ImageView(ctx);
+            mirrorBtn.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
+            mirrorBtn.setClickable(true);
+            mirrorBtn.setFocusable(true);
+            mirrorBtn.setContentDescription(SBrowserXVideoLocales.getMirrorLabel());
+            mirrorBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    sMirrorEnabled = !sMirrorEnabled;
+                    refreshDynamicButtons();
+                    try {
+                        Activity act = (Activity) fCtrl.getClass().getMethod("getActivity").invoke(fCtrl);
+                        applyVideoMirrorState(act, fCtrl, sMirrorEnabled);
+                        if (act != null && !act.isFinishing()) {
+                            Toast.makeText(act, SBrowserXVideoLocales.getMirrorToast(sMirrorEnabled), Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            });
+            LinearLayout.LayoutParams mirrorLp = new LinearLayout.LayoutParams(stockSize, stockSize);
+            mirrorLp.setMarginEnd(stockGap);
+            bar.addView(mirrorBtn, mirrorLp);
+            sMirrorBtnRef = new WeakReference<>(mirrorBtn);
+
+            // 5. Download video button
             android.widget.ImageView dlBtn = new android.widget.ImageView(ctx);
             dlBtn.setImageBitmap(buildOneUiDownloadIcon(d));
             dlBtn.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
@@ -2218,6 +2428,8 @@ public final class SBrowserXVideoHelper {
 
     public static void onMainControllerDestroyed(Object mainController) {
         if (mainController == null) return;
+        sMirrorEnabled = false;
+        stopAmbientFastLoop();
         try {
             if (sAutoPipMainCtrlRef.get() == mainController) {
                 sAutoPipMainCtrlRef = new WeakReference<>(null);
@@ -3221,6 +3433,10 @@ public final class SBrowserXVideoHelper {
     private static int sLastPopupW = 0;
     private static int sLastPopupH = 0;
     private static boolean sLastPillNight = false;
+    private static boolean sHasUserPillPos = false;
+    private static int sUserPillX = 0;
+    private static int sUserPillY = 0;
+    private static int sUserPillScreenW = 0;
     private static android.graphics.Rect sLastValidVideoRect = null;
     private static boolean sPillUpdatePending = false;
     private static Runnable sPillUpdateRunnable = null;
@@ -3428,8 +3644,96 @@ public final class SBrowserXVideoHelper {
         } catch (Throwable ignored) {}
     }
 
+    private static final class DraggablePillLayout extends LinearLayout {
+        private final int mTouchSlop;
+        private float mDownRawX;
+        private float mDownRawY;
+        private int mStartPopupX;
+        private int mStartPopupY;
+        private boolean mDragging;
+
+        DraggablePillLayout(Context context) {
+            super(context);
+            mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent ev) {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                mDownRawX = ev.getRawX();
+                mDownRawY = ev.getRawY();
+                mStartPopupX = sLastPopupX;
+                mStartPopupY = sLastPopupY;
+                mDragging = false;
+                sMainHandler.removeCallbacks(sPillAutoHideRunnable);
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                if (Math.hypot(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY) > mTouchSlop) {
+                    mDragging = true;
+                    return true;
+                }
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                if (!mDragging) {
+                    scheduleCustomPillAutoHide(getContext());
+                }
+                mDragging = false;
+            }
+            return super.onInterceptTouchEvent(ev);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent ev) {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                mDownRawX = ev.getRawX();
+                mDownRawY = ev.getRawY();
+                mStartPopupX = sLastPopupX;
+                mStartPopupY = sLastPopupY;
+                sMainHandler.removeCallbacks(sPillAutoHideRunnable);
+                return true;
+            } else if (action == MotionEvent.ACTION_MOVE) {
+                if (!mDragging && Math.hypot(ev.getRawX() - mDownRawX, ev.getRawY() - mDownRawY) > mTouchSlop) {
+                    mDragging = true;
+                }
+                if (mDragging) {
+                    android.widget.PopupWindow popup = sPillPopupRef.get();
+                    Context ctx = getContext();
+                    if (popup != null && popup.isShowing() && ctx instanceof Activity) {
+                        Activity act = (Activity) ctx;
+                        View decor = act.getWindow() != null ? act.getWindow().getDecorView() : null;
+                        if (decor != null) {
+                            android.graphics.Rect visFrame = new android.graphics.Rect();
+                            decor.getWindowVisibleDisplayFrame(visFrame);
+                            float d = act.getResources().getDisplayMetrics().density;
+                            int marginSide = Math.round(8f * d);
+                            int minX = visFrame.left + marginSide;
+                            int maxX = Math.max(minX, visFrame.right - marginSide - getWidth());
+                            int minY = visFrame.top + marginSide;
+                            int maxY = Math.max(minY, visFrame.bottom - marginSide - getHeight());
+                            int newX = Math.max(minX, Math.min(maxX, mStartPopupX + Math.round(ev.getRawX() - mDownRawX)));
+                            int newY = Math.max(minY, Math.min(maxY, mStartPopupY + Math.round(ev.getRawY() - mDownRawY)));
+                            popup.update(newX, newY, getWidth(), getHeight());
+                            sLastPopupX = newX;
+                            sLastPopupY = newY;
+                            sUserPillX = newX;
+                            sUserPillY = newY;
+                            sUserPillScreenW = visFrame.width();
+                            sHasUserPillPos = true;
+                        }
+                    }
+                }
+                return true;
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                mDragging = false;
+                scheduleCustomPillAutoHide(getContext());
+                return true;
+            }
+            return super.onTouchEvent(ev);
+        }
+    }
+
     private static LinearLayout buildCustomPillView(final Activity act, final boolean night, final float d) {
-        LinearLayout pill = new LinearLayout(act);
+        LinearLayout pill = new DraggablePillLayout(act);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         int padH = Math.round(8f * d);
@@ -3509,6 +3813,29 @@ public final class SBrowserXVideoHelper {
             scheduleCustomPillAutoHide(act);
         });
         pill.addView(btnFf);
+
+        View btnMute = createOneUiPillButton(act, null, night, d, buildOneUiMuteIcon(d, sPillMuted),
+                SBrowserXVideoLocales.getMuteLabel());
+        btnMute.setTag("sbx_pill_mute");
+        btnMute.setOnClickListener(v -> {
+            sPillMuted = !sPillMuted;
+            if (v instanceof android.widget.ImageButton) {
+                ((android.widget.ImageButton) v).setImageBitmap(buildOneUiMuteIcon(d, sPillMuted));
+            }
+            String js = "(function(){try{" + JS_FIND_ACTIVE_VIDEO
+                    + "if(v){v.muted=" + (sPillMuted ? "true" : "false")
+                    + ";if(!v.muted&&v.volume===0)v.volume=1;}}catch(e){}})();";
+            evalInlineVideoJs(act, js);
+            try {
+                Object mgr = sActiveMAManagerRef.get();
+                Object mediaInfo = getMediaInfoFromController(mgr);
+                if (mediaInfo != null) {
+                    mediaInfo.getClass().getMethod("setMuted", boolean.class).invoke(mediaInfo, sPillMuted);
+                }
+            } catch (Throwable ignored) {}
+            scheduleCustomPillAutoHide(act);
+        });
+        pill.addView(btnMute);
 
         View btnDl = createOneUiPillButton(act, null, night, d, buildOneUiDownloadIcon(d),
                 isRu ? "Скачать видео" : "Download video");
@@ -3687,6 +4014,16 @@ public final class SBrowserXVideoHelper {
             if (y < minY) y = minY;
             if (y > maxY) y = maxY;
 
+            if (sHasUserPillPos && visFrame.width() == sUserPillScreenW) {
+                int dragMargin = Math.round(8f * d);
+                int dragMaxX = Math.max(visFrame.left + dragMargin, visFrame.right - dragMargin - pillW);
+                int dragMaxY = Math.max(visFrame.top + dragMargin, visFrame.bottom - dragMargin - pillH);
+                x = Math.max(visFrame.left + dragMargin, Math.min(dragMaxX, sUserPillX));
+                y = Math.max(visFrame.top + dragMargin, Math.min(dragMaxY, sUserPillY));
+            } else if (sHasUserPillPos && visFrame.width() != sUserPillScreenW) {
+                sHasUserPillPos = false;
+            }
+
             int jitterThresh = Math.round(48f * d);
             if (popup.isShowing()) {
                 if (Math.abs(x - sLastPopupX) >= jitterThresh
@@ -3717,6 +4054,33 @@ public final class SBrowserXVideoHelper {
         } catch (Throwable t) {
             android.util.Log.w("SBrowserXPill", "showOrUpdateCustomPillPopup error", t);
         }
+    }
+
+    private static Bitmap buildOneUiMuteIcon(float density, boolean muted) {
+        int size = Math.max(48, Math.round(24f * density));
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas c = new android.graphics.Canvas(bmp);
+        android.graphics.Paint p = createOneUiStrokePaint(density, Color.WHITE);
+        // Speaker body
+        android.graphics.Path sp = new android.graphics.Path();
+        sp.moveTo(size * 0.22f, size * 0.40f);
+        sp.lineTo(size * 0.36f, size * 0.40f);
+        sp.lineTo(size * 0.54f, size * 0.24f);
+        sp.lineTo(size * 0.54f, size * 0.76f);
+        sp.lineTo(size * 0.36f, size * 0.60f);
+        sp.lineTo(size * 0.22f, size * 0.60f);
+        sp.close();
+        c.drawPath(sp, p);
+        if (muted) {
+            c.drawLine(size * 0.66f, size * 0.38f, size * 0.82f, size * 0.62f, p);
+            c.drawLine(size * 0.82f, size * 0.38f, size * 0.66f, size * 0.62f, p);
+        } else {
+            android.graphics.RectF r1 = new android.graphics.RectF(size * 0.56f, size * 0.36f, size * 0.74f, size * 0.64f);
+            c.drawArc(r1, -55f, 110f, false, p);
+            android.graphics.RectF r2 = new android.graphics.RectF(size * 0.62f, size * 0.26f, size * 0.86f, size * 0.74f);
+            c.drawArc(r2, -55f, 110f, false, p);
+        }
+        return bmp;
     }
 
     private static Bitmap buildOneUiFullscreenIcon(float density) {

@@ -536,4 +536,74 @@ final class SBrowserXVideoLocales {
         if ("uk".equals(lang)) return "Відтворення відео в режимі PiP для сайтів без підтримки";
         return "Enable PiP video playback for unsupported sites";
     }
+
+    static String getPipIgnoreAudioFocusTitle() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Не ставить PiP на паузу при звуке из других приложений";
+        if ("uk".equals(lang)) return "Не ставити PiP на паузу при звуці з інших додатків";
+        return "Allow PiP video to keep playing with other apps";
+    }
+
+    static String getPipIgnoreAudioFocusSummary() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Видео в мини-окне продолжит играть, даже если другое приложение запустит аудио или видео";
+        if ("uk".equals(lang)) return "Відео у міні-вікні продовжить грати, навіть якщо інший додаток запустить аудіо чи відео";
+        return "Keep PiP video playing even when another app takes audio focus";
+    }
+
+    static String getAggressiveAmbientTitle() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Усиленная фоновая подсветка в плеере";
+        if ("uk".equals(lang)) return "Посилене фонове підсвічування у плеєрі";
+        return "Enhanced ambient backlight in player";
+    }
+
+    static String getAggressiveAmbientSummary() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Более насыщенная и яркая фоновая подсветка вокруг видео в полноэкранном плеере";
+        if ("uk".equals(lang)) return "Більш насичене та яскраве фонове підсвічування навколо відео у повноекранному плеєрі";
+        return "More vivid and brighter ambient glow around video in fullscreen player";
+    }
+
+    static String getMirrorLabel() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Зеркалирование";
+        if ("uk".equals(lang)) return "Віддзеркалення";
+        return "Mirror video";
+    }
+
+    static String getMirrorToast(boolean enabled) {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return enabled ? "Зеркалирование включено" : "Зеркалирование выключено";
+        if ("uk".equals(lang)) return enabled ? "Віддзеркалення увімкнено" : "Віддзеркалення вимкнено";
+        return enabled ? "Mirroring enabled" : "Mirroring disabled";
+    }
+
+    static String getMirrorToggleTitle() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Кнопка зеркалирования в плеере";
+        if ("uk".equals(lang)) return "Кнопка віддзеркалення у плеєрі";
+        return "Video mirroring button in player";
+    }
+
+    static String getMirrorToggleSummary() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Отражение по горизонтали для обычных HTML5/MP4-видео (не работает на YouTube и MSE)";
+        if ("uk".equals(lang)) return "Віддзеркалення по горизонталі для звичайних HTML5/MP4-відео (не працює на YouTube та MSE)";
+        return "Horizontal flip for standard HTML5/MP4 videos (not supported on YouTube/MSE)";
+    }
+
+    static String getMuteLabel() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return "Выключить звук";
+        if ("uk".equals(lang)) return "Вимкнути звук";
+        return "Mute";
+    }
+
+    static String getMuteToast(boolean muted) {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        if ("ru".equals(lang)) return muted ? "Звук выключен" : "Звук включён";
+        if ("uk".equals(lang)) return muted ? "Звук вимкнено" : "Звук увімкнено";
+        return muted ? "Muted" : "Unmuted";
+    }
 }

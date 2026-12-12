@@ -303,6 +303,13 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
                     false,
                 ),
             )
+            screen.appendChild(
+                createSwitchPref(
+                    xml, "sbrowserx_tabs_long_press_close_bg", "Long-press Tabs closes background tabs",
+                    "Hold Tabs (~500 ms) to close all background tabs and open a clean Start Page",
+                    false,
+                ),
+            )
         }
 
         // 6. Useful Features: Built-in Translator settings screen
@@ -341,6 +348,18 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
                 xml, "sbrowserx_va_experimental_pip", "Experimental PiP mode",
                 "Enable PiP video playback for unsupported sites", false,
             )
+            val vaPipIgnoreAfPref = createSwitchPref(
+                xml, "sbrowserx_va_pip_ignore_audio_focus", "Allow PiP video to keep playing with other apps",
+                "Keep PiP video playing even when another app takes audio focus", false,
+            )
+            val vaAggressiveAmbientPref = createSwitchPref(
+                xml, "sbrowserx_va_aggressive_ambient", "Enhanced ambient backlight in player",
+                "More vivid and brighter ambient glow around video in fullscreen player", false,
+            )
+            val vaMirrorBtnPref = createSwitchPref(
+                xml, "sbrowserx_va_mirror_button", "Video mirroring button in player",
+                "Horizontal flip for standard HTML5/MP4 videos (not supported on YouTube/MSE)", false,
+            )
             if (bgPlayNode != null) {
                 val nextSibling = bgPlayNode.nextSibling
                 screen.insertBefore(vaHoldPref, nextSibling)
@@ -348,12 +367,18 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
                 screen.insertBefore(vaBrightnessPref, nextSibling)
                 screen.insertBefore(vaPillTimeoutPref, nextSibling)
                 screen.insertBefore(vaExpPipPref, nextSibling)
+                screen.insertBefore(vaPipIgnoreAfPref, nextSibling)
+                screen.insertBefore(vaAggressiveAmbientPref, nextSibling)
+                screen.insertBefore(vaMirrorBtnPref, nextSibling)
             } else {
                 screen.appendChild(vaHoldPref)
                 screen.appendChild(vaStepPref)
                 screen.appendChild(vaBrightnessPref)
                 screen.appendChild(vaPillTimeoutPref)
                 screen.appendChild(vaExpPipPref)
+                screen.appendChild(vaPipIgnoreAfPref)
+                screen.appendChild(vaAggressiveAmbientPref)
+                screen.appendChild(vaMirrorBtnPref)
             }
 
             screen.appendChild(createCategory(xml, "sbrowserx_useful_category", "SBrowserX"))
@@ -1589,6 +1614,107 @@ val sbrowserXCorePatch = bytecodePatch(
             "invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXVideoHelper;->onMainControllerDestroyed(Ljava/lang/Object;)V",
         )
 
+        // 9a-splitscreen-va. Issue #63: allow Video Assistant floating pill in split-screen / multi-window mode
+        runCatching {
+            mutableClassDefBy("Lcom/sec/android/app/sbrowser/media/assistant/MAController;").methods.forEach { m ->
+                val impl = m.implementation ?: return@forEach
+                val insns = impl.instructions
+                for (i in insns.size - 2 downTo 0) {
+                    val ref = (insns[i] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    if (ref.definingClass == "Lcom/sec/android/app/sbrowser/media/common/MediaUtils;" &&
+                        ref.name == "isMultiWindow"
+                    ) {
+                        val next = insns[i + 1]
+                        if (next.opcode == Opcode.MOVE_RESULT) {
+                            val reg = (next as OneRegisterInstruction).registerA
+                            m.replaceInstruction(i, "const/4 v$reg, 0x0")
+                            m.removeInstruction(i + 1)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 9a-ambient-fast. Speed up MPFullscreenAmbientController frame sampling when aggressive ambient is enabled
+        runCatching {
+            findMethodOrThrow(
+                classType = "Lcom/sec/android/app/sbrowser/media/player/fullscreen/controller/MPFullscreenAmbientController;",
+                methodName = "showGradient",
+                parameterTypes = emptyList(),
+                returnType = "V",
+            ).addInstructions(
+                0,
+                "invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXVideoHelper;->onAmbientShowGradient(Ljava/lang/Object;)V",
+            )
+            findMethodOrThrow(
+                classType = "Lcom/sec/android/app/sbrowser/media/player/fullscreen/controller/MPFullscreenAmbientController;",
+                methodName = "stopGradient",
+                parameterTypes = emptyList(),
+                returnType = "V",
+            ).addInstructions(
+                0,
+                "invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXVideoHelper;->onAmbientStopGradient(Ljava/lang/Object;)V",
+            )
+        }
+
+        // 9a-ime-delay. Clamp artificial soft keyboard show delay for snappier responsiveness
+        runCatching {
+            findMethodOrThrow(
+                classType = "Lcom/sec/android/app/sbrowser/common/utils/ImeUtil;",
+                methodName = "showKeyboardWithDelayIfFocused",
+                parameterTypes = listOf("Landroid/view/View;", "J"),
+                returnType = "V",
+            ).addInstructions(
+                0,
+                """
+                    invoke-static {p1, p2}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->clampKeyboardDelay(J)J
+                    move-result-wide p1
+                """.trimIndent(),
+            )
+        }
+
+        // 9a-ambient-enhance. Boost ambient backlight bitmap saturation & brightness when enabled
+        findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/media/player/video/MPVideoView;",
+            methodName = "setAmbientBackground",
+            parameterTypes = listOf("Landroid/graphics/Bitmap;"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXVideoHelper;->enhanceAmbientBitmap(Landroid/graphics/Bitmap;)Landroid/graphics/Bitmap;
+                move-result-object p1
+            """.trimIndent(),
+        )
+
+        // 9a-pip-audiofocus. Allow PiP video to keep playing when other apps take audio focus (opt-in)
+        listOf(
+            "Lorg/chromium/media/AudioFocusDelegateAndroid;",
+            "Lcom/sec/android/app/sbrowser/media/player/video/MPStandaloneVideoView;",
+        ).forEach { afClsName ->
+            runCatching { mutableClassDefBy(afClsName) }.getOrNull()?.let { afCls ->
+                afCls.methods.firstOrNull {
+                    it.name == "onAudioFocusChange" &&
+                        it.parameterTypes.map { p -> p.toString() } == listOf("I") &&
+                        it.returnType == "V"
+                }?.let { m ->
+                    if ((m.implementation?.registerCount ?: 0) >= 3) {
+                        m.addInstructionsWithLabels(
+                            0,
+                            """
+                                invoke-static {p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXVideoHelper;->shouldIgnoreAudioFocusLossInPip(I)Z
+                                move-result v0
+                                if-eqz v0, :sbx_allow_af_change
+                                return-void
+                                :sbx_allow_af_change
+                                nop
+                            """.trimIndent(),
+                        )
+                    }
+                }
+            }
+        }
+
         // 9a-pip-hidden-fix. Prevent C++ WebMediaPlayerImpl from thinking tab/activity is hidden (stops 260ms pause/relayout loop)
         findMethodOrThrow(
             classType = "Lcom/sec/terrace/Terrace;",
@@ -1913,6 +2039,28 @@ val sbrowserXCorePatch = bytecodePatch(
                 nop
             """.trimIndent(),
         )
+
+        findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/main_view/toolbar/ToolbarEventHandler;",
+            methodName = "onTabsLongClicked",
+            parameterTypes = emptyList(),
+            returnType = "Z",
+        ).let { m ->
+            if ((m.implementation?.registerCount ?: 0) >= 2) {
+                m.addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onToolbarTabsLongClick(Ljava/lang/Object;)Z
+                        move-result v0
+                        if-eqz v0, :sbrowserx_orig_tabs_long_click
+                        const/4 v0, 0x1
+                        return v0
+                        :sbrowserx_orig_tabs_long_click
+                        nop
+                    """.trimIndent(),
+                )
+            }
+        }
 
         // Inject Permissions, Privacy Notice History & Debug Settings buttons cleanly into AboutFragment
         // AboutFragment.onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V (.locals 9)

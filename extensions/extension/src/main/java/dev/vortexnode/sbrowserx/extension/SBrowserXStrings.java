@@ -108,6 +108,8 @@ public final class SBrowserXStrings {
     public static final String LAYOUT_TRANSPARENCY_TITLE = "layout_transparency_title";
     public static final String COMPACT_AI_BTN_TITLE = "compact_ai_btn_title";
     public static final String HOME_LONG_PRESS_TITLE = "home_long_press_title";
+    public static final String TABS_LONG_PRESS_TITLE = "tabs_long_press_title";
+    public static final String TABS_LONG_PRESS_SUMMARY = "tabs_long_press_summary";
     public static final String HOME_LONG_PRESS_SUMMARY = "home_long_press_summary";
     public static final String HOME_LONG_PRESS_TOAST_CLOSED = "home_long_press_toast_closed";
     public static final String HOME_LONG_PRESS_TOAST_RELOADED = "home_long_press_toast_reloaded";
@@ -1029,6 +1031,8 @@ public final class SBrowserXStrings {
         putOne("en", BACKUP_EXPORT_LOCAL, "Create backup file");
         putOne("en", BACKUP_EXPORT_LOCAL_SUM, "Save all SBrowserX & Samsung Internet settings (toolbar, More menu, address bar), bookmarks, and Start Page to a JSON file");
         putOne("en", HOME_LONG_PRESS_TITLE, "Long-press Home closes background tabs");
+        putOne("en", TABS_LONG_PRESS_TITLE, "Long-press Tabs closes background tabs");
+        putOne("en", TABS_LONG_PRESS_SUMMARY, "Hold Tabs (~500 ms) to close all background tabs and open a clean Start Page");
         putOne("en", HOME_LONG_PRESS_SUMMARY, "Holding the Home button (~500 ms) closes all background tabs and opens or reloads the Start Page, whether you are on a website or already on the Start Page");
         putOne("en", HOME_LONG_PRESS_TOAST_CLOSED, "Closed %d background tab(s)");
         putOne("en", HOME_LONG_PRESS_TOAST_RELOADED, "Start Page reloaded");
@@ -1146,6 +1150,8 @@ public final class SBrowserXStrings {
         putOne("ru", BACKUP_EXPORT_LOCAL, "Создать резервную копию");
         putOne("ru", BACKUP_EXPORT_LOCAL_SUM, "Сохранить абсолютно все настройки SBrowserX и Samsung Internet (панель инструментов, меню, адресную строку), закладки и стартовую страницу в JSON");
         putOne("ru", HOME_LONG_PRESS_TITLE, "Долгий тап по «Домой» - закрыть фоновые вкладки");
+        putOne("ru", TABS_LONG_PRESS_TITLE, "Долгий тап по «Вкладки» - закрыть фоновые вкладки");
+        putOne("ru", TABS_LONG_PRESS_SUMMARY, "Удерживайте «Вкладки» (~500 мс), чтобы закрыть фоновые вкладки и открыть чистую стартовую страницу");
         putOne("ru", HOME_LONG_PRESS_SUMMARY, "Удержание кнопки «Домой» (~500 мс) закрывает все фоновые вкладки и открывает или перезагружает стартовую страницу - независимо от того, открыт сейчас сайт или стартовая страница");
         putOne("ru", HOME_LONG_PRESS_TOAST_CLOSED, "Закрыто фоновых вкладок: %d");
         putOne("ru", HOME_LONG_PRESS_TOAST_RELOADED, "Стартовая страница обновлена");
