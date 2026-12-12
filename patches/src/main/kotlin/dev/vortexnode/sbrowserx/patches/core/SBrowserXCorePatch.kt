@@ -1627,7 +1627,7 @@ val sbrowserXCorePatch = bytecodePatch(
                         val next = insns[i + 1]
                         if (next.opcode == Opcode.MOVE_RESULT) {
                             val reg = (next as OneRegisterInstruction).registerA
-                            m.replaceInstruction(i, "const/4 v$reg, 0x0")
+                            m.replaceInstruction(i, if (reg < 16) "const/4 v$reg, 0x0" else "const/16 v$reg, 0x0")
                             m.removeInstruction(i + 1)
                         }
                     }
