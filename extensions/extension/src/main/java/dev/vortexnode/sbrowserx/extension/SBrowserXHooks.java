@@ -7168,4 +7168,8 @@ public final class SBrowserXHooks {
     public static int forceAddToMenuWebApk(int pwaType) {
         return 5;
     }
+
+    public static String coerceToString(Object o) {
+        return o == null ? null : o.toString();
+    }
 }

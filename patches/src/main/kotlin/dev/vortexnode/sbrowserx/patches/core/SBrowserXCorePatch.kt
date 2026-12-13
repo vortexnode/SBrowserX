@@ -545,6 +545,45 @@ val sbrowserXCorePatch = bytecodePatch(
             "invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->localizeCustomPreferences(Ljava/lang/Object;)V",
         )
 
+        // Prevent ClassCastException when SwitchPreferenceCustom (or sibling preference classes)
+        // casts a SpannableString title (teal dot) to String inside onAccessibilityNodeInfo.
+        val prefA11yTargets = mutableListOf<String>()
+        classDefForEach { classDef ->
+            if (classDef.type.startsWith("Lcom/sec/android/app/sbrowser/common/settings/") &&
+                classDef.type.contains("Preference") &&
+                classDef.methods.any { it.name == "onAccessibilityNodeInfo" }
+            ) {
+                prefA11yTargets.add(classDef.type)
+            }
+        }
+        var patchedA11yCasts = 0
+        prefA11yTargets.forEach { clsType ->
+            mutableClassDefBy(clsType).methods
+                .filter { it.name == "onAccessibilityNodeInfo" }
+                .forEach { method ->
+                    val insns = method.implementation?.instructions?.toList() ?: return@forEach
+                    for (idx in insns.indices.reversed()) {
+                        val insn = insns[idx]
+                        if (insn.opcode != Opcode.CHECK_CAST) continue
+                        val typeRef = (insn as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.TypeReference
+                            ?: continue
+                        if (typeRef.type != "Ljava/lang/String;") continue
+                        val reg = (insn as OneRegisterInstruction).registerA
+                        val invokeStr = if (reg < 16) {
+                            "invoke-static {v$reg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->coerceToString(Ljava/lang/Object;)Ljava/lang/String;"
+                        } else {
+                            "invoke-static/range {v$reg .. v$reg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->coerceToString(Ljava/lang/Object;)Ljava/lang/String;"
+                        }
+                        method.replaceInstruction(idx, invokeStr)
+                        method.addInstruction(idx + 1, "move-result-object v$reg")
+                        patchedA11yCasts++
+                    }
+                }
+        }
+        check(patchedA11yCasts > 0) {
+            "Failed to patch any String check-cast in *Preference*.onAccessibilityNodeInfo"
+        }
+
         // Permanently disable Samsung's built-in Ad Blockers menu & partner recommendations
         findMethodOrThrow(
             classType = DEBUG_SETTINGS_CLASS,
