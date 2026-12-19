@@ -40,6 +40,19 @@ public final class SBrowserXChangelogDialog {
         String seen = SBrowserXPrefs.getLastSeenChangelogVersion(act);
         if (ACK_KEY_VERSION.equals(seen)) return;
         final boolean freshInstall = isFreshInstall(act, seen);
+        showInternal(act, freshInstall, false, false);
+    }
+
+    public static void showWhatsNew(Activity act) {
+        showInternal(act, false, true, false);
+    }
+
+    public static void showVersionHistory(Activity act) {
+        showInternal(act, false, true, true);
+    }
+
+    private static void showInternal(Activity act, boolean freshInstall, boolean manualMode, boolean scrollToHistory) {
+        if (act == null || act.isFinishing() || act.isDestroyed() || sShowing) return;
         sShowing = true;
         try {
             final boolean night = SBrowserXHooks.isBrowserNightMode(act);
@@ -118,7 +131,9 @@ public final class SBrowserXChangelogDialog {
             headerRow.setPadding(dp(d, 4), 0, dp(d, 4), dp(d, 14));
 
             TextView tvTitle = new TextView(act);
-            tvTitle.setText(title);
+            tvTitle.setText(scrollToHistory
+                    ? ("ru".equals(lang) ? "История версий" : ("uk".equals(lang) ? "Історія версій" : "Version history"))
+                    : title);
             tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19.5f);
             tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             tvTitle.setTextColor(textPrimary);
@@ -126,6 +141,9 @@ public final class SBrowserXChangelogDialog {
 
             TextView badge = new TextView(act);
             badge.setText("v" + CURRENT_VERSION);
+            if (scrollToHistory) {
+                badge.setVisibility(View.GONE);
+            }
             badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             badge.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             badge.setTextColor(0xFFFFFFFF);
@@ -146,37 +164,42 @@ public final class SBrowserXChangelogDialog {
 
             int cardStroke = Math.max(2, dp(d, 1));
 
-            if (hPromo != null && !hPromo.isEmpty() && promoBody != null && !promoBody.isEmpty()) {
-                cards.addView(buildSectionCard(act, d, promoBg, promoBorder,
-                        promoHeader, textPrimary, hPromo, promoBody, cardStroke, night, null));
+            if (!scrollToHistory) {
+                if (hPromo != null && !hPromo.isEmpty() && promoBody != null && !promoBody.isEmpty()) {
+                    cards.addView(buildSectionCard(act, d, promoBg, promoBorder,
+                            promoHeader, textPrimary, hPromo, promoBody, cardStroke, night, null));
+                }
+                if (hAdded != null && !hAdded.isEmpty() && addedBody != null && !addedBody.isEmpty()) {
+                    cards.addView(buildSectionCard(act, d, addedBg, addedBorder,
+                            addedHeader, textPrimary, hAdded, addedBody, cardStroke, night, null));
+                }
+                if (hImproved != null && !hImproved.isEmpty() && improvedBody != null && !improvedBody.isEmpty()) {
+                    cards.addView(buildSectionCard(act, d, improvedBg, improvedBorder,
+                            improvedHeader, textPrimary, hImproved, improvedBody, cardStroke, night, null));
+                }
             }
-            if (hAdded != null && !hAdded.isEmpty() && addedBody != null && !addedBody.isEmpty()) {
-                cards.addView(buildSectionCard(act, d, addedBg, addedBorder,
-                        addedHeader, textPrimary, hAdded, addedBody, cardStroke, night, null));
-            }
-            if (hImproved != null && !hImproved.isEmpty() && improvedBody != null && !improvedBody.isEmpty()) {
-                cards.addView(buildSectionCard(act, d, improvedBg, improvedBorder,
-                        improvedHeader, textPrimary, hImproved, improvedBody, cardStroke, night, null));
-            }
-            if (!freshInstall) {
+            final LinearLayout[] historyCardRef = new LinearLayout[] { null };
+            if (scrollToHistory || (!manualMode && !freshInstall)) {
                 String[][] historyEntries = SBrowserXChangelogLocales.getHistory(lang);
                 String historyTitle = SBrowserXChangelogLocales.getHistoryTitle(lang);
                 if (historyEntries != null && historyEntries.length > 0) {
-                    cards.addView(buildHistoryAccordionCard(act, d, historyBg, historyBorder,
-                            historyHeader, textPrimary, textSecondary, night, historyTitle, historyEntries, cardStroke));
+                    LinearLayout hc = buildHistoryAccordionCard(act, d, historyBg, historyBorder,
+                            historyHeader, textPrimary, textSecondary, night, historyTitle, historyEntries, cardStroke);
+                    historyCardRef[0] = hc;
+                    cards.addView(hc);
                 }
             }
-            if (!freshInstall && hIssues != null && !hIssues.isEmpty() && issuesBody != null && !issuesBody.isEmpty()) {
+            if (!manualMode && !freshInstall && hIssues != null && !hIssues.isEmpty() && issuesBody != null && !issuesBody.isEmpty()) {
                 cards.addView(buildSectionCard(act, d, issuesBg, issuesBorder,
                         issuesHeader, textPrimary, hIssues, issuesBody, cardStroke));
             }
-            if (!freshInstall) {
+            if (!manualMode && !freshInstall) {
                 String tgPromo = SBrowserXChangelogLocales.getTelegramPromo(lang);
                 if (tgPromo != null && !tgPromo.isEmpty()) {
                     cards.addView(buildTelegramCard(act, d, textPrimary, night, tgPromo, cardStroke));
                 }
             }
-            if (hRemoved != null && !hRemoved.isEmpty() && removedBody != null && !removedBody.isEmpty()) {
+            if (!manualMode && hRemoved != null && !hRemoved.isEmpty() && removedBody != null && !removedBody.isEmpty()) {
                 cards.addView(buildSectionCard(act, d, removedBg, removedBorder,
                         removedHeader, textPrimary, hRemoved, removedBody, cardStroke));
             }
@@ -231,32 +254,51 @@ public final class SBrowserXChangelogDialog {
             sheetLp.topMargin = dp(d, 30);
             backdrop.addView(root, sheetLp);
 
-            // Smart scroll-to-bottom lock: lock checkbox only if ScrollView actually overflows
-            final boolean[] unlocked = new boolean[] { false };
-            Runnable checkScrollBottom = () -> {
-                if (unlocked[0]) return;
-                int contentH = cards.getHeight();
-                int viewH = sv.getHeight();
-                if (viewH <= 0) return;
-                if (contentH <= viewH + dp(d, 12) || (sv.getScrollY() + viewH) >= contentH - dp(d, 24)) {
-                    unlocked[0] = true;
-                    cb.setEnabled(true);
-                    cb.setAlpha(1.0f);
-                    tvHint.setVisibility(View.GONE);
-                } else {
-                    cb.setEnabled(false);
-                    cb.setAlpha(0.42f);
-                    tvHint.setVisibility(View.VISIBLE);
-                }
-            };
-            sv.post(checkScrollBottom);
-            sv.getViewTreeObserver().addOnScrollChangedListener(checkScrollBottom::run);
+            // Smart scroll-to-bottom lock (automatic update popup only; manual view is immediately dismissible)
+            final boolean[] unlocked = new boolean[] { manualMode };
+            if (manualMode) {
+                cb.setVisibility(View.GONE);
+                tvHint.setVisibility(View.GONE);
+                okBtn.setEnabled(true);
+                okBg.setColor(oneUiBlue);
+                okBtn.setTextColor(0xFFFFFFFF);
+            } else {
+                Runnable checkScrollBottom = () -> {
+                    if (unlocked[0]) return;
+                    int contentH = cards.getHeight();
+                    int viewH = sv.getHeight();
+                    if (viewH <= 0) return;
+                    if (contentH <= viewH + dp(d, 12) || (sv.getScrollY() + viewH) >= contentH - dp(d, 24)) {
+                        unlocked[0] = true;
+                        cb.setEnabled(true);
+                        cb.setAlpha(1.0f);
+                        tvHint.setVisibility(View.GONE);
+                    } else {
+                        cb.setEnabled(false);
+                        cb.setAlpha(0.42f);
+                        tvHint.setVisibility(View.VISIBLE);
+                    }
+                };
+                sv.post(checkScrollBottom);
+                sv.getViewTreeObserver().addOnScrollChangedListener(checkScrollBottom::run);
+            }
 
             final Dialog dlg = new Dialog(act, android.R.style.Theme_Translucent_NoTitleBar);
             dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dlg.setContentView(backdrop);
-            dlg.setCancelable(false);
-            dlg.setCanceledOnTouchOutside(false);
+            dlg.setCancelable(manualMode);
+            dlg.setCanceledOnTouchOutside(manualMode);
+            if (manualMode) {
+                backdrop.setOnClickListener(v -> dlg.dismiss());
+                root.setOnClickListener(v -> {});
+            }
+            if (scrollToHistory && historyCardRef[0] != null) {
+                sv.postDelayed(() -> {
+                    try {
+                        sv.smoothScrollTo(0, historyCardRef[0].getTop());
+                    } catch (Throwable ignored) {}
+                }, 120L);
+            }
 
             Window win = dlg.getWindow();
             if (win != null) {
@@ -281,7 +323,9 @@ public final class SBrowserXChangelogDialog {
             });
 
             okBtn.setOnClickListener(v -> {
-                SBrowserXPrefs.setLastSeenChangelogVersion(act, ACK_KEY_VERSION);
+                if (!manualMode) {
+                    SBrowserXPrefs.setLastSeenChangelogVersion(act, ACK_KEY_VERSION);
+                }
                 dlg.dismiss();
             });
 
@@ -682,24 +726,149 @@ public final class SBrowserXChangelogDialog {
             tvArrow.setPadding(dp(d, 8), 0, 0, 0);
             rowHdr.addView(tvArrow);
 
+            final LinearLayout bodyWrap = new LinearLayout(act);
+            bodyWrap.setOrientation(LinearLayout.VERTICAL);
+            bodyWrap.setVisibility(View.GONE);
+            bodyWrap.setPadding(0, dp(d, 2), 0, dp(d, 8));
+
             final TextView tvBody = new TextView(act);
             tvBody.setText(details);
             tvBody.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             tvBody.setLineSpacing(dp(d, 2), 1.04f);
             tvBody.setTextColor(textSecondary);
-            tvBody.setPadding(0, dp(d, 2), 0, dp(d, 8));
-            tvBody.setVisibility(View.GONE);
+            bodyWrap.addView(tvBody);
+
+            final String[] vMediaKeys = getHistoryMediaKeys(ver, night);
+            final LinearLayout mediaWrap = new LinearLayout(act);
+            mediaWrap.setOrientation(LinearLayout.VERTICAL);
+            mediaWrap.setVisibility(View.GONE);
+            bodyWrap.addView(mediaWrap);
 
             rowHdr.setOnClickListener(v -> {
-                boolean opening = tvBody.getVisibility() != View.VISIBLE;
-                tvBody.setVisibility(opening ? View.VISIBLE : View.GONE);
+                boolean opening = bodyWrap.getVisibility() != View.VISIBLE;
+                bodyWrap.setVisibility(opening ? View.VISIBLE : View.GONE);
                 tvArrow.setText(opening ? "▾" : "▸");
+                if (opening) {
+                    if (vMediaKeys != null && vMediaKeys.length > 0 && mediaWrap.getChildCount() == 0) {
+                        populateHistoryMediaLazy(act, d, night, vMediaKeys, mediaWrap);
+                    }
+                    if (mediaWrap.getChildCount() > 0) {
+                        mediaWrap.setVisibility(View.VISIBLE);
+                    }
+                } else {
+                    mediaWrap.removeAllViews();
+                    mediaWrap.setVisibility(View.GONE);
+                }
             });
 
             card.addView(rowHdr);
-            card.addView(tvBody);
+            card.addView(bodyWrap);
         }
         return card;
+    }
+
+
+    private static String[] getHistoryMediaKeys(String ver, boolean night) {
+        if (ver == null) return null;
+        if (ver.startsWith("v1.6.1")) {
+            return new String[] {
+                "v161_va_mute", "v161_tabs_longpress", "v161_pip_audio", "v161_shortcuts_anim"
+            };
+        }
+        if (ver.startsWith("v1.6.0")) {
+            return new String[] {
+                "v160_pill_gray", "v160_pill_blue", "v160_va_settings",
+                "v160_bing_gallery", "v160_debug_logs", "v160_sp_longpress"
+            };
+        }
+        if (ver.startsWith("v1.5.0")) {
+            return new String[] { "oneglass_icon" };
+        }
+        if (ver.startsWith("v1.4.9")) {
+            return new String[] { "webapk_patches", "webapk_youtube" };
+        }
+        if (ver.startsWith("v1.4.8")) {
+            return new String[] {
+                "va_bar", "va_speed",
+                night ? "va_menu_dark" : "va_menu_light",
+                night ? "va_stream_dark" : "va_stream_light",
+                night ? "va_sleep_dark" : "va_sleep_light",
+                night ? "va_dtap_dark" : "va_dtap_light",
+                night ? "va_settings_dark" : "va_settings_light"
+            };
+        }
+        return null;
+    }
+
+    private static void populateHistoryMediaLazy(
+            Activity act, float d, boolean night, String[] keys, LinearLayout container
+    ) {
+        int imgBorder = night ? 0x38FFFFFF : 0x28000000;
+        LinearLayout currentRow = null;
+        int rowCount = 0;
+        int rowsAdded = 0;
+        container.setPadding(0, dp(d, 8), 0, 0);
+
+        for (int i = 0; i < keys.length; i++) {
+            final String mKey = keys[i];
+            final boolean isAnim = SBrowserXChangelogMedia.isAnimated(mKey);
+            final android.graphics.drawable.Drawable animDr = isAnim ? SBrowserXChangelogMedia.decodeDrawable(mKey) : null;
+            final Bitmap bmp = (animDr == null) ? SBrowserXChangelogMedia.decode(mKey) : null;
+            if (animDr == null && bmp == null) continue;
+
+            boolean isWide = (animDr != null) || (bmp != null && bmp.getWidth() > bmp.getHeight() * 2);
+
+            FrameLayout imgBox = new FrameLayout(act);
+            GradientDrawable ibBg = new GradientDrawable();
+            ibBg.setCornerRadius(dp(d, 12));
+            ibBg.setColor(night ? 0x33000000 : 0x14000000);
+            ibBg.setStroke(Math.max(1, dp(d, 1)), imgBorder);
+            imgBox.setBackground(ibBg);
+            imgBox.setClipToOutline(true);
+            imgBox.setPadding(dp(d, 1), dp(d, 1), dp(d, 1), dp(d, 1));
+            imgBox.setClickable(true);
+
+            ImageView iv = new ImageView(act);
+            if (animDr != null) {
+                iv.setImageDrawable(animDr);
+            } else {
+                iv.setImageBitmap(bmp);
+            }
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setAdjustViewBounds(true);
+            iv.setMaxHeight(dp(d, isWide ? 220 : 180));
+            iv.setOnClickListener(v -> showZoomedMedia(act, mKey, bmp, d));
+            imgBox.addView(iv, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            imgBox.setOnClickListener(v -> showZoomedMedia(act, mKey, bmp, d));
+
+            if (isWide) {
+                currentRow = null;
+                rowCount = 0;
+                LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                if (rowsAdded > 0) boxLp.topMargin = dp(d, 8);
+                container.addView(imgBox, boxLp);
+                rowsAdded++;
+            } else {
+                if (currentRow == null || rowCount >= 2) {
+                    currentRow = new LinearLayout(act);
+                    currentRow.setOrientation(LinearLayout.HORIZONTAL);
+                    currentRow.setGravity(Gravity.CENTER_VERTICAL);
+                    LinearLayout.LayoutParams rlLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    if (rowsAdded > 0) rlLp.topMargin = dp(d, 8);
+                    container.addView(currentRow, rlLp);
+                    rowsAdded++;
+                    rowCount = 0;
+                }
+                LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (rowCount > 0) boxLp.leftMargin = dp(d, 8);
+                currentRow.addView(imgBox, boxLp);
+                rowCount++;
+            }
+        }
     }
 
     private static int dp(float d, int v) {

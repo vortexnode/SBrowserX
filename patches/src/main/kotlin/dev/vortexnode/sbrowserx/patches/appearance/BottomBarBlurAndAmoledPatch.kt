@@ -57,6 +57,31 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // 1b. BottombarColor.getIconColor(ThemeParam)I (.registers 4 -> v0/v1 free)
+        // Routes ALL monochrome bottom bar icons (tabs, home, +, X, more, settings, notifications, assist)
+        // through Material You when enabled, leaving stock colors and Golden Blur 100% untouched when disabled.
+        val bbIconColorMethod = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/toolbar/BottombarColor;",
+            methodName = "getIconColor",
+            parameterTypes = listOf("Lcom/sec/android/app/sbrowser/common/toolbar/ThemeParam;"),
+            returnType = "I",
+        )
+        bbIconColorMethod.addInstructions(
+            0,
+            """
+                invoke-virtual {p1}, Lcom/sec/android/app/sbrowser/common/toolbar/ThemeParam;->isMaliciousSite()Z
+                move-result v0
+                if-nez v0, :sbrowserx_stock_bb_icon
+                iget-object v0, p0, Lcom/sec/android/app/sbrowser/toolbar/BottombarColor;->mContext:Landroid/content/Context;
+                invoke-static {v0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->getBottomBarIconColorOverride(Landroid/content/Context;)I
+                move-result v0
+                if-eqz v0, :sbrowserx_stock_bb_icon
+                return v0
+                :sbrowserx_stock_bb_icon
+                nop
+            """.trimIndent(),
+        )
+
         // 2. Bottombar.getBackgroundColor(ThemeParam)I (.locals 1)
         // Uses AMOLED pure black in night mode when enabled, and preserves translucent alpha.
         val bgMethod = findMethodOrThrow(

@@ -1032,8 +1032,8 @@ public final class SBrowserXStrings {
         putOne("en", BACKUP_EXPORT_LOCAL_SUM, "Save all SBrowserX & Samsung Internet settings (toolbar, More menu, address bar), bookmarks, and Start Page to a JSON file");
         putOne("en", HOME_LONG_PRESS_TITLE, "Long-press Home closes background tabs");
         putOne("en", TABS_LONG_PRESS_TITLE, "Long-press Tabs closes background tabs");
-        putOne("en", TABS_LONG_PRESS_SUMMARY, "Hold Tabs (~500 ms) to close all background tabs and open a clean Start Page");
-        putOne("en", HOME_LONG_PRESS_SUMMARY, "Holding the Home button (~500 ms) closes all background tabs and opens or reloads the Start Page, whether you are on a website or already on the Start Page");
+        putOne("en", TABS_LONG_PRESS_SUMMARY, "Hold Tabs (~500 ms) to close all background tabs and open or reload the Start Page. Can work separately or together with long-press Home.");
+        putOne("en", HOME_LONG_PRESS_SUMMARY, "Hold Home (~500 ms) to close all background tabs and open or reload the Start Page. Can work separately or together with long-press Tabs.");
         putOne("en", HOME_LONG_PRESS_TOAST_CLOSED, "Closed %d background tab(s)");
         putOne("en", HOME_LONG_PRESS_TOAST_RELOADED, "Start Page reloaded");
         putOne("en", BACKUP_IMPORT_LOCAL, "Restore from file");
@@ -1151,9 +1151,9 @@ public final class SBrowserXStrings {
         putOne("ru", BACKUP_EXPORT_LOCAL_SUM, "Сохранить абсолютно все настройки SBrowserX и Samsung Internet (панель инструментов, меню, адресную строку), закладки и стартовую страницу в JSON");
         putOne("ru", HOME_LONG_PRESS_TITLE, "Долгий тап по «Домой» - закрыть фоновые вкладки");
         putOne("ru", TABS_LONG_PRESS_TITLE, "Долгий тап по «Вкладки» - закрыть фоновые вкладки");
-        putOne("ru", TABS_LONG_PRESS_SUMMARY, "Удерживайте «Вкладки» (~500 мс), чтобы закрыть фоновые вкладки и открыть чистую стартовую страницу");
+        putOne("ru", TABS_LONG_PRESS_SUMMARY, "Удерживайте «Вкладки» (~500 мс), чтобы закрыть все фоновые вкладки и открыть или перезагрузить стартовую страницу. Может работать как отдельно, так и вместе с долгим тапом по «Домой».");
         putOne("uk", TABS_LONG_PRESS_TITLE, "Довгий тап по «Вкладки» - закрити фонові вкладки");
-        putOne("uk", TABS_LONG_PRESS_SUMMARY, "Утримуйте «Вкладки» (~500 мс), щоб закрити фонові вкладки та відкрити чисту стартову сторінку");
+        putOne("uk", TABS_LONG_PRESS_SUMMARY, "Утримуйте «Вкладки» (~500 мс), щоб закрити всі фонові вкладки та відкрити або перезавантажити стартову сторінку. Може працювати як окремо, так і разом із довгим тапом по «Додому».");
         putOne("es", TABS_LONG_PRESS_TITLE, "Mantener Pestañas cierra pestañas en segundo plano");
         putOne("es", TABS_LONG_PRESS_SUMMARY, "Mantén pulsado Pestañas (~500 ms) para cerrar todas las pestañas en segundo plano y abrir una página de inicio limpia");
         putOne("pt", TABS_LONG_PRESS_TITLE, "Segurar Abas fecha abas em segundo plano");
@@ -1188,7 +1188,7 @@ public final class SBrowserXStrings {
         putOne("nl", TABS_LONG_PRESS_SUMMARY, "Houd Tabbladen (~500 ms) ingedrukt om alle achtergrondtabbladen te sluiten en een schone startpagina te openen");
         putOne("sw", TABS_LONG_PRESS_TITLE, "Kubonyeza Vichupo kwa muda hufunga vichupo vya nyuma");
         putOne("sw", TABS_LONG_PRESS_SUMMARY, "Shikilia Vichupo (~500 ms) ili kufunga vichupo vyote vya nyuma na kufungua ukurasa safi wa mwanzo");
-        putOne("ru", HOME_LONG_PRESS_SUMMARY, "Удержание кнопки «Домой» (~500 мс) закрывает все фоновые вкладки и открывает или перезагружает стартовую страницу - независимо от того, открыт сейчас сайт или стартовая страница");
+        putOne("ru", HOME_LONG_PRESS_SUMMARY, "Удерживайте «Домой» (~500 мс), чтобы закрыть все фоновые вкладки и открыть или перезагрузить стартовую страницу. Может работать как отдельно, так и вместе с долгим тапом по «Вкладки».");
         putOne("ru", HOME_LONG_PRESS_TOAST_CLOSED, "Закрыто фоновых вкладок: %d");
         putOne("ru", HOME_LONG_PRESS_TOAST_RELOADED, "Стартовая страница обновлена");
         putOne("ru", BACKUP_IMPORT_LOCAL, "Восстановить из файла");

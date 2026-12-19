@@ -69,8 +69,8 @@ public final class SBrowserXPrefs {
     private static final String KEY_SP_WEATHER_STYLE = "start_page_weather_style";
     private static final String KEY_SP_WEATHER_FORECAST = "start_page_weather_forecast";
     private static final String KEY_SP_WEATHER_DYNAMIC_BG = "start_page_weather_dynamic_bg";
-    private static final String KEY_FORCE_READER_MODE = "force_reader_mode";
-    private static final String KEY_CLOSE_LAST_TAB_SP = "close_last_tab_start_page";
+    public static final String KEY_FORCE_READER_MODE = "force_reader_mode";
+    public static final String KEY_CLOSE_LAST_TAB_SP = "close_last_tab_start_page";
     public static final String KEY_PER_SITE_ZOOM_ENABLED = "per_site_zoom_enabled";
     public static final String KEY_PER_SITE_ZOOM_MAP = "per_site_zoom_map";
     private static final String KEY_SP_GLASS_OPACITY = "start_page_glass_opacity";
@@ -78,11 +78,18 @@ public final class SBrowserXPrefs {
     private static final String KEY_AMOLED_V141_RESET_DONE = "amoled_v141_reset_done";
     public static final String KEY_CUSTOM_SEARCH_ENGINES = "custom_search_engines_json";
     public static final String KEY_AMOLED_BLACK = "amoled_black_enabled";
+    public static final String KEY_MATERIAL_YOU_ACCENT = "material_you_accent_enabled";
     public static final String KEY_FORCE_ADAPTIVE_DARK = "force_adaptive_dark_enabled";
     public static final String KEY_DARK_BRIGHT_IMAGES = "dark_bright_images_enabled";
     public static final String KEY_EXTERNAL_DOWNLOADER = "external_downloader_enabled";
     public static final String KEY_EXTERNAL_DOWNLOADER_PKG = "external_downloader_package";
     public static final String KEY_EXTERNAL_DOWNLOADER_IMAGES = "external_downloader_images_enabled";
+    public static final String KEY_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES = "external_downloader_min_size_bytes";
+    public static final long DEFAULT_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES = 1024L * 1024L;
+    public static final long MAX_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES = 100L * 1024L * 1024L * 1024L;
+    public static final String KEY_LOG_CLEAR_SINCE_MS = "log_clear_since_ms";
+    public static final String KEY_CUSTOM_SEARCH_ENABLED = "custom_search_engine_enabled";
+    public static final String KEY_CUSTOM_SEARCH_ACTIVE_ID = "custom_search_engine_active_id";
     public static final String KEY_AUTO_CLOSE_1DAY = "auto_close_tabs_1day_enabled";
     public static final String KEY_GOOGLE_TRANSLATE = "google_translate_backend_enabled";
     public static final String KEY_TRANS_TARGET_LANG = "google_translate_target_lang";
@@ -350,6 +357,14 @@ public final class SBrowserXPrefs {
     public static void setAmoledBlackEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(KEY_AMOLED_BLACK, enabled).apply();
         markFeatureViewed(context, FEATURE_AMOLED);
+    }
+
+    public static boolean isMaterialYouAccentEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_MATERIAL_YOU_ACCENT, false);
+    }
+
+    public static void setMaterialYouAccentEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_MATERIAL_YOU_ACCENT, enabled).apply();
     }
 
     public static boolean isForceAdaptiveDarkEnabled(Context context) {
@@ -781,6 +796,91 @@ public final class SBrowserXPrefs {
     public static void setExternalDownloaderImagesEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(KEY_EXTERNAL_DOWNLOADER_IMAGES, enabled).apply();
         markFeatureViewed(context, FEATURE_EXT_DOWNLOADER);
+    }
+
+    public static long getExternalDownloaderMinSizeBytes(Context context) {
+        SharedPreferences p = prefs(context);
+        if (p.contains(KEY_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES)) {
+            long val = p.getLong(KEY_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES, DEFAULT_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES);
+            return Math.max(0L, Math.min(val, MAX_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES));
+        }
+        // Backward-compatible migration from legacy "Also forward images" toggle
+        if (p.getBoolean(KEY_EXTERNAL_DOWNLOADER_IMAGES, false)) {
+            return 0L;
+        }
+        return DEFAULT_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES;
+    }
+
+    public static void setExternalDownloaderMinSizeBytes(Context context, long bytes) {
+        long safe = Math.max(0L, Math.min(bytes, MAX_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES));
+        prefs(context).edit()
+                .putLong(KEY_EXTERNAL_DOWNLOADER_MIN_SIZE_BYTES, safe)
+                .putBoolean(KEY_EXTERNAL_DOWNLOADER_IMAGES, safe == 0L)
+                .apply();
+        markFeatureViewed(context, FEATURE_EXT_DOWNLOADER);
+    }
+
+    public static boolean shouldHandOffToExternalDownloader(Context context, long fileSizeBytes, boolean isImage) {
+        if (!isExternalDownloaderEnabled(context)) return false;
+        long minBytes = getExternalDownloaderMinSizeBytes(context);
+        if (minBytes <= 0L) return true;
+        if (fileSizeBytes > 0L) return fileSizeBytes >= minBytes;
+        // Unknown size (missing Content-Length): keep images in browser, hand off other files to manager
+        return !isImage;
+    }
+
+    public static String formatFileSizeThreshold(long bytes, String lang) {
+        boolean ru = "ru".equalsIgnoreCase(lang);
+        boolean uk = "uk".equalsIgnoreCase(lang);
+        if (bytes <= 0L) {
+            return ru ? "Все файлы (0 Б)" : (uk ? "Усі файли (0 Б)" : "All files (0 B)");
+        }
+        long gb = 1024L * 1024L * 1024L;
+        long mb = 1024L * 1024L;
+        long kb = 1024L;
+        if (bytes >= gb && bytes % gb == 0L) {
+            return (bytes / gb) + (ru || uk ? " ГБ" : " GB");
+        }
+        if (bytes >= gb) {
+            return String.format(java.util.Locale.US, "%.1f %s", bytes / (double) gb, ru || uk ? "ГБ" : "GB");
+        }
+        if (bytes >= mb && bytes % mb == 0L) {
+            return (bytes / mb) + (ru || uk ? " МБ" : " MB");
+        }
+        if (bytes >= mb) {
+            return String.format(java.util.Locale.US, "%.1f %s", bytes / (double) mb, ru || uk ? "МБ" : "MB");
+        }
+        if (bytes >= kb && bytes % kb == 0L) {
+            return (bytes / kb) + (ru || uk ? " КБ" : " KB");
+        }
+        if (bytes >= kb) {
+            return String.format(java.util.Locale.US, "%.1f %s", bytes / (double) kb, ru || uk ? "КБ" : "KB");
+        }
+        return bytes + (ru || uk ? " Б" : " B");
+    }
+
+    public static long getLogClearSinceMs(Context context) {
+        return prefs(context).getLong(KEY_LOG_CLEAR_SINCE_MS, 0L);
+    }
+
+    public static void setLogClearSinceMs(Context context, long tsMs) {
+        prefs(context).edit().putLong(KEY_LOG_CLEAR_SINCE_MS, Math.max(0L, tsMs)).apply();
+    }
+
+    public static boolean isCustomSearchEngineEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_CUSTOM_SEARCH_ENABLED, false);
+    }
+
+    public static void setCustomSearchEngineEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_CUSTOM_SEARCH_ENABLED, enabled).apply();
+    }
+
+    public static String getActiveCustomSearchEngineId(Context context) {
+        return prefs(context).getString(KEY_CUSTOM_SEARCH_ACTIVE_ID, "");
+    }
+
+    public static void setActiveCustomSearchEngineId(Context context, String id) {
+        prefs(context).edit().putString(KEY_CUSTOM_SEARCH_ACTIVE_ID, id != null ? id : "").apply();
     }
 
     public static boolean isAutoClose1DayEnabled(Context context) {

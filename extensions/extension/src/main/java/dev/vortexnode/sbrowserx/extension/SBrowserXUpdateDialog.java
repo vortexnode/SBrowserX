@@ -43,6 +43,7 @@ public final class SBrowserXUpdateDialog {
     private static final String KEY_CACHED_TAG = "sbrowserx_update_cached_tag";
     private static final String KEY_CACHED_URL = "sbrowserx_update_cached_url";
     private static final String KEY_CACHED_BODY = "sbrowserx_update_cached_body";
+    private static final String KEY_CACHED_I18N_JSON = "sbrowserx_update_cached_i18n_json";
 
     private static volatile boolean sCheckedThisProcess = false;
     private static volatile boolean sShowing = false;
@@ -63,7 +64,7 @@ public final class SBrowserXUpdateDialog {
                 + "- Allow PiP video to keep playing with other apps\n"
                 + "- Improved keyboard and Back-button responsiveness\n"
                 + "- In-app update available prompt";
-        showDialog(act, "v1.6.1", RELEASES_FALLBACK_URL, sampleBody);
+        showDialog(act, "v1.6.1", RELEASES_FALLBACK_URL, sampleBody, "");
     }
 
     public static void checkAndShowIfNeeded(Activity act) {
@@ -82,11 +83,12 @@ public final class SBrowserXUpdateDialog {
             String cachedTag = sp.getString(KEY_CACHED_TAG, "");
             String cachedUrl = sp.getString(KEY_CACHED_URL, RELEASES_FALLBACK_URL);
             String cachedBody = sp.getString(KEY_CACHED_BODY, "");
+            String cachedI18n = sp.getString(KEY_CACHED_I18N_JSON, "");
             if (isRemoteNewer(cachedTag, SBrowserXChangelogDialog.CURRENT_VERSION)) {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     Activity a = actRef.get();
                     if (a != null && !a.isFinishing() && !a.isDestroyed()) {
-                        showDialog(a, cachedTag, cachedUrl, cachedBody);
+                        showDialog(a, cachedTag, cachedUrl, cachedBody, cachedI18n);
                     }
                 }, 600L);
             }
@@ -119,19 +121,21 @@ public final class SBrowserXUpdateDialog {
                 String htmlUrl = json.optString("html_url", RELEASES_FALLBACK_URL).trim();
                 String body = json.optString("body", "");
                 if (tag.isEmpty()) return;
+                String i18nJson = fetchReleaseI18nAsset(json.optJSONArray("assets"));
 
                 SBrowserXPrefs.setUpdateCheckLastMs(appCtx, System.currentTimeMillis());
                 sp.edit()
                         .putString(KEY_CACHED_TAG, tag)
                         .putString(KEY_CACHED_URL, htmlUrl)
                         .putString(KEY_CACHED_BODY, body)
+                        .putString(KEY_CACHED_I18N_JSON, i18nJson)
                         .apply();
 
                 if (isRemoteNewer(tag, SBrowserXChangelogDialog.CURRENT_VERSION)) {
                     new Handler(Looper.getMainLooper()).post(() -> {
                         Activity a = actRef.get();
                         if (a != null && !a.isFinishing() && !a.isDestroyed()) {
-                            showDialog(a, tag, htmlUrl, body);
+                            showDialog(a, tag, htmlUrl, body, i18nJson);
                         }
                     });
                 }
@@ -171,7 +175,7 @@ public final class SBrowserXUpdateDialog {
         }
     }
 
-    private static void showDialog(final Activity act, final String remoteTag, final String releaseUrl, final String body) {
+    private static void showDialog(final Activity act, final String remoteTag, final String releaseUrl, final String body, final String i18nJson) {
         if (sShowing || act == null || act.isFinishing() || act.isDestroyed()) return;
         sShowing = true;
         try {
@@ -202,7 +206,7 @@ public final class SBrowserXUpdateDialog {
                     ? remoteTag.substring(1) : remoteTag;
             String versionLine = String.format(Locale.ROOT, versionFmt, cleanRemote, SBrowserXChangelogDialog.CURRENT_VERSION);
 
-            List<String> allBullets = extractBullets(body, lang);
+            List<String> allBullets = extractBulletsForLocale(i18nJson, body, lang);
             int maxBullets = 5;
             StringBuilder bulletsSb = new StringBuilder();
             int shown = Math.min(allBullets.size(), maxBullets);
@@ -401,41 +405,101 @@ public final class SBrowserXUpdateDialog {
         }
     }
 
+    private static String fetchReleaseI18nAsset(org.json.JSONArray assets) {
+        if (assets == null) return "";
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject a = assets.optJSONObject(i);
+            if (a == null) continue;
+            if (!"release-notes-i18n.json".equals(a.optString("name", ""))) continue;
+            String dlUrl = a.optString("browser_download_url", "");
+            if (dlUrl.isEmpty()) continue;
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(dlUrl).openConnection();
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestProperty("User-Agent", "SBrowserX-Updater");
+                if (c.getResponseCode() != 200) return "";
+                StringBuilder sb = new StringBuilder();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        sb.append(line);
+                    }
+                }
+                return sb.toString();
+            } catch (Throwable ignored) {
+                return "";
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        return "";
+    }
+
+    private static List<String> extractBulletsForLocale(String i18nJson, String body, String lang) {
+        if (i18nJson != null && !i18nJson.trim().isEmpty()) {
+            try {
+                JSONObject obj = new JSONObject(i18nJson);
+                String safeLang = (lang != null && !lang.isEmpty()) ? lang : "en";
+                org.json.JSONArray arr = obj.optJSONArray(safeLang);
+                if (arr == null || arr.length() == 0) {
+                    arr = obj.optJSONArray("en");
+                }
+                if (arr != null && arr.length() > 0) {
+                    List<String> out = new ArrayList<>();
+                    for (int i = 0; i < arr.length(); i++) {
+                        String s = arr.optString(i, "").trim();
+                        if (!s.isEmpty()) out.add(s);
+                    }
+                    if (!out.isEmpty()) return out;
+                }
+            } catch (Throwable ignored) {}
+        }
+        return extractBullets(body, lang);
+    }
+
     private static List<String> extractBullets(String body, String lang) {
-        List<String> out = new ArrayList<>();
-        if (body == null || body.trim().isEmpty()) return out;
+        List<String> ruOut = new ArrayList<>();
+        List<String> enOut = new ArrayList<>();
+        List<String> allOut = new ArrayList<>();
+        if (body == null || body.trim().isEmpty()) return allOut;
         boolean preferRu = "ru".equals(lang) || "uk".equals(lang);
         String[] lines = body.replace("\r\n", "\n").split("\n");
-        boolean inPreferredSection = !preferRu;
-        boolean sawRuHeader = false;
+        int section = 0; // 0 = unknown, 1 = ru, 2 = en
+        boolean sawLangHeader = false;
         for (String raw : lines) {
             String line = raw.trim();
             String lower = line.toLowerCase(Locale.ROOT);
             if (line.startsWith("#")) {
-                if (lower.contains("что нового") || lower.contains("обновлен") || lower.contains("русск") || lower.equals("## ru")) {
-                    sawRuHeader = true;
-                    inPreferredSection = preferRu;
-                } else if (lower.contains("what's new") || lower.contains("english") || lower.equals("## en")) {
-                    inPreferredSection = !preferRu;
+                if (lower.contains("что нового") || lower.contains("обновлен") || lower.contains("русск")
+                        || lower.equals("## ru") || lower.equals("### ru")) {
+                    section = 1;
+                    sawLangHeader = true;
+                } else if (lower.contains("what's new") || lower.contains("english")
+                        || lower.equals("## en") || lower.equals("### en")) {
+                    section = 2;
+                    sawLangHeader = true;
                 }
                 continue;
             }
-            if (!inPreferredSection && sawRuHeader) continue;
             if (line.startsWith("- ") || line.startsWith("* ")) {
                 String item = line.substring(2).replace("**", "").replace("`", "").trim();
-                if (!item.isEmpty()) out.add(item);
-            }
-        }
-        if (out.isEmpty() && preferRu) {
-            for (String raw : lines) {
-                String line = raw.trim();
-                if (line.startsWith("- ") || line.startsWith("* ")) {
-                    String item = line.substring(2).replace("**", "").replace("`", "").trim();
-                    if (!item.isEmpty()) out.add(item);
+                if (item.isEmpty()) continue;
+                allOut.add(item);
+                if (section == 1) {
+                    ruOut.add(item);
+                } else if (section == 2) {
+                    enOut.add(item);
                 }
             }
         }
-        return out;
+        if (sawLangHeader) {
+            if (preferRu && !ruOut.isEmpty()) return ruOut;
+            if (!enOut.isEmpty()) return enOut;
+            if (!ruOut.isEmpty()) return ruOut;
+        }
+        return allOut;
     }
 
     private static void applyOneUiWindowBlur(View view, int radius, int bgColor) {
