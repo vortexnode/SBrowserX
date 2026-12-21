@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Bundle;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
@@ -74,19 +75,43 @@ public final class SBrowserXSettingsSearch {
         return false;
     }
 
+    private static final String NATIVE_SETTINGS_ACTIVITY = "com.sec.android.app.sbrowser.settings.SettingsActivity";
+    private static final String EXTRA_SHOW_FRAGMENT = "sbrowser.settings.show_fragment";
+    private static final String EXTRA_SHOW_FRAGMENT_ARGS = "sbrowser.settings.show_fragment_args";
+    private static final String FRAG_LAYOUT = "com.sec.android.app.sbrowser.settings.LayoutPreferenceFragment";
+    private static final String FRAG_DISPLAY = "com.sec.android.app.sbrowser.settings.DisplayPreferenceFragment";
+    private static final String FRAG_DARK_MODE = "com.sec.android.app.sbrowser.settings.manage_dark_mode.ManageDarkModePreferenceFragment";
+    private static final String FRAG_PRIVACY = "com.sec.android.app.sbrowser.settings.security_panel.PrivacyPreferenceFragment";
+    private static final String FRAG_USEFUL = "com.sec.android.app.sbrowser.settings.UsefulFeaturesPreferenceFragment";
+    private static final String FRAG_AUTOCLOSE = "com.sec.android.app.sbrowser.settings.auto_close_unused_tabs.AutoCloseUnusedTabsPreferenceFragment";
+
     private static final class Entry {
         final String key;
         final String titleKey;
         final String engKeywords;
         final String categoryKey;
         final Class<?> targetActivity;
+        final String targetFragmentClass;
+        final String targetPrefKey;
 
         Entry(String key, String titleKey, String engKeywords, String categoryKey, Class<?> targetActivity) {
+            this(key, titleKey, engKeywords, categoryKey, targetActivity, null, null);
+        }
+
+        Entry(String key, String titleKey, String engKeywords, String categoryKey,
+              String targetFragmentClass, String targetPrefKey) {
+            this(key, titleKey, engKeywords, categoryKey, null, targetFragmentClass, targetPrefKey);
+        }
+
+        private Entry(String key, String titleKey, String engKeywords, String categoryKey,
+                      Class<?> targetActivity, String targetFragmentClass, String targetPrefKey) {
             this.key = key;
             this.titleKey = titleKey;
             this.engKeywords = engKeywords;
             this.categoryKey = categoryKey;
             this.targetActivity = targetActivity;
+            this.targetFragmentClass = targetFragmentClass;
+            this.targetPrefKey = targetPrefKey;
         }
     }
 
@@ -128,22 +153,22 @@ public final class SBrowserXSettingsSearch {
                     SBrowserXExternalDownloaderDialogActivity.class),
             new Entry("sbx_srch_unlimited_tabs", SBrowserXStrings.UNLIMITED_TABS_TITLE,
                     "Unlimited tabs remove 99 tab limit 9999", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_USEFUL, "sbrowserx_unlimited_tabs"),
             new Entry("sbx_srch_text_reflow", SBrowserXStrings.TEXT_REFLOW_TITLE,
                     "Text reflow wrap on zoom Opera", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_USEFUL, "sbrowserx_text_reflow_zoom"),
             new Entry("sbx_srch_force_reader", SBrowserXStrings.FORCE_READER_TITLE,
                     "Force Reader Mode every website article", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_USEFUL, "sbrowserx_force_reader_mode"),
             new Entry("sbx_srch_close_last_tab", SBrowserXStrings.CLOSE_LAST_TAB_SP_TITLE,
                     "Close last tab open Start Page instead of exit", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_USEFUL, "sbrowserx_close_last_tab_sp"),
             new Entry("sbx_srch_per_site_zoom", SBrowserXStrings.PER_SITE_ZOOM_TITLE,
                     "Per-site zoom remember scale domain", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_USEFUL, "sbrowserx_per_site_zoom"),
             new Entry("sbx_srch_autoclose_1d", SBrowserXStrings.AUTOCLOSE_1D_TITLE,
                     "Auto-close unused tabs 1 day", "__TABS_READING__",
-                    SBrowserXSettingsActivity.class),
+                    FRAG_AUTOCLOSE, "pref_auto_close_unused_tabs"),
 
             // Backup & Sync
             new Entry("sbx_srch_sync_backup", SBrowserXStrings.SYNC_BACKUP_TITLE,
@@ -194,49 +219,49 @@ public final class SBrowserXSettingsSearch {
             // Appearance & Blur & Dark Mode
             new Entry("sbx_srch_material_you", SBrowserXStrings.MATERIAL_YOU_TITLE,
                     "Material You accent colors wallpaper palette theme dynamic", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_material_you_accent"),
             new Entry("sbx_srch_amoled", SBrowserXStrings.AMOLED_TITLE,
                     "AMOLED pure black theme dark mode #000000", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_DARK_MODE, "sbrowserx_dark_amoled"),
             new Entry("sbx_srch_bottom_blur", SBrowserXStrings.BOTTOM_BLUR_TITLE,
                     "Translucent bottom bar blur glass", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_blur_bottom_sw"),
             new Entry("sbx_srch_url_blur", SBrowserXStrings.URL_BAR_BLUR_TITLE,
                     "Address bar URL bar blur glass", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_blur_url_sw"),
             new Entry("sbx_srch_compact_blur", SBrowserXStrings.COMPACT_BAR_BLUR_TITLE,
                     "Compact mode bar blur transparency", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_blur_compact_sw"),
             new Entry("sbx_srch_more_menu_blur", SBrowserXStrings.MORE_MENU_BLUR_TITLE,
                     "More menu popup blur glass", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_blur_menu_sw"),
             new Entry("sbx_srch_ext_popup_blur", SBrowserXStrings.EXT_POPUP_BLUR_TITLE,
                     "Extension popup blur transparency", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_blur_ext_sw"),
             new Entry("sbx_srch_transparency", SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE,
                     "Toolbar panel transparency opacity slider", SBrowserXStrings.CAT_APPEARANCE,
                     SBrowserXTransparencyDialogActivity.class),
             new Entry("sbx_srch_force_dark", SBrowserXStrings.FORCE_DARK_TITLE,
                     "Force adaptive dark mode websites", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_DARK_MODE, null),
             new Entry("sbx_srch_dark_bright", SBrowserXStrings.DARK_BRIGHT_IMG_TITLE,
                     "Dark mode bright images contrast", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_DARK_MODE, "pref_web_dark_mode_brightness"),
             new Entry("sbx_srch_dark_force_light", SBrowserXStrings.DARK_FORCE_LIGHT_TITLE,
                     "Dark mode force light sites", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_DARK_MODE, null),
             new Entry("sbx_srch_auto_hc", SBrowserXStrings.AUTO_HIGH_CONTRAST_TITLE,
                     "Auto high contrast dark mode text", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_DISPLAY, "sbrowserx_auto_high_contrast_dark"),
             new Entry("sbx_srch_compact_btn", SBrowserXStrings.COMPACT_AI_BTN_TITLE,
                     "Compact layout toolbar button shortcut", SBrowserXStrings.CAT_APPEARANCE,
                     SBrowserXCompactButtonDialogActivity.class),
             new Entry("sbx_srch_home_lp", SBrowserXStrings.HOME_LONG_PRESS_TITLE,
                     "Home button long press action", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_home_long_press_close_bg"),
             new Entry("sbx_srch_tabs_lp", SBrowserXStrings.TABS_LONG_PRESS_TITLE,
                     "Tabs button long press action", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_LAYOUT, "sbrowserx_tabs_long_press_close_bg"),
 
             // Extensions
             new Entry("sbx_srch_ext_manage", SBrowserXStrings.EXT_MANAGE_TITLE,
@@ -252,10 +277,10 @@ public final class SBrowserXSettingsSearch {
                     SBrowserXWebRtcDialogActivity.class),
             new Entry("sbx_srch_fingerprint", SBrowserXStrings.FINGERPRINT_TITLE,
                     "Anti-fingerprint canvas protection", SBrowserXStrings.CAT_PRIVACY,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_PRIVACY, "sbrowserx_privacy_fingerprint"),
             new Entry("sbx_srch_hide_adblock", SBrowserXStrings.HIDE_ADBLOCKERS_TITLE,
                     "Hide ad blockers menu Samsung store", SBrowserXStrings.CAT_PRIVACY,
-                    SBrowserXSettingsActivity.class),
+                    FRAG_PRIVACY, "sbrowserx_privacy_hide_adblockers"),
 
             // Debug & Logs
             new Entry("sbx_srch_logs", "__LOGS__",
@@ -326,7 +351,7 @@ public final class SBrowserXSettingsSearch {
                 case "ko": return "탭 및 읽기";
                 case "zh": return "标签页与阅读";
                 case "vi": return "Thẻ và đọc";
-                case "th": return "แท็บและการอ่าน";
+                case "sw": return "Vichupo na usomaji";
                 case "id": return "Tab & membaca";
                 case "fa": return "زبانه‌ها و مطالعه";
                 default: return "Tabs & Reading";
@@ -352,7 +377,7 @@ public final class SBrowserXSettingsSearch {
                 case "ko": return "디버그 및 로그 (저장 / 지우기)";
                 case "zh": return "调试与日志（保存 / 清除）";
                 case "vi": return "Gỡ lỗi và nhật ký (lưu / xóa)";
-                case "th": return "ดีบักและบันทึก (บันทึก / ล้าง)";
+                case "sw": return "Utatuzi na kumbukumbu (hifadhi / futa)";
                 case "id": return "Debug dan log (simpan / hapus)";
                 case "fa": return "اشکال‌زدایی و گزارش‌ها (ذخیره / پاک کردن)";
                 default: return "Debug and logs (save / clear)";
@@ -374,24 +399,55 @@ public final class SBrowserXSettingsSearch {
             String key = (String) keyObj;
             if (!key.startsWith(KEY_PREFIX)) return false;
 
-            Class<?> target = SBrowserXSettingsActivity.class;
+            Entry matched = null;
             for (Entry e : ENTRIES) {
                 if (e.key.equals(key)) {
-                    target = e.targetActivity;
+                    matched = e;
                     break;
                 }
             }
-            Intent intent = new Intent(activity, target);
-            intent.putExtra(EXTRA_SCROLL_TO_KEY, key);
-            if (target == SBrowserXSettingsActivity.class) {
+            if (matched != null) {
+                openEntry(activity, matched);
+            } else {
+                Intent intent = new Intent(activity, SBrowserXSettingsActivity.class);
+                intent.putExtra(EXTRA_SCROLL_TO_KEY, key);
                 intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                activity.startActivity(intent);
             }
-            activity.startActivity(intent);
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "handleSearchItemClick failed", t);
             return false;
         }
+    }
+
+    private static void openEntry(Activity activity, Entry e) {
+        if (activity == null || e == null) return;
+        if (e.targetFragmentClass != null) {
+            Intent intent = new Intent();
+            intent.setClassName(activity.getPackageName(), NATIVE_SETTINGS_ACTIVITY);
+            intent.putExtra(EXTRA_SHOW_FRAGMENT, e.targetFragmentClass);
+            if (e.targetPrefKey != null && !e.targetPrefKey.isEmpty()) {
+                Bundle args = new Bundle();
+                args.putString("preference_key", e.targetPrefKey);
+                args.putString(":settings:fragment_args_key", e.targetPrefKey);
+                intent.putExtra(EXTRA_SHOW_FRAGMENT_ARGS, args);
+            }
+            activity.startActivity(intent);
+            return;
+        }
+        Class<?> target = e.targetActivity != null ? e.targetActivity : SBrowserXSettingsActivity.class;
+        if (target == SBrowserXSettingsActivity.class
+                && activity instanceof SBrowserXSettingsActivity) {
+            ((SBrowserXSettingsActivity) activity).scrollToAndHighlight(e.key);
+            return;
+        }
+        Intent intent = new Intent(activity, target);
+        intent.putExtra(EXTRA_SCROLL_TO_KEY, e.key);
+        if (target == SBrowserXSettingsActivity.class) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        }
+        activity.startActivity(intent);
     }
 
     private static List<String> loadRecentSearches(Context ctx) {
@@ -804,14 +860,7 @@ public final class SBrowserXSettingsSearch {
                                 }
                                 hideKeyboard(act, input);
                                 dialog.dismiss();
-                                if (e.targetActivity == SBrowserXSettingsActivity.class
-                                        && act instanceof SBrowserXSettingsActivity) {
-                                    ((SBrowserXSettingsActivity) act).scrollToAndHighlight(e.key);
-                                } else {
-                                    Intent intent = new Intent(act, e.targetActivity);
-                                    intent.putExtra(EXTRA_SCROLL_TO_KEY, e.key);
-                                    act.startActivity(intent);
-                                }
+                                openEntry(act, e);
                             }
                         });
                         resultsCard.addView(row);
