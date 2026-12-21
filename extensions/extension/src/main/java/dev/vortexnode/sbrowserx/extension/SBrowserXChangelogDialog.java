@@ -1,5 +1,10 @@
 package dev.vortexnode.sbrowserx.extension;
 
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Path;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
