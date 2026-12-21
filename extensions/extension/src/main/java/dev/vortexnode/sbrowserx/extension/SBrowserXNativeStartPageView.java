@@ -94,10 +94,11 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
     private int mDragCols = 4;
     public static final String KEY_TILE_FILL_STYLE = "start_page_tile_fill_style";
     public static int getTileFillStyle(Context ctx) {
-        if (ctx == null) return 0;
+        if (ctx == null) return 1;
         try {
-            return ctx.getSharedPreferences(SBrowserXPrefs.PREFS_NAME, Context.MODE_PRIVATE)
+            int v = ctx.getSharedPreferences(SBrowserXPrefs.PREFS_NAME, Context.MODE_PRIVATE)
                     .getInt(KEY_TILE_FILL_STYLE, 1);
+            return (v == 0) ? 0 : 1;
         } catch (Throwable ignored) {
             return 1;
         }
@@ -832,6 +833,39 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
         return flags;
     }
 
+    private static boolean isMultiColorIcon(Bitmap bmp) {
+        if (bmp == null || bmp.isRecycled()) return false;
+        try {
+            Bitmap s = Bitmap.createScaledBitmap(bmp, 24, 24, true);
+            int sw = s.getWidth(), sh = s.getHeight();
+            int[] buckets = new int[6];
+            int satTotal = 0;
+            float[] hsv = new float[3];
+            for (int y = 0; y < sh; y++) {
+                for (int x = 0; x < sw; x++) {
+                    int px = s.getPixel(x, y);
+                    if (Color.alpha(px) < 180) continue;
+                    Color.colorToHSV(px, hsv);
+                    if (hsv[1] >= 0.42f && hsv[2] >= 0.28f) {
+                        int b = Math.min(5, Math.max(0, (int) (hsv[0] / 60f)));
+                        buckets[b]++;
+                        satTotal++;
+                    }
+                }
+            }
+            if (s != bmp) s.recycle();
+            if (satTotal < 16) return false;
+            int distinct = 0;
+            int minBucket = Math.max(4, Math.round(satTotal * 0.10f));
+            for (int c : buckets) {
+                if (c >= minBucket) distinct++;
+            }
+            return distinct >= 3;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private static int extractSmartTileColor(Bitmap bmp) {
         if (bmp == null || bmp.isRecycled()) return 0;
         int w = bmp.getWidth();
@@ -997,7 +1031,7 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
             bd.setFilterBitmap(true);
 
             GradientDrawable scrim = new GradientDrawable();
-            scrim.setColor(night ? Color.argb(88, 0x10, 0x12, 0x18) : Color.argb(48, 0xFF, 0xFF, 0xFF));
+            scrim.setColor(night ? Color.argb(88, 0x10, 0x12, 0x18) : Color.argb(0, 0xFF, 0xFF, 0xFF));
             scrim.setCornerRadius(radius);
 
             GradientDrawable sheen = new GradientDrawable(
@@ -1081,34 +1115,35 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
                 boolean nightUi = isNightUi(iconBox.getContext());
                 int fillStyle = getTileFillStyle(iconBox.getContext());
                 if (fillStyle == 1) {
-                    // Variant 1: Smart dominant/edge color bleed + theme-aware dark/light surface
-                    int dom = extractSmartTileColor(bmp);
-                    int topCol;
-                    int botCol;
-                    int rimCol;
-                    if (dom != 0) {
-                        // Guard against logo melting into its own dominant color (e.g. green-on-green GitHub)
-                        int adj = hasLowContrastAgainst(bmp, dom)
-                                ? (nightUi ? 0xFF20252F : 0xFFE8ECF2)
-                                : (nightUi ? dimIfTooBright(dom) : dom);
-                        topCol = adjustRgbBrightness(adj, 1.09f);
-                        botCol = adjustRgbBrightness(adj, 0.84f);
-                        rimCol = nightUi ? Color.argb(44, 0xFF, 0xFF, 0xFF) : Color.argb(28, 0x00, 0x00, 0x00);
-                    } else if (nightUi) {
-                        topCol = 0xFF282E3A;
-                        botCol = 0xFF191D26;
-                        rimCol = Color.argb(46, 0xFF, 0xFF, 0xFF);
+                    // Adaptive hybrid: multi-color icons (like Google) use clean Ambient Blur;
+                    // single/dual-color icons use smart dominant color + theme-aware contrast plate.
+                    if (isMultiColorIcon(bmp)) {
+                        iconBox.setBackground(buildAmbientBlurSquircleBg(iconBox.getContext(), bmp, boxSize, nightUi));
                     } else {
-                        topCol = 0xFFFFFFFF;
-                        botCol = 0xFFEEF1F6;
-                        rimCol = Color.argb(26, 0x00, 0x00, 0x00);
+                        int dom = extractSmartTileColor(bmp);
+                        int topCol;
+                        int botCol;
+                        int rimCol;
+                        if (dom != 0) {
+                            int adj = hasLowContrastAgainst(bmp, dom)
+                                    ? (nightUi ? 0xFF20252F : 0xFFE8ECF2)
+                                    : (nightUi ? dimIfTooBright(dom) : dom);
+                            topCol = adjustRgbBrightness(adj, 1.09f);
+                            botCol = adjustRgbBrightness(adj, 0.84f);
+                            rimCol = nightUi ? Color.argb(44, 0xFF, 0xFF, 0xFF) : Color.argb(28, 0x00, 0x00, 0x00);
+                        } else if (nightUi) {
+                            topCol = 0xFF282E3A;
+                            botCol = 0xFF191D26;
+                            rimCol = Color.argb(46, 0xFF, 0xFF, 0xFF);
+                        } else {
+                            topCol = 0xFFFFFFFF;
+                            botCol = 0xFFEEF1F6;
+                            rimCol = Color.argb(26, 0x00, 0x00, 0x00);
+                        }
+                        iconBox.setBackground(buildElevatedSquircleBg(boxSize, topCol, botCol, rimCol));
                     }
-                    iconBox.setBackground(buildElevatedSquircleBg(boxSize, topCol, botCol, rimCol));
-                } else if (fillStyle == 2) {
-                    // Variant 2: Ambient blurred icon background with subtle theme scrim
-                    iconBox.setBackground(buildAmbientBlurSquircleBg(iconBox.getContext(), bmp, boxSize, nightUi));
                 } else {
-                    // Classic (old) mode for A/B comparison
+                    // Classic (pre-1.6.3 white plate)
                     int topCol = isLightOnly ? 0xFF282E3A : 0xFFFFFFFF;
                     int botCol = isLightOnly ? 0xFF191D26 : 0xFFEEF1F6;
                     int rimCol = isLightOnly ? Color.argb(46, 0xFF, 0xFF, 0xFF) : Color.argb(26, 0x00, 0x00, 0x00);

@@ -199,8 +199,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                 textPrimary, textSecondary, v -> {
                     String[] opts = new String[]{
                             tileFillStyleLabel(0),
-                            tileFillStyleLabel(1),
-                            tileFillStyleLabel(2)
+                            tileFillStyleLabel(1)
                     };
                     int cur = dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this);
                     new android.app.AlertDialog.Builder(this)
@@ -1058,28 +1057,79 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
     private String tileFillStyleTitle() {
         String l = SBrowserXStrings.getAppLang();
         if (l == null) l = "en";
-        if (l.startsWith("ru")) return "Стиль подложки (тест)";
-        if (l.startsWith("uk")) return "Стиль підкладки (тест)";
-        return "Tile fill style (test)";
+        switch (l.toLowerCase(java.util.Locale.ROOT)) {
+            case "ru": return "Стиль подложки ярлыков";
+            case "uk": return "Стиль підкладки ярликів";
+            case "de": return "Kachelhintergrund-Stil";
+            case "fr": return "Style de fond des raccourcis";
+            case "es": return "Estilo de fondo de accesos directos";
+            case "it": return "Stile sfondo scorciatoie";
+            case "pt": return "Estilo do fundo dos atalhos";
+            case "pl": return "Styl tła skrótów";
+            case "tr": return "Kısayol arka plan stili";
+            case "nl": return "Achtergrondstijl van snelkoppelingen";
+            case "ar": return "نمط خلفية الاختصارات";
+            case "hi": return "शॉर्टकट पृष्ठभूमि शैली";
+            case "ja": return "ショートカットの背景スタイル";
+            case "ko": return "바로가기 배경 스타일";
+            case "zh": return "快捷方式背景样式";
+            case "vi": return "Kiểu nền lối tắt";
+            case "sw": return "Mtindo wa mandharinyuma ya mikato";
+            case "id": return "Gaya latar belakang pintasan";
+            case "fa": return "سبک پس‌زمینه میان‌برها";
+            default: return "Shortcut tile style";
+        }
     }
 
     private String tileFillStyleLabel(int style) {
         String l = SBrowserXStrings.getAppLang();
         if (l == null) l = "en";
-        boolean ru = l.startsWith("ru");
-        boolean uk = l.startsWith("uk");
-        if (style == 1) {
-            return ru ? "Вариант 1: Умная заливка (цвет + тема)"
-                    : (uk ? "Варіант 1: Розумна заливка (колір + тема)"
-                    : "Option 1: Smart color + theme");
+        String lc = l.toLowerCase(java.util.Locale.ROOT);
+        if (style == 0) {
+            switch (lc) {
+                case "ru": return "Классический (как до 1.6.3)";
+                case "uk": return "Класичний (як до 1.6.3)";
+                case "de": return "Klassisch (wie vor 1.6.3)";
+                case "fr": return "Classique (avant 1.6.3)";
+                case "es": return "Clásico (antes de 1.6.3)";
+                case "it": return "Classico (prima di 1.6.3)";
+                case "pt": return "Clássico (antes da 1.6.3)";
+                case "pl": return "Klasyczny (przed 1.6.3)";
+                case "tr": return "Klasik (1.6.3 öncesi)";
+                case "nl": return "Klassiek (voor 1.6.3)";
+                case "ar": return "كلاسيكي (قبل 1.6.3)";
+                case "hi": return "क्लासिक (1.6.3 से पहले)";
+                case "ja": return "クラシック (1.6.3 以前)";
+                case "ko": return "클래식 (1.6.3 이전)";
+                case "zh": return "经典（1.6.3 之前）";
+                case "vi": return "Cổ điển (trước 1.6.3)";
+                case "sw": return "Ya zamani (kabla ya 1.6.3)";
+                case "id": return "Klasik (sebelum 1.6.3)";
+                case "fa": return "کلاسیک (قبل از 1.6.3)";
+                default: return "Classic (pre-1.6.3)";
+            }
         }
-        if (style == 2) {
-            return ru ? "Вариант 2: Ambient Blur (размытый фон)"
-                    : (uk ? "Варіант 2: Ambient Blur (розмитий фон)"
-                    : "Option 2: Ambient Blur");
+        switch (lc) {
+            case "ru": return "Адаптивный (гибрид)";
+            case "uk": return "Адаптивний (гібрид)";
+            case "de": return "Adaptiv (Hybrid)";
+            case "fr": return "Adaptatif (hybride)";
+            case "es": return "Adaptativo (híbrido)";
+            case "it": return "Adattivo (ibrido)";
+            case "pt": return "Adaptativo (híbrido)";
+            case "pl": return "Adaptacyjny (hybryda)";
+            case "tr": return "Uyarlanabilir (hibrit)";
+            case "nl": return "Adaptief (hybride)";
+            case "ar": return "تكيّفي (هجين)";
+            case "hi": return "अनुकूली (हाइब्रिड)";
+            case "ja": return "アダプティブ (ハイブリッド)";
+            case "ko": return "적응형 (하이브리드)";
+            case "zh": return "自适应（混合）";
+            case "vi": return "Thích ứng (kết hợp)";
+            case "sw": return "Inayobadilika (mseto)";
+            case "id": return "Adaptif (hibrida)";
+            case "fa": return "تطبیقی (ترکیبی)";
+            default: return "Adaptive (hybrid)";
         }
-        return ru ? "Классический (белый фон)"
-                : (uk ? "Класичний (білий фон)"
-                : "Classic (white plate)");
     }
 }
