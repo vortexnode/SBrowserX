@@ -4957,6 +4957,190 @@ public final class SBrowserXHooks {
                     }
                 } catch (Throwable ignored2) {}
             }
+
+            scrollAndHighlightFromSearchIfNeeded(fragment);
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Exact scroll + native One UI ripple pulse for SBrowserX settings search targets.
+     * Bypasses Samsung's FragmentCommonHelper.getIndexOfPreferenceScreen() which miscomputes
+     * indices when custom PreferenceCategories/sliders/visibility toggles are present.
+     */
+    private static void scrollAndHighlightFromSearchIfNeeded(final Object fragment) {
+        if (fragment == null) return;
+        try {
+            String targetKey = null;
+            android.os.Bundle args = null;
+            try {
+                Object argsObj = fragment.getClass().getMethod("getArguments").invoke(fragment);
+                if (argsObj instanceof android.os.Bundle) {
+                    args = (android.os.Bundle) argsObj;
+                    targetKey = args.getString(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                }
+            } catch (Throwable ignored) {}
+            Activity act = null;
+            try {
+                Object actObj = fragment.getClass().getMethod("getActivity").invoke(fragment);
+                if (actObj instanceof Activity) act = (Activity) actObj;
+            } catch (Throwable ignored) {}
+            if ((targetKey == null || targetKey.isEmpty()) && act != null && act.getIntent() != null) {
+                targetKey = act.getIntent().getStringExtra(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                if (targetKey != null && !targetKey.isEmpty()) {
+                    act.getIntent().removeExtra(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                }
+            } else if (targetKey != null && !targetKey.isEmpty() && args != null) {
+                args.remove(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                if (act != null && act.getIntent() != null) {
+                    act.getIntent().removeExtra(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                }
+            }
+            if (targetKey == null || targetKey.isEmpty()) return;
+
+            final String finalKey = targetKey;
+            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            h.postDelayed(() -> attemptExactScrollAndRipple(fragment, finalKey, h, 0), 220L);
+        } catch (Throwable ignored) {}
+    }
+
+    private static int findFlatVisiblePrefPosition(Object prefGroup, String targetKey, int[] counter) {
+        if (prefGroup == null || targetKey == null) return -1;
+        try {
+            int count = (Integer) prefGroup.getClass().getMethod("getPreferenceCount").invoke(prefGroup);
+            for (int i = 0; i < count; i++) {
+                Object p = prefGroup.getClass().getMethod("getPreference", int.class).invoke(prefGroup, i);
+                if (p == null) continue;
+                boolean visible = true;
+                try {
+                    Object v = p.getClass().getMethod("isVisible").invoke(p);
+                    if (v instanceof Boolean) visible = (Boolean) v;
+                } catch (Throwable ignored) {}
+                if (!visible) continue;
+
+                Object keyObj = null;
+                try {
+                    keyObj = p.getClass().getMethod("getKey").invoke(p);
+                } catch (Throwable ignored) {}
+                if (targetKey.equals(keyObj)) {
+                    return counter[0];
+                }
+                counter[0]++;
+
+                // Recurse into nested PreferenceGroup (e.g., PreferenceCategory / PreferenceScreen)
+                try {
+                    p.getClass().getMethod("getPreferenceCount");
+                    int nested = findFlatVisiblePrefPosition(p, targetKey, counter);
+                    if (nested >= 0) return nested;
+                } catch (NoSuchMethodException ignored) {}
+            }
+        } catch (Throwable ignored) {}
+        return -1;
+    }
+
+    private static void triggerNativeOneUiRipple(final android.view.View itemView,
+                                                 final android.os.Handler h) {
+        if (itemView == null) return;
+        try {
+            final android.graphics.drawable.Drawable bg = itemView.getBackground();
+            final float cx = itemView.getWidth() * 0.5f;
+            final float cy = itemView.getHeight() * 0.5f;
+            try {
+                itemView.drawableHotspotChanged(cx, cy);
+            } catch (Throwable ignored) {}
+            if (bg instanceof android.graphics.drawable.LayerDrawable
+                    || bg instanceof android.graphics.drawable.StateListDrawable) {
+                try {
+                    bg.setHotspot(cx, cy);
+                } catch (Throwable ignored) {}
+                bg.setState(new int[] {
+                        android.R.attr.state_pressed,
+                        android.R.attr.state_enabled
+                });
+                h.postDelayed(() -> {
+                    try {
+                        bg.setState(new int[0]);
+                    } catch (Throwable ignored) {}
+                }, 600L);
+            }
+            itemView.setPressed(true);
+            h.postDelayed(() -> {
+                try {
+                    itemView.setPressed(false);
+                } catch (Throwable ignored) {}
+            }, 600L);
+        } catch (Throwable ignored) {}
+    }
+
+    private static void attemptExactScrollAndRipple(final Object fragment, final String key,
+                                                    final android.os.Handler h, final int attempt) {
+        try {
+            Object lvObj = fragment.getClass().getMethod("getListView").invoke(fragment);
+            if (!(lvObj instanceof android.view.ViewGroup)) {
+                if (attempt < 5) h.postDelayed(() -> attemptExactScrollAndRipple(fragment, key, h, attempt + 1), 160L);
+                return;
+            }
+            final android.view.ViewGroup listView = (android.view.ViewGroup) lvObj;
+            if (!listView.isShown() || listView.getHeight() == 0) {
+                if (attempt < 5) h.postDelayed(() -> attemptExactScrollAndRipple(fragment, key, h, attempt + 1), 160L);
+                return;
+            }
+
+            // 1. Resolve exact flat visible adapter position (no R8-sensitive APIs)
+            int pos = -1;
+            try {
+                Object screen = fragment.getClass().getMethod("getPreferenceScreen").invoke(fragment);
+                if (screen != null) {
+                    pos = findFlatVisiblePrefPosition(screen, key, new int[] { 0 });
+                }
+            } catch (Throwable ignored) {}
+            if (pos < 0) {
+                if (attempt < 3) h.postDelayed(() -> attemptExactScrollAndRipple(fragment, key, h, attempt + 1), 200L);
+                return;
+            }
+
+            // 2. Scroll target item directly to vertical center of the RecyclerView viewport
+            final int finalPos = pos;
+            final int approxRowH = Math.round(72f * listView.getResources().getDisplayMetrics().density);
+            final int centerOffset = Math.max(0, (listView.getHeight() - approxRowH) / 2);
+            boolean scrolledWithOffset = false;
+            try {
+                Object lm = listView.getClass().getMethod("getLayoutManager").invoke(listView);
+                if (lm != null) {
+                    lm.getClass().getMethod("scrollToPositionWithOffset", int.class, int.class)
+                            .invoke(lm, finalPos, centerOffset);
+                    scrolledWithOffset = true;
+                }
+            } catch (Throwable ignored) {}
+            if (!scrolledWithOffset) {
+                try {
+                    listView.getClass().getMethod("scrollToPosition", int.class).invoke(listView, finalPos);
+                } catch (Throwable ignored) {}
+            }
+
+            // 3. Fine-tune exact vertical center using real measured itemView height + fire native One UI ripple
+            h.postDelayed(() -> {
+                try {
+                    Object vh = listView.getClass()
+                            .getMethod("findViewHolderForAdapterPosition", int.class)
+                            .invoke(listView, finalPos);
+                    if (vh == null) return;
+                    java.lang.reflect.Field f = vh.getClass().getField("itemView");
+                    Object itemObj = f.get(vh);
+                    if (!(itemObj instanceof android.view.View)) return;
+                    final android.view.View itemView = (android.view.View) itemObj;
+
+                    int itemCenter = (itemView.getTop() + itemView.getBottom()) / 2;
+                    int viewCenter = listView.getHeight() / 2;
+                    int dy = itemCenter - viewCenter;
+                    if (Math.abs(dy) > 24) {
+                        try {
+                            listView.getClass().getMethod("smoothScrollBy", int.class, int.class)
+                                    .invoke(listView, 0, dy);
+                        } catch (Throwable ignored) {}
+                    }
+                    h.postDelayed(() -> triggerNativeOneUiRipple(itemView, h), 180L);
+                } catch (Throwable ignored) {}
+            }, 140L);
         } catch (Throwable ignored) {}
     }
 

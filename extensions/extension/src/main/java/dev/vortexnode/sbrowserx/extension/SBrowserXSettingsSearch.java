@@ -282,7 +282,7 @@ public final class SBrowserXSettingsSearch {
                     FRAG_PRIVACY, "sbrowserx_privacy_fingerprint"),
             new Entry("sbx_srch_hide_adblock", SBrowserXStrings.HIDE_ADBLOCKERS_TITLE,
                     "Hide ad blockers menu Samsung store", "__NATIVE_PRIVACY__",
-                    FRAG_PRIVACY, "sbrowserx_privacy_hide_adblockers"),
+                    FRAG_PRIVACY, null),
 
             // Debug & Logs
             new Entry("sbx_srch_logs", "__LOGS__",
@@ -343,27 +343,199 @@ public final class SBrowserXSettingsSearch {
         return fallback;
     }
 
+    private static String nativeHeaderFallback(String kind) {
+        String lang = SBrowserXStrings.getAppLang();
+        if (lang == null) lang = "en";
+        String l = lang.toLowerCase(Locale.ROOT);
+        if ("layout".equals(kind)) {
+            switch (l) {
+                case "ru": return "Макет и меню";
+                case "uk": return "Макет і меню";
+                case "de": return "Layout & Menü";
+                case "fr": return "Disposition et menu";
+                case "es": return "Diseño y menú";
+                case "it": return "Layout e menu";
+                case "pt": return "Layout e menu";
+                case "pl": return "Układ i menu";
+                case "tr": return "Düzen ve menü";
+                case "nl": return "Indeling en menu";
+                case "ar": return "التخطيط والقائمة";
+                case "hi": return "लेआउट और मेनू";
+                case "ja": return "レイアウトとメニュー";
+                case "ko": return "레이아웃 및 메뉴";
+                case "zh": return "布局和菜单";
+                case "vi": return "Bố cục và menu";
+                case "sw": return "Mpangilio na menyu";
+                case "id": return "Tata letak & menu";
+                case "fa": return "طرح‌بندی و منو";
+                default: return "Layout and menu";
+            }
+        }
+        if ("sites".equals(kind)) {
+            switch (l) {
+                case "ru": return "Веб-сайты и загрузки";
+                case "uk": return "Веб-сайти та завантаження";
+                case "de": return "Websites und Downloads";
+                case "fr": return "Sites web et téléchargements";
+                case "es": return "Sitios web y descargas";
+                case "it": return "Siti web e download";
+                case "pt": return "Sites e downloads";
+                case "pl": return "Witryny i pobieranie";
+                case "tr": return "Web siteleri ve indirmeler";
+                case "nl": return "Websites en downloads";
+                case "ar": return "مواقع الويب والتنزيلات";
+                case "hi": return "वेबसाइट और डाउनलोड";
+                case "ja": return "ウェブサイトとダウンロード";
+                case "ko": return "웹사이트 및 다운로드";
+                case "zh": return "网站和下载";
+                case "vi": return "Trang web và tải xuống";
+                case "sw": return "Tovuti na vipakuliwa";
+                case "id": return "Situs web & unduhan";
+                case "fa": return "وب‌سایت‌ها و بارگیری‌ها";
+                default: return "Sites and downloads";
+            }
+        }
+        if ("useful".equals(kind)) {
+            switch (l) {
+                case "ru": return "Полезные функции";
+                case "uk": return "Корисні функції";
+                case "de": return "Nützliche Funktionen";
+                case "fr": return "Fonctions utiles";
+                case "es": return "Funciones útiles";
+                case "it": return "Funzioni utili";
+                case "pt": return "Recursos úteis";
+                case "pl": return "Przydatne funkcje";
+                case "tr": return "Kullanışlı özellikler";
+                case "nl": return "Handige functies";
+                case "ar": return "ميزات مفيدة";
+                case "hi": return "उपयोगी सुविधाएँ";
+                case "ja": return "便利な機能";
+                case "ko": return "유용한 기능";
+                case "zh": return "实用功能";
+                case "vi": return "Tính năng hữu ích";
+                case "sw": return "Vipengele muhimu";
+                case "id": return "Fitur berguna";
+                case "fa": return "ویژگی‌های مفید";
+                default: return "Useful features";
+            }
+        }
+        if ("display".equals(kind)) {
+            switch (l) {
+                case "ru": return "Просмотр и прокрутка страниц";
+                case "uk": return "Перегляд і прокручування сторінок";
+                case "de": return "Webseitenansicht und Scrollen";
+                case "fr": return "Affichage et défilement des pages";
+                case "es": return "Vista y desplazamiento de página";
+                case "it": return "Visualizzazione e scorrimento";
+                case "pt": return "Visualização e rolagem";
+                case "pl": return "Widok i przewijanie stron";
+                case "tr": return "Web sayfası görünümü";
+                case "nl": return "Webpaginaweergave en scrollen";
+                case "ar": return "عرض صفحات الويب والتمرير";
+                case "hi": return "वेबपृष्ठ दृश्य और स्क्रॉलिंग";
+                case "ja": return "ウェブページの表示とスクロール";
+                case "ko": return "웹페이지 보기 및 스크롤";
+                case "zh": return "网页视图和滚动";
+                case "vi": return "Xem và cuộn trang web";
+                case "sw": return "Mwonekano wa ukurasa na kusogeza";
+                case "id": return "Tampilan & pengguliran";
+                case "fa": return "نمای صفحه وب و پیمایش";
+                default: return "Webpage view and scrolling";
+            }
+        }
+        if ("dark".equals(kind)) {
+            switch (l) {
+                case "ru": return "Темный режим";
+                case "uk": return "Темний режим";
+                case "de": return "Dunkelmodus";
+                case "fr": return "Mode sombre";
+                case "es": return "Modo oscuro";
+                case "it": return "Modalità scura";
+                case "pt": return "Modo escuro";
+                case "pl": return "Tryb ciemny";
+                case "tr": return "Karanlık mod";
+                case "nl": return "Donkere modus";
+                case "ar": return "الوضع الداكن";
+                case "hi": return "डार्क मोड";
+                case "ja": return "ダークモード";
+                case "ko": return "다크 모드";
+                case "zh": return "深色模式";
+                case "vi": return "Chế độ tối";
+                case "sw": return "Hali ya giza";
+                case "id": return "Mode gelap";
+                case "fa": return "حالت تیره";
+                default: return "Dark mode";
+            }
+        }
+        if ("privacy".equals(kind)) {
+            switch (l) {
+                case "ru": return "Безопасность и конфиденциальность";
+                case "uk": return "Безпека і конфіденційність";
+                case "de": return "Datenschutz und Sicherheit";
+                case "fr": return "Confidentialité et sécurité";
+                case "es": return "Privacidad y seguridad";
+                case "it": return "Privacy e sicurezza";
+                case "pt": return "Privacidade e segurança";
+                case "pl": return "Prywatność i bezpieczeństwo";
+                case "tr": return "Gizlilik ve güvenlik";
+                case "nl": return "Privacy en beveiliging";
+                case "ar": return "الخصوصية والأمان";
+                case "hi": return "गोपनीयता और सुरक्षा";
+                case "ja": return "プライバシーとセキュリティ";
+                case "ko": return "개인정보 보호 및 보안";
+                case "zh": return "隐私和安全";
+                case "vi": return "Quyền riêng tư và bảo mật";
+                case "sw": return "Faragha na usalama";
+                case "id": return "Privasi & keamanan";
+                case "fa": return "حریم خصوصی و امنیت";
+                default: return "Privacy and security";
+            }
+        }
+        switch (l) {
+            case "ru": return "Автозакрытие неактивных вкладок";
+            case "uk": return "Автозакриття неактивних вкладок";
+            case "de": return "Unbenutzte Tabs automatisch schließen";
+            case "fr": return "Fermer auto. les onglets inutilisés";
+            case "es": return "Cerrar pestañas sin usar";
+            case "it": return "Chiudi schede inutilizzate";
+            case "pt": return "Fechar abas não usadas";
+            case "pl": return "Automatyczne zamykanie kart";
+            case "tr": return "Kullanılmayan sekmeleri kapat";
+            case "nl": return "Ongebruikte tabbladen sluiten";
+            case "ar": return "إغلاق علامات التبويب غير المستخدمة";
+            case "hi": return "अप्रयुक्त टैब बंद करें";
+            case "ja": return "未使用のタブを自動で閉じる";
+            case "ko": return "사용하지 않는 탭 자동 닫기";
+            case "zh": return "自动关闭未使用的标签页";
+            case "vi": return "Tự đóng thẻ không dùng";
+            case "sw": return "Funga vichupo visivyotumika";
+            case "id": return "Tutup otomatis tab tidak terpakai";
+            case "fa": return "بستن خودکار زبانه‌های استفاده نشده";
+            default: return "Auto-close unused tabs";
+        }
+    }
+
     private static String resolveTitle(String titleKey) {
         if ("__NATIVE_LAYOUT__".equals(titleKey)) {
-            return resolveNativeString("pref_layout_title", SBrowserXStrings.get(SBrowserXStrings.CAT_APPEARANCE));
+            return resolveNativeString("pref_layout_title", nativeHeaderFallback("layout"));
         }
         if ("__NATIVE_SITES_CONTENTS__".equals(titleKey)) {
-            return resolveNativeString("pref_sitescontents_title", SBrowserXStrings.get(SBrowserXStrings.CAT_DOWNLOADS_TABS));
+            return resolveNativeString("pref_sitescontents_title", nativeHeaderFallback("sites"));
         }
         if ("__NATIVE_USEFUL__".equals(titleKey)) {
-            return resolveNativeString("pref_useful_features_title", "Useful features");
+            return resolveNativeString("pref_useful_features_title", nativeHeaderFallback("useful"));
         }
         if ("__NATIVE_DISPLAY__".equals(titleKey)) {
-            return resolveNativeString("pref_display_title", "Webpage view and scrolling");
+            return resolveNativeString("pref_display_title", nativeHeaderFallback("display"));
         }
         if ("__NATIVE_DARK_MODE__".equals(titleKey)) {
-            return resolveNativeString("dark_mode_menu", "Dark mode");
+            return resolveNativeString("dark_mode_menu", nativeHeaderFallback("dark"));
         }
         if ("__NATIVE_PRIVACY__".equals(titleKey)) {
-            return resolveNativeString("pref_privacy_title_new", SBrowserXStrings.get(SBrowserXStrings.CAT_PRIVACY));
+            return resolveNativeString("pref_privacy_title_new", nativeHeaderFallback("privacy"));
         }
         if ("__NATIVE_AUTOCLOSE__".equals(titleKey)) {
-            return resolveNativeString("settings_auto_close_unused_tabs", "Auto-close unused tabs");
+            return resolveNativeString("settings_auto_close_unused_tabs", nativeHeaderFallback("autoclose"));
         }
         if ("__EXT_DL_MIN_SIZE__".equals(titleKey)) {
             return SBrowserXHooks.getExternalDownloaderMinSizeTitle();
@@ -466,8 +638,9 @@ public final class SBrowserXSettingsSearch {
             intent.putExtra(EXTRA_SHOW_FRAGMENT, e.targetFragmentClass);
             if (e.targetPrefKey != null && !e.targetPrefKey.isEmpty()) {
                 Bundle args = new Bundle();
-                args.putString(ARG_SETTING_SEARCH_KEY, e.targetPrefKey);
+                args.putString(EXTRA_SCROLL_TO_KEY, e.targetPrefKey);
                 intent.putExtra(EXTRA_SHOW_FRAGMENT_ARGS, args);
+                intent.putExtra(EXTRA_SCROLL_TO_KEY, e.targetPrefKey);
             }
             activity.startActivity(intent);
             return;
