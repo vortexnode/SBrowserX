@@ -64,8 +64,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh release view "${{ steps.meta.outputs.tag }}" --json body -q .body > /tmp/release-body.md
           python3 .github/scripts/gen_release_notes_i18n.py \
-            --body-file /tmp/release-body.md \
+            --bundle-file patches-bundle.json \
             --out patches/build/libs/release-notes-i18n.json
           gh release upload "${{ steps.meta.outputs.tag }}" patches/build/libs/release-notes-i18n.json --clobber
