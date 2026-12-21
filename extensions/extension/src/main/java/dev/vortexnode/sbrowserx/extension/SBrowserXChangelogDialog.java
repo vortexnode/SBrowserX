@@ -199,7 +199,7 @@ public final class SBrowserXChangelogDialog {
                         removedHeader, textPrimary, hRemoved, removedBody, cardStroke));
             }
             final LinearLayout[] historyCardRef = new LinearLayout[] { null };
-            if (scrollToHistory || (!manualMode && !freshInstall)) {
+            if (scrollToHistory) {
                 String[][] historyEntries = SBrowserXChangelogLocales.getHistory(lang);
                 String historyTitle = SBrowserXChangelogLocales.getHistoryTitle(lang);
                 if (historyEntries != null && historyEntries.length > 0) {

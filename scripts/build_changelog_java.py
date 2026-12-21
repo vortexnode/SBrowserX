@@ -97,12 +97,12 @@ def render_history_method(mapping: dict[str, list[list[str]]], max_entries: int)
         "        switch (lang) {",
     ]
     for lang in NON_EN:
-        entries = mapping[lang][:max_entries]
+        entries = mapping[lang] if max_entries <= 0 else mapping[lang][:max_entries]
         rows = ",\n                ".join(
             "{ " + ", ".join(jstr(cell) for cell in row) + " }" for row in entries
         )
         lines.append(f'            case "{lang}": return new String[][] {{\n                {rows}\n            }};')
-    entries_en = mapping["en"][:max_entries]
+    entries_en = mapping["en"] if max_entries <= 0 else mapping["en"][:max_entries]
     rows_en = ",\n                ".join(
         "{ " + ", ".join(jstr(cell) for cell in row) + " }" for row in entries_en
     )
@@ -146,7 +146,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate SBrowserXChangelogLocales.java from JSON.")
     parser.add_argument("--input", type=Path, required=True, help="Path to changelog_data.json")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="Output Java file path")
-    parser.add_argument("--max-history", type=int, default=5, help="Max versions to keep in getHistory()")
+    parser.add_argument("--max-history", type=int, default=0, help="Max versions to keep in getHistory() (0 = all)")
     parser.add_argument("--check", action="store_true", help="Validate JSON without writing Java")
     args = parser.parse_args()
 
