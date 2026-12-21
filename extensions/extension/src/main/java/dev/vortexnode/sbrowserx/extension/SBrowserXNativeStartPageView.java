@@ -899,6 +899,33 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
         return Color.rgb(r, g, b);
     }
 
+    private static boolean hasLowContrastAgainst(Bitmap bmp, int bgColor) {
+        if (bmp == null || bmp.isRecycled()) return false;
+        try {
+            Bitmap s = Bitmap.createScaledBitmap(bmp, 20, 20, true);
+            int sw = s.getWidth(), sh = s.getHeight();
+            int bgR = Color.red(bgColor), bgG = Color.green(bgColor), bgB = Color.blue(bgColor);
+            int total = 0, close = 0;
+            for (int y = 0; y < sh; y++) {
+                for (int x = 0; x < sw; x++) {
+                    int px = s.getPixel(x, y);
+                    if (Color.alpha(px) < 160) continue;
+                    total++;
+                    int dr = Color.red(px) - bgR;
+                    int dg = Color.green(px) - bgG;
+                    int db = Color.blue(px) - bgB;
+                    if (dr * dr + dg * dg + db * db < 68 * 68) {
+                        close++;
+                    }
+                }
+            }
+            if (s != bmp) s.recycle();
+            return total >= 8 && ((float) close / total) > 0.60f;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private LayerDrawable buildAmbientBlurSquircleBg(Context ctx, Bitmap bmp, int boxSize, boolean night) {
         int radius = Math.round(boxSize * 0.31f);
         int fallbackTop = night ? 0xFF282E3A : 0xFFF4F5F8;
@@ -951,17 +978,39 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
             Bitmap blurred = Bitmap.createScaledBitmap(small, Math.max(48, boxSize), Math.max(48, boxSize), true);
             if (blurred != small) small.recycle();
 
-            // Round to squircle radius via BitmapShader on GradientDrawable-free ShapeDrawable
-            android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(ctx.getResources(), blurred);
+            // Clip blurred bitmap to squircle corners directly AND restore Classic convex sheen + rim
+            int outSz = Math.max(48, boxSize);
+            Bitmap rounded = Bitmap.createBitmap(outSz, outSz, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas rc = new android.graphics.Canvas(rounded);
+            android.graphics.Paint rp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            android.graphics.RectF rect = new android.graphics.RectF(0, 0, outSz, outSz);
+            rc.drawRoundRect(rect, radius, radius, rp);
+            rp.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
+            rc.drawBitmap(blurred, null, new android.graphics.Rect(0, 0, outSz, outSz), rp);
+            if (blurred != rounded) blurred.recycle();
+
+            GradientDrawable outlineBase = new GradientDrawable();
+            outlineBase.setColor(night ? 0xFF1A1E26 : 0xFFECEFF4);
+            outlineBase.setCornerRadius(radius);
+
+            android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(ctx.getResources(), rounded);
             bd.setFilterBitmap(true);
+
             GradientDrawable scrim = new GradientDrawable();
-            scrim.setColor(night ? Color.argb(96, 0x10, 0x12, 0x18) : Color.argb(56, 0xFF, 0xFF, 0xFF));
+            scrim.setColor(night ? Color.argb(88, 0x10, 0x12, 0x18) : Color.argb(48, 0xFF, 0xFF, 0xFF));
             scrim.setCornerRadius(radius);
+
+            GradientDrawable sheen = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{Color.argb(32, 0xFF, 0xFF, 0xFF), Color.argb(0, 0xFF, 0xFF, 0xFF), Color.argb(20, 0x00, 0x00, 0x00)});
+            sheen.setCornerRadius(radius);
+
             GradientDrawable rim = new GradientDrawable();
             rim.setColor(Color.TRANSPARENT);
             rim.setCornerRadius(radius);
             rim.setStroke(Math.max(1, dp(1)), night ? Color.argb(46, 0xFF, 0xFF, 0xFF) : Color.argb(30, 0x00, 0x00, 0x00));
-            return new LayerDrawable(new android.graphics.drawable.Drawable[]{bd, scrim, rim});
+
+            return new LayerDrawable(new android.graphics.drawable.Drawable[]{outlineBase, bd, scrim, sheen, rim});
         } catch (Throwable ignored) {
             return buildElevatedSquircleBg(boxSize, fallbackTop, fallbackBot,
                     night ? Color.argb(46, 0xFF, 0xFF, 0xFF) : Color.argb(26, 0x00, 0x00, 0x00));
@@ -1038,7 +1087,10 @@ public final class SBrowserXNativeStartPageView extends FrameLayout {
                     int botCol;
                     int rimCol;
                     if (dom != 0) {
-                        int adj = nightUi ? dimIfTooBright(dom) : dom;
+                        // Guard against logo melting into its own dominant color (e.g. green-on-green GitHub)
+                        int adj = hasLowContrastAgainst(bmp, dom)
+                                ? (nightUi ? 0xFF20252F : 0xFFE8ECF2)
+                                : (nightUi ? dimIfTooBright(dom) : dom);
                         topCol = adjustRgbBrightness(adj, 1.09f);
                         botCol = adjustRgbBrightness(adj, 0.84f);
                         rimCol = nightUi ? Color.argb(44, 0xFF, 0xFF, 0xFF) : Color.argb(28, 0x00, 0x00, 0x00);
