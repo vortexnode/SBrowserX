@@ -82,6 +82,10 @@ public final class SBrowserXSettingsSearch {
     private static final String PARENT_KEY = "sbrowserx_hub";
 
     private static volatile boolean sPendingOpenNativeSearch = false;
+    private static volatile boolean sLifecycleRegistered = false;
+    private static volatile String sPendingStandaloneClass = null;
+    private static volatile String sPendingStandaloneTitle = null;
+    private static volatile String sPendingStandaloneCategory = null;
 
     public static boolean consumePendingOpenNativeSearch() {
         if (sPendingOpenNativeSearch) {
@@ -687,12 +691,189 @@ public final class SBrowserXSettingsSearch {
             ((SBrowserXSettingsActivity) activity).scrollToAndHighlight(e.key);
             return;
         }
+        if (target != SBrowserXSettingsActivity.class) {
+            armStandaloneScroll(activity, target.getName(), resolveTitle(e.titleKey), resolveTitle(e.categoryKey));
+        }
         Intent intent = new Intent(activity, target);
         intent.putExtra(EXTRA_SCROLL_TO_KEY, e.key);
         if (target == SBrowserXSettingsActivity.class) {
             intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         }
         activity.startActivity(intent);
+    }
+
+    private static void armStandaloneScroll(Activity host, String targetClassName,
+                                            String targetTitle, String targetCategory) {
+        if (host == null || targetClassName == null || targetTitle == null || targetTitle.isEmpty()) {
+            return;
+        }
+        sPendingStandaloneClass = targetClassName;
+        sPendingStandaloneTitle = targetTitle;
+        sPendingStandaloneCategory = targetCategory;
+        if (sLifecycleRegistered) return;
+        try {
+            android.app.Application app = host.getApplication();
+            if (app == null) return;
+            sLifecycleRegistered = true;
+            app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityCreated(Activity a, Bundle b) {}
+                @Override public void onActivityStarted(Activity a) {}
+                @Override public void onActivityPaused(Activity a) {}
+                @Override public void onActivityStopped(Activity a) {}
+                @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+                @Override public void onActivityDestroyed(Activity a) {}
+
+                @Override
+                public void onActivityResumed(final Activity a) {
+                    if (a == null) return;
+                    final String wantClass = sPendingStandaloneClass;
+                    if (wantClass == null || !wantClass.equals(a.getClass().getName())) return;
+                    final String wantTitle = sPendingStandaloneTitle;
+                    final String wantCat = sPendingStandaloneCategory;
+                    sPendingStandaloneClass = null;
+                    sPendingStandaloneTitle = null;
+                    sPendingStandaloneCategory = null;
+                    if (wantTitle == null || wantTitle.isEmpty()) return;
+                    final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+                    h.postDelayed(() -> scrollStandaloneActivityToTitle(a, wantTitle, wantCat, h, 0), 220L);
+                }
+            });
+        } catch (Throwable ignored) {}
+    }
+
+    private static void scrollStandaloneActivityToTitle(final Activity a, final String title,
+                                                        final String category, final android.os.Handler h,
+                                                        final int attempt) {
+        if (a == null || a.isFinishing() || a.isDestroyed()) return;
+        try {
+            View decor = a.getWindow() != null ? a.getWindow().getDecorView() : null;
+            if (decor == null) return;
+            final ScrollView scroll = findFirstScrollView(decor);
+            if (scroll == null || scroll.getHeight() == 0) {
+                if (attempt < 5) {
+                    h.postDelayed(() -> scrollStandaloneActivityToTitle(a, title, category, h, attempt + 1), 160L);
+                }
+                return;
+            }
+            TextView match = findMatchingTextView(scroll, title, true);
+            if (match == null) {
+                match = findMatchingTextView(scroll, title, false);
+            }
+            if (match == null && category != null && !category.isEmpty() && !category.equals(title)) {
+                match = findMatchingTextView(scroll, category, true);
+            }
+            if (match == null) {
+                if (attempt < 3) {
+                    h.postDelayed(() -> scrollStandaloneActivityToTitle(a, title, category, h, attempt + 1), 180L);
+                }
+                return;
+            }
+
+            // Pick the row container (a direct child inside a card or the TextView parent)
+            final View highlightTarget = pickRowContainer(match, scroll);
+            int[] sLoc = new int[2];
+            int[] tLoc = new int[2];
+            scroll.getLocationInWindow(sLoc);
+            highlightTarget.getLocationInWindow(tLoc);
+            int targetTopInScroll = scroll.getScrollY() + (tLoc[1] - sLoc[1]);
+            int targetCenterY = targetTopInScroll + highlightTarget.getHeight() / 2;
+            int destY = Math.max(0, targetCenterY - scroll.getHeight() / 2);
+            scroll.smoothScrollTo(0, destY);
+
+            h.postDelayed(() -> flashRowHighlight(a, highlightTarget), 240L);
+        } catch (Throwable ignored) {}
+    }
+
+    private static ScrollView findFirstScrollView(View v) {
+        if (v instanceof ScrollView) return (ScrollView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                ScrollView r = findFirstScrollView(vg.getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static TextView findMatchingTextView(View v, String target, boolean exact) {
+        if (v == null || v.getVisibility() != View.VISIBLE) return null;
+        if (v instanceof TextView) {
+            CharSequence cs = ((TextView) v).getText();
+            if (cs != null && cs.length() > 0) {
+                String txt = cs.toString().replace("●", "").trim().toLowerCase(Locale.ROOT);
+                String q = target.replace("●", "").trim().toLowerCase(Locale.ROOT);
+                if (!q.isEmpty()) {
+                    if (exact ? txt.equals(q) : txt.contains(q)) {
+                        return (TextView) v;
+                    }
+                }
+            }
+            return null;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                TextView r = findMatchingTextView(vg.getChildAt(i), target, exact);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static View pickRowContainer(View tv, View stopAt) {
+        View cur = tv;
+        while (cur.getParent() instanceof View && cur.getParent() != stopAt) {
+            View parent = (View) cur.getParent();
+            if (parent.getHeight() > 0 && parent.getHeight() < stopAt.getHeight() / 2
+                    && !(parent.getParent() == stopAt)) {
+                cur = parent;
+                // Stop at the first clickable row or card-level row (not the full card)
+                if (cur.isClickable() || cur.getHeight() >= dp(tv.getContext(), 44)) {
+                    break;
+                }
+            } else {
+                break;
+            }
+        }
+        return cur;
+    }
+
+    private static void flashRowHighlight(Activity a, final View row) {
+        if (row == null) return;
+        try {
+            final android.graphics.drawable.Drawable origBg = row.getBackground();
+            boolean night = false;
+            try { night = SBrowserXHooks.isBrowserNightMode(a); } catch (Throwable ignored) {}
+            final int flashColor = night ? 0x38FFFFFF : 0x26000000;
+            final android.graphics.drawable.ColorDrawable overlay =
+                    new android.graphics.drawable.ColorDrawable(flashColor);
+            if (origBg != null) {
+                android.graphics.drawable.LayerDrawable ld =
+                        new android.graphics.drawable.LayerDrawable(
+                                new android.graphics.drawable.Drawable[] { origBg, overlay });
+                row.setBackground(ld);
+            } else {
+                row.setBackground(overlay);
+            }
+            android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofInt(255, 0);
+            anim.setStartDelay(220L);
+            anim.setDuration(480L);
+            anim.addUpdateListener(va -> {
+                try {
+                    overlay.setAlpha((Integer) va.getAnimatedValue());
+                } catch (Throwable ignored) {}
+            });
+            anim.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(android.animation.Animator animation) {
+                    try {
+                        row.setBackground(origBg);
+                    } catch (Throwable ignored) {}
+                }
+            });
+            anim.start();
+        } catch (Throwable ignored) {}
     }
 
     private static List<String> loadRecentSearches(Context ctx) {

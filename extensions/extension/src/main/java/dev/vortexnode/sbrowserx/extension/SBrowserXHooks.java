@@ -4971,12 +4971,20 @@ public final class SBrowserXHooks {
         if (fragment == null) return;
         try {
             String targetKey = null;
+            boolean isStockSearchKey = false;
             android.os.Bundle args = null;
             try {
                 Object argsObj = fragment.getClass().getMethod("getArguments").invoke(fragment);
                 if (argsObj instanceof android.os.Bundle) {
                     args = (android.os.Bundle) argsObj;
                     targetKey = args.getString(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
+                    if (targetKey == null || targetKey.isEmpty()) {
+                        String stockKey = args.getString("setting_search_key");
+                        if (stockKey != null && !stockKey.isEmpty()) {
+                            targetKey = stockKey;
+                            isStockSearchKey = true;
+                        }
+                    }
                 }
             } catch (Throwable ignored) {}
             Activity act = null;
@@ -4989,7 +4997,7 @@ public final class SBrowserXHooks {
                 if (targetKey != null && !targetKey.isEmpty()) {
                     act.getIntent().removeExtra(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
                 }
-            } else if (targetKey != null && !targetKey.isEmpty() && args != null) {
+            } else if (!isStockSearchKey && targetKey != null && !targetKey.isEmpty() && args != null) {
                 args.remove(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
                 if (act != null && act.getIntent() != null) {
                     act.getIntent().removeExtra(SBrowserXSettingsSearch.EXTRA_SCROLL_TO_KEY);
@@ -4998,8 +5006,12 @@ public final class SBrowserXHooks {
             if (targetKey == null || targetKey.isEmpty()) return;
 
             final String finalKey = targetKey;
+            // For Samsung stock search keys (like "Labs" in UsefulFeaturesPreferenceFragment),
+            // run slightly after Samsung's 200ms FragmentCommonHelper pass so our exact
+            // centered scroll + One UI ripple has the final word!
+            final long delayMs = isStockSearchKey ? 420L : 220L;
             final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-            h.postDelayed(() -> attemptExactScrollAndRipple(fragment, finalKey, h, 0), 220L);
+            h.postDelayed(() -> attemptExactScrollAndRipple(fragment, finalKey, h, 0), delayMs);
         } catch (Throwable ignored) {}
     }
 
