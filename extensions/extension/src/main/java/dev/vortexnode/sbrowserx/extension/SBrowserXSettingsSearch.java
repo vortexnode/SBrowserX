@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import dev.vortexnode.sbrowserx.extension.settings.SBrowserXAboutActivity;
 import dev.vortexnode.sbrowserx.extension.settings.SBrowserXBackupActivity;
 import dev.vortexnode.sbrowserx.extension.settings.SBrowserXBrowsingAssistActivity;
 import dev.vortexnode.sbrowserx.extension.settings.SBrowserXCompactButtonDialogActivity;
@@ -60,6 +61,21 @@ public final class SBrowserXSettingsSearch {
     private static final String TAG = "SBrowserXSearch";
     public static final String KEY_PREFIX = "sbx_srch_";
     public static final String EXTRA_SCROLL_TO_KEY = "sbx_scroll_to_key";
+    private static final Set<String> HIDDEN_STOCK_KEYS = new HashSet<>(java.util.Arrays.asList(
+            "pref_drawing_assist",
+            "pref_shopping_assistant",
+            "pref_read_aloud",
+            "pref_leave_internet",
+            "pref_privacy_notice",
+            "notice_board",
+            "pref_permissions",
+            "debug_settings",
+            "pref_parental_control_notice",
+            "sbrowserx_stock_privacy_cat",
+            "pref_samsung_cloud",
+            "samsung_cloud",
+            "samsung_account"
+    ));
     private static final String PREF_RECENT_SEARCHES = "sbx_hub_recent_searches";
     private static final String RECENT_SEP = "\n";
     private static final int MAX_RECENT = 8;
@@ -302,11 +318,19 @@ public final class SBrowserXSettingsSearch {
             Method getKey = itemCls.getMethod("getMPrefKey");
 
             Set<String> existingKeys = new HashSet<>();
-            for (Object o : list) {
+            for (int i = list.size() - 1; i >= 0; i--) {
+                Object o = list.get(i);
                 if (o == null) continue;
                 try {
                     Object k = getKey.invoke(o);
-                    if (k instanceof String) existingKeys.add((String) k);
+                    if (k instanceof String) {
+                        String keyStr = (String) k;
+                        if (HIDDEN_STOCK_KEYS.contains(keyStr)) {
+                            list.remove(i);
+                            continue;
+                        }
+                        existingKeys.add(keyStr);
+                    }
                 } catch (Throwable ignored) {}
             }
 
@@ -606,6 +630,18 @@ public final class SBrowserXSettingsSearch {
             Object keyObj = getKey.invoke(item);
             if (!(keyObj instanceof String)) return false;
             String key = (String) keyObj;
+            if ("pref_contact_us".equals(key) || "about".equals(key)) {
+                activity.startActivity(new Intent(activity, SBrowserXAboutActivity.class));
+                return true;
+            }
+            if ("cloud_sync".equals(key)) {
+                activity.startActivity(new Intent(activity, SBrowserXBackupActivity.class));
+                return true;
+            }
+            if ("pref_browsing_assist".equals(key)) {
+                activity.startActivity(new Intent(activity, SBrowserXBrowsingAssistActivity.class));
+                return true;
+            }
             if (!key.startsWith(KEY_PREFIX)) return false;
 
             Entry matched = null;
