@@ -64,7 +64,15 @@ public final class SBrowserXSettingsSearch {
     private static final Set<String> HIDDEN_STOCK_KEYS = new HashSet<>(java.util.Arrays.asList(
             "pref_drawing_assist",
             "pref_shopping_assistant",
+            "pref_shopping_assistant_main_switch",
+            "pref_auto_check_coupons",
             "pref_read_aloud",
+            "pref_read_aloud_install_voice_data",
+            "pref_read_aloud_preference_desc",
+            "pref_read_aloud_voice_category",
+            "pref_awesome_intelligence_feature",
+            "pref_awesome_intelligence_land_thumbnail_desc",
+            "pref_awesome_intelligence_thumbnail",
             "pref_leave_internet",
             "pref_privacy_notice",
             "notice_board",
@@ -105,6 +113,8 @@ public final class SBrowserXSettingsSearch {
     private static final String FRAG_USEFUL = "com.sec.android.app.sbrowser.settings.UsefulFeaturesPreferenceFragment";
     private static final String FRAG_AUTOCLOSE = "com.sec.android.app.sbrowser.settings.auto_close_unused_tabs.AutoCloseUnusedTabsPreferenceFragment";
     private static final String FRAG_SITES_CONTENT = "com.sec.android.app.sbrowser.settings.SitesContentPreferenceFragment";
+    private static final String FRAG_SEARCH_ENGINE = "com.sec.android.app.sbrowser.settings.SearchEnginePreferenceFragment";
+    private static final String FRAG_HOMEPAGE = "com.sec.android.app.sbrowser.settings.homepage.HomePagePreferenceFragment";
     private static final String ARG_SETTING_SEARCH_KEY = "setting_search_key";
 
     private static final class Entry {
@@ -138,18 +148,38 @@ public final class SBrowserXSettingsSearch {
     }
 
     private static final Entry[] ENTRIES = new Entry[] {
-            // Hub & General
+            // Group: SBrowserXStrings.TITLE_HUB (8)
             new Entry("sbx_srch_hub", SBrowserXStrings.TITLE_HUB,
                     "SBrowserX settings hub tweaks customization", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXSettingsActivity.class),
-            new Entry("sbx_srch_highlight_days", SBrowserXStrings.HIGHLIGHT_DAYS_TITLE,
-                    "Highlight new features badge days", SBrowserXStrings.CAT_HIGHLIGHT,
                     SBrowserXSettingsActivity.class),
             new Entry("sbx_srch_restart", SBrowserXStrings.RESTART_TITLE,
                     "Restart browser apply changes reload", SBrowserXStrings.TITLE_HUB,
                     SBrowserXSettingsActivity.class),
+            new Entry("sbx_srch_about", "__ABOUT_SBX__",
+                    "About SBrowserX Telegram GitHub contact support source", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_whats_new", "__WHATS_NEW__",
+                    "What's new changelog release notes update", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_version_history", "__VER_HISTORY__",
+                    "Version history previous updates changelog", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_test_lang", "__TEST_LANG__",
+                    "Test language locale switch preview", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXSettingsActivity.class),
+            new Entry("sbx_srch_update_preview", "__UPDATE_PREVIEW__",
+                    "Preview update dialog patches notification", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXSettingsActivity.class),
+            new Entry("sbx_srch_logs", "__LOGS__",
+                    "Debug logs logcat crash report clear logs save", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXSettingsActivity.class),
 
-            // Assistant & Translate
+            // Group: SBrowserXStrings.CAT_HIGHLIGHT (1)
+            new Entry("sbx_srch_highlight_days", SBrowserXStrings.HIGHLIGHT_DAYS_TITLE,
+                    "Highlight new features badge days", SBrowserXStrings.CAT_HIGHLIGHT,
+                    SBrowserXSettingsActivity.class),
+
+            // Group: SBrowserXStrings.CAT_ASSIST_TRANSLATE (5)
             new Entry("sbx_srch_assist", SBrowserXStrings.ASSIST_TITLE,
                     "Browsing Assist AI Gemini summary translate", SBrowserXStrings.CAT_ASSIST_TRANSLATE,
                     SBrowserXBrowsingAssistActivity.class),
@@ -166,13 +196,15 @@ public final class SBrowserXSettingsSearch {
                     "Auto translate pages language", SBrowserXStrings.CAT_ASSIST_TRANSLATE,
                     SBrowserXTranslateSettingsActivity.class),
 
-            // Downloads & Tabs
+            // Group: "__NATIVE_SITES_CONTENTS__" (2)
             new Entry("sbx_srch_ext_dl", SBrowserXStrings.EXT_DL_TITLE,
                     "External download manager 1DM ADM AB DM", "__NATIVE_SITES_CONTENTS__",
                     FRAG_SITES_CONTENT, "sbrowserx_external_downloader"),
             new Entry("sbx_srch_ext_dl_min_size", "__EXT_DL_MIN_SIZE__",
                     "Minimum file size download manager threshold KB MB GB images", "__NATIVE_SITES_CONTENTS__",
                     FRAG_SITES_CONTENT, "sbrowserx_external_downloader_min_size"),
+
+            // Group: "__NATIVE_USEFUL__" (11)
             new Entry("sbx_srch_unlimited_tabs", SBrowserXStrings.UNLIMITED_TABS_TITLE,
                     "Unlimited tabs remove 99 tab limit 9999", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_unlimited_tabs"),
@@ -188,9 +220,6 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_per_site_zoom", SBrowserXStrings.PER_SITE_ZOOM_TITLE,
                     "Per-site zoom remember scale domain", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_per_site_zoom"),
-            new Entry("sbx_srch_autoclose_1d", SBrowserXStrings.AUTOCLOSE_1D_TITLE,
-                    "Auto-close unused tabs 1 day", "__NATIVE_AUTOCLOSE__",
-                    FRAG_AUTOCLOSE, null),
             new Entry("sbx_srch_va_hold2x", "__VA_HOLD_2X__",
                     "Hold video for 2x speed long press playback", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_va_long_press_speed"),
@@ -210,7 +239,12 @@ public final class SBrowserXSettingsSearch {
                     "Allow PiP video keep playing other apps audio focus", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_va_pip_ignore_audio_focus"),
 
-            // Backup & Sync
+            // Group: "__NATIVE_AUTOCLOSE__" (1)
+            new Entry("sbx_srch_autoclose_1d", SBrowserXStrings.AUTOCLOSE_1D_TITLE,
+                    "Auto-close unused tabs 1 day", "__NATIVE_AUTOCLOSE__",
+                    FRAG_AUTOCLOSE, null),
+
+            // Group: SBrowserXStrings.CAT_BACKUP_SECTION (8)
             new Entry("sbx_srch_sync_backup", SBrowserXStrings.SYNC_BACKUP_TITLE,
                     "Sync and Backup restore export import", SBrowserXStrings.CAT_BACKUP_SECTION,
                     SBrowserXBackupActivity.class),
@@ -236,10 +270,18 @@ public final class SBrowserXSettingsSearch {
                     "Last backup date time status", SBrowserXStrings.CAT_BACKUP_SECTION,
                     SBrowserXBackupActivity.class),
 
-            // Start Page
+            // Group: SBrowserXStrings.CAT_APPEARANCE (3)
             new Entry("sbx_srch_start_page", SBrowserXStrings.SP_TITLE,
                     "SBrowserX Start Page home shortcuts wallpaper weather", SBrowserXStrings.CAT_APPEARANCE,
                     SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_transparency", SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE,
+                    "Toolbar panel transparency opacity slider", SBrowserXStrings.CAT_APPEARANCE,
+                    SBrowserXTransparencyDialogActivity.class),
+            new Entry("sbx_srch_compact_btn", SBrowserXStrings.COMPACT_AI_BTN_TITLE,
+                    "Compact layout toolbar button shortcut", SBrowserXStrings.CAT_APPEARANCE,
+                    SBrowserXCompactButtonDialogActivity.class),
+
+            // Group: SBrowserXStrings.SP_TITLE (29)
             new Entry("sbx_srch_sp_enable", SBrowserXStrings.SP_ENABLE_TITLE,
                     "Enable SBrowserX Start Page", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
@@ -285,6 +327,12 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_sp_wx_unit", SBrowserXStrings.SP_WX_UNIT,
                     "Temperature unit Celsius Fahrenheit weather widget", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_style", "__SP_WX_STYLE__",
+                    "Weather widget style hero compact card", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_forecast", "__SP_WX_FORECAST__",
+                    "Forecast hero widget daily hourly weather", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
             new Entry("sbx_srch_sp_wx_dynamic", "__SP_WX_DYNAMIC__",
                     "Dynamic weather background gradient widget", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
@@ -312,14 +360,20 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_sp_sc_top_offset", "__SP_SC_TOP_OFFSET__",
                     "Grid vertical top offset spacing weather widget shortcuts", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_hide_buttons", "__SP_HIDE_BUTTONS__",
+                    "Hide buttons plus gear settings minimalist start page", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_buttons_pos", "__SP_BUTTONS_POS__",
+                    "Buttons position plus gear top right corner layout", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_startup", "__SP_STARTUP__",
+                    "On browser startup always open blank start page", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
 
-            // Appearance & Blur & Dark Mode
+            // Group: "__NATIVE_LAYOUT__" (8)
             new Entry("sbx_srch_material_you", SBrowserXStrings.MATERIAL_YOU_TITLE,
                     "Material You accent colors wallpaper palette theme dynamic", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_material_you_accent"),
-            new Entry("sbx_srch_amoled", SBrowserXStrings.AMOLED_TITLE,
-                    "AMOLED pure black theme dark mode #000000", "__NATIVE_DARK_MODE__",
-                    FRAG_DARK_MODE, "sbrowserx_dark_amoled"),
             new Entry("sbx_srch_bottom_blur", SBrowserXStrings.BOTTOM_BLUR_TITLE,
                     "Translucent bottom bar blur glass", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_bottom_sw"),
@@ -335,24 +389,6 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_ext_popup_blur", SBrowserXStrings.EXT_POPUP_BLUR_TITLE,
                     "Extension popup blur transparency", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_ext_sw"),
-            new Entry("sbx_srch_transparency", SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE,
-                    "Toolbar panel transparency opacity slider", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXTransparencyDialogActivity.class),
-            new Entry("sbx_srch_force_dark", SBrowserXStrings.FORCE_DARK_TITLE,
-                    "Force adaptive dark mode websites", "__NATIVE_DARK_MODE__",
-                    FRAG_DARK_MODE, null),
-            new Entry("sbx_srch_dark_bright", SBrowserXStrings.DARK_BRIGHT_IMG_TITLE,
-                    "Dark mode bright images contrast", "__NATIVE_DARK_MODE__",
-                    FRAG_DARK_MODE, "pref_web_dark_mode_brightness"),
-            new Entry("sbx_srch_dark_force_light", SBrowserXStrings.DARK_FORCE_LIGHT_TITLE,
-                    "Dark mode force light sites", "__NATIVE_DARK_MODE__",
-                    FRAG_DARK_MODE, null),
-            new Entry("sbx_srch_auto_hc", SBrowserXStrings.AUTO_HIGH_CONTRAST_TITLE,
-                    "Auto high contrast dark mode text", "__NATIVE_DISPLAY__",
-                    FRAG_DISPLAY, "sbrowserx_auto_high_contrast_dark"),
-            new Entry("sbx_srch_compact_btn", SBrowserXStrings.COMPACT_AI_BTN_TITLE,
-                    "Compact layout toolbar button shortcut", SBrowserXStrings.CAT_APPEARANCE,
-                    SBrowserXCompactButtonDialogActivity.class),
             new Entry("sbx_srch_home_lp", SBrowserXStrings.HOME_LONG_PRESS_TITLE,
                     "Home button long press action", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_home_long_press_close_bg"),
@@ -360,7 +396,17 @@ public final class SBrowserXSettingsSearch {
                     "Tabs button long press action", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_tabs_long_press_close_bg"),
 
-            // Extensions
+            // Group: "__NATIVE_DARK_MODE__" (1)
+            new Entry("sbx_srch_amoled", SBrowserXStrings.AMOLED_TITLE,
+                    "AMOLED pure black theme dark mode #000000", "__NATIVE_DARK_MODE__",
+                    FRAG_DARK_MODE, "sbrowserx_dark_amoled"),
+
+            // Group: "__NATIVE_DISPLAY__" (1)
+            new Entry("sbx_srch_auto_hc", SBrowserXStrings.AUTO_HIGH_CONTRAST_TITLE,
+                    "Auto high contrast dark mode text", "__NATIVE_DISPLAY__",
+                    FRAG_DISPLAY, "sbrowserx_auto_high_contrast_dark"),
+
+            // Group: SBrowserXStrings.CAT_EXTENSIONS (2)
             new Entry("sbx_srch_ext_manage", SBrowserXStrings.EXT_MANAGE_TITLE,
                     "Manage extensions Chrome Web Store CRX ZIP", SBrowserXStrings.CAT_EXTENSIONS,
                     SBrowserXExtensionsActivity.class),
@@ -368,38 +414,25 @@ public final class SBrowserXSettingsSearch {
                     "Recommended extensions pack uBlock SponsorBlock Bitwarden", SBrowserXStrings.CAT_EXTENSIONS,
                     SBrowserXExtensionsActivity.class),
 
-            // Privacy & Security
+            // Group: SBrowserXStrings.CAT_PRIVACY (1)
             new Entry("sbx_srch_webrtc", SBrowserXStrings.WEBRTC_TITLE,
                     "WebRTC IP leak protection policy", SBrowserXStrings.CAT_PRIVACY,
                     SBrowserXWebRtcDialogActivity.class),
+
+            // Group: "__NATIVE_PRIVACY__" (1)
             new Entry("sbx_srch_fingerprint", SBrowserXStrings.FINGERPRINT_TITLE,
                     "Anti-fingerprint canvas protection", "__NATIVE_PRIVACY__",
                     FRAG_PRIVACY, "sbrowserx_privacy_fingerprint"),
-            new Entry("sbx_srch_hide_adblock", SBrowserXStrings.HIDE_ADBLOCKERS_TITLE,
-                    "Hide ad blockers menu Samsung store", "__NATIVE_PRIVACY__",
-                    FRAG_PRIVACY, null),
 
-            // About, Support & Dev Tools
-            new Entry("sbx_srch_about", "__ABOUT_SBX__",
-                    "About SBrowserX Telegram GitHub contact support source", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXAboutActivity.class),
-            new Entry("sbx_srch_whats_new", "__WHATS_NEW__",
-                    "What's new changelog release notes update", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXAboutActivity.class),
-            new Entry("sbx_srch_version_history", "__VER_HISTORY__",
-                    "Version history previous updates changelog", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXAboutActivity.class),
-            new Entry("sbx_srch_test_lang", "__TEST_LANG__",
-                    "Test language locale switch preview", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXSettingsActivity.class),
-            new Entry("sbx_srch_update_preview", "__UPDATE_PREVIEW__",
-                    "Preview update dialog patches notification", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXSettingsActivity.class),
+            // Group: "__NATIVE_SEARCH_ENGINE__" (1)
+            new Entry("sbx_srch_custom_se", "__CUSTOM_SE__",
+                    "Custom search engine address bar URL", "__NATIVE_SEARCH_ENGINE__",
+                    FRAG_SEARCH_ENGINE, "sbrowserx_custom_se"),
 
-            // Debug & Logs
-            new Entry("sbx_srch_logs", "__LOGS__",
-                    "Debug logs logcat crash report clear logs save", SBrowserXStrings.TITLE_HUB,
-                    SBrowserXSettingsActivity.class),
+            // Group: "__NATIVE_HOMEPAGE__" (1)
+            new Entry("sbx_srch_hp_master", SBrowserXStrings.SP_MASTER_TITLE,
+                    "Start page homepage master toggle SBrowserX", "__NATIVE_HOMEPAGE__",
+                    FRAG_HOMEPAGE, "sbrowserx_hp_master_toggle"),
     };
 
     private SBrowserXSettingsSearch() {}
@@ -421,7 +454,13 @@ public final class SBrowserXSettingsSearch {
                     Object k = getKey.invoke(o);
                     if (k instanceof String) {
                         String keyStr = (String) k;
-                        if (HIDDEN_STOCK_KEYS.contains(keyStr)) {
+                        if (HIDDEN_STOCK_KEYS.contains(keyStr)
+                                || keyStr.startsWith("pref_shopping_")
+                                || keyStr.startsWith("pref_auto_check_coupon")
+                                || keyStr.startsWith("pref_drawing_assist")
+                                || keyStr.startsWith("pref_read_aloud")
+                                || keyStr.startsWith("pref_leave_internet")
+                                || keyStr.startsWith("pref_awesome_intelligence")) {
                             list.remove(i);
                             continue;
                         }
@@ -431,6 +470,10 @@ public final class SBrowserXSettingsSearch {
             }
 
             for (Entry e : ENTRIES) {
+                if (!SBrowserXHooks.isTestBuild()
+                        && ("sbx_srch_test_lang".equals(e.key) || "sbx_srch_update_preview".equals(e.key))) {
+                    continue;
+                }
                 if (existingKeys.contains(e.key)) continue;
                 String localizedTitle = resolveTitle(e.titleKey);
                 String parentTitle = resolveTitle(e.categoryKey);
@@ -440,7 +483,7 @@ public final class SBrowserXSettingsSearch {
                 if (parentTitle == null || parentTitle.isEmpty()) {
                     parentTitle = "SBrowserX";
                 }
-                Object item = ctor.newInstance(e.key, localizedTitle, e.engKeywords, parentTitle, PARENT_KEY);
+                Object item = ctor.newInstance(e.key, localizedTitle, e.engKeywords, parentTitle, "sbx_grp_" + e.categoryKey);
                 list.add(item);
                 existingKeys.add(e.key);
             }
@@ -700,6 +743,131 @@ public final class SBrowserXSettingsSearch {
                 default: return "Card & button glass opacity";
             }
         }
+        if ("__SP_WX_STYLE__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Стиль виджета погоды";
+                case "uk": return "Стиль віджета погоди";
+                case "de": return "Wetter-Widget-Stil";
+                case "fr": return "Style du widget météo";
+                case "es": return "Estilo del widget del clima";
+                case "it": return "Stile widget meteo";
+                case "pt": return "Estilo do widget de clima";
+                case "pl": return "Styl widżetu pogody";
+                case "tr": return "Hava durumu widget stili";
+                case "nl": return "Weerwidgetstijl";
+                case "ar": return "نمط أداة الطقس";
+                case "hi": return "मौसम विजेट शैली";
+                case "ja": return "天気ウィジェットのスタイル";
+                case "ko": return "날씨 위젯 스타일";
+                case "zh": return "天气小组件样式";
+                case "vi": return "Kiểu tiện ích thời tiết";
+                case "sw": return "Mtindo wa wijeti ya hali ya hewa";
+                case "id": return "Gaya widget cuaca";
+                case "fa": return "سبک ویجت آب‌وهوا";
+                default: return "Weather widget style";
+            }
+        }
+        if ("__SP_WX_FORECAST__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Прогноз (крупный виджет)";
+                case "uk": return "Прогноз (великий віджет)";
+                case "de": return "Vorhersage (großes Widget)";
+                case "fr": return "Prévisions (grand widget)";
+                case "es": return "Pronóstico (widget grande)";
+                case "it": return "Previsioni (widget grande)";
+                case "pt": return "Previsão (widget grande)";
+                case "pl": return "Prognoza (duży widżet)";
+                case "tr": return "Tahmin (büyük widget)";
+                case "nl": return "Voorspelling (grote widget)";
+                case "ar": return "التوقعات (أداة كبيرة)";
+                case "hi": return "पूर्वानुमान (बड़ा विजेट)";
+                case "ja": return "予報（大ウィジェット）";
+                case "ko": return "예보 (큰 위젯)";
+                case "zh": return "天气预报（大组件）";
+                case "vi": return "Dự báo (tiện ích lớn)";
+                case "sw": return "Utabiri (wijeti kubwa)";
+                case "id": return "Prakiraan (widget besar)";
+                case "fa": return "پیش‌بینی (ویجت بزرگ)";
+                default: return "Forecast (Hero widget)";
+            }
+        }
+        if ("__SP_HIDE_BUTTONS__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Скрыть кнопки (+ и ⚙)";
+                case "uk": return "Приховати кнопки (+ і ⚙)";
+                case "de": return "Schaltflächen ausblenden (+ & ⚙)";
+                case "fr": return "Masquer les boutons (+ et ⚙)";
+                case "es": return "Ocultar botones (+ y ⚙)";
+                case "it": return "Nascondi pulsanti (+ e ⚙)";
+                case "pt": return "Ocultar botões (+ e ⚙)";
+                case "pl": return "Ukryj przyciski (+ i ⚙)";
+                case "tr": return "Düğmeleri gizle (+ ve ⚙)";
+                case "nl": return "Knoppen verbergen (+ en ⚙)";
+                case "ar": return "إخفاء الأزرار (+ و ⚙)";
+                case "hi": return "बटन छिपाएँ (+ और ⚙)";
+                case "ja": return "ボタンを非表示（+ と ⚙）";
+                case "ko": return "버튼 숨기기 (+ 및 ⚙)";
+                case "zh": return "隐藏按钮（+ 和 ⚙）";
+                case "vi": return "Ẩn nút (+ và ⚙)";
+                case "sw": return "Ficha vitufe (+ na ⚙)";
+                case "id": return "Sembunyikan tombol (+ & ⚙)";
+                case "fa": return "پنهان کردن دکمه‌ها (+ و ⚙)";
+                default: return "Hide buttons (+ & ⚙)";
+            }
+        }
+        if ("__SP_BUTTONS_POS__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Расположение кнопок (+ и ⚙)";
+                case "uk": return "Розташування кнопок (+ і ⚙)";
+                case "de": return "Position der Schaltflächen (+ & ⚙)";
+                case "fr": return "Position des boutons (+ et ⚙)";
+                case "es": return "Posición de botones (+ y ⚙)";
+                case "it": return "Posizione pulsanti (+ e ⚙)";
+                case "pt": return "Posição dos botões (+ e ⚙)";
+                case "pl": return "Położenie przycisków (+ i ⚙)";
+                case "tr": return "Düğme konumu (+ ve ⚙)";
+                case "nl": return "Knoppositie (+ en ⚙)";
+                case "ar": return "موضع الأزرار (+ و ⚙)";
+                case "hi": return "बटन की स्थिति (+ और ⚙)";
+                case "ja": return "ボタンの位置（+ と ⚙）";
+                case "ko": return "버튼 위치 (+ 및 ⚙)";
+                case "zh": return "按钮位置（+ 和 ⚙）";
+                case "vi": return "Vị trí nút (+ và ⚙)";
+                case "sw": return "Mahali pa vitufe (+ na ⚙)";
+                case "id": return "Posisi tombol (+ & ⚙)";
+                case "fa": return "موقعیت دکمه‌ها (+ و ⚙)";
+                default: return "Button position (+ & ⚙)";
+            }
+        }
+        if ("__SP_STARTUP__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "При запуске браузера";
+                case "uk": return "Під час запуску браузера";
+                case "de": return "Beim Browserstart";
+                case "fr": return "Au démarrage du navigateur";
+                case "es": return "Al iniciar el navegador";
+                case "it": return "All'avvio del browser";
+                case "pt": return "Ao iniciar o navegador";
+                case "pl": return "Przy uruchamianiu przeglądarki";
+                case "tr": return "Tarayıcı başlatıldığında";
+                case "nl": return "Bij het starten van de browser";
+                case "ar": return "عند بدء تشغيل المتصفح";
+                case "hi": return "ब्राउज़र शुरू होने पर";
+                case "ja": return "ブラウザ起動時";
+                case "ko": return "브라우저 시작 시";
+                case "zh": return "启动浏览器时";
+                case "vi": return "Khi khởi động trình duyệt";
+                case "sw": return "Unapofungua kivinjari";
+                case "id": return "Saat browser dibuka";
+                case "fa": return "هنگام شروع مرورگر";
+                default: return "On browser startup";
+            }
+        }
         if ("__SP_WX_DYNAMIC__".equals(titleKey)) {
             String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
             switch (l) {
@@ -805,6 +973,23 @@ public final class SBrowserXSettingsSearch {
             switch (l) {
                 case "ru": return "О SBrowserX (Telegram / GitHub)";
                 case "uk": return "Про SBrowserX (Telegram / GitHub)";
+                case "de": return "Über SBrowserX (Telegram / GitHub)";
+                case "fr": return "À propos de SBrowserX (Telegram / GitHub)";
+                case "es": return "Acerca de SBrowserX (Telegram / GitHub)";
+                case "it": return "Info su SBrowserX (Telegram / GitHub)";
+                case "pt": return "Sobre o SBrowserX (Telegram / GitHub)";
+                case "pl": return "O SBrowserX (Telegram / GitHub)";
+                case "tr": return "SBrowserX hakkında (Telegram / GitHub)";
+                case "nl": return "Over SBrowserX (Telegram / GitHub)";
+                case "ar": return "حول SBrowserX (Telegram / GitHub)";
+                case "hi": return "SBrowserX के बारे में (Telegram / GitHub)";
+                case "ja": return "SBrowserXについて (Telegram / GitHub)";
+                case "ko": return "SBrowserX 정보 (Telegram / GitHub)";
+                case "zh": return "关于 SBrowserX (Telegram / GitHub)";
+                case "vi": return "Giới thiệu về SBrowserX (Telegram / GitHub)";
+                case "sw": return "Kuhusu SBrowserX (Telegram / GitHub)";
+                case "id": return "Tentang SBrowserX (Telegram / GitHub)";
+                case "fa": return "درباره SBrowserX (Telegram / GitHub)";
                 default: return "About SBrowserX (Telegram / GitHub)";
             }
         }
@@ -888,36 +1073,102 @@ public final class SBrowserXSettingsSearch {
             switch (l) {
                 case "ru": return "Предпросмотр окна обновления";
                 case "uk": return "Попередній перегляд вікна оновлення";
+                case "de": return "Update-Dialog-Vorschau";
+                case "fr": return "Aperçu de la fenêtre de mise à jour";
+                case "es": return "Vista previa del diálogo de actualización";
+                case "it": return "Anteprima finestra aggiornamento";
+                case "pt": return "Prévia da janela de atualização";
+                case "pl": return "Podgląd okna aktualizacji";
+                case "tr": return "Güncelleme penceresi önizlemesi";
+                case "nl": return "Voorbeeld van updatevenster";
+                case "ar": return "معاينة نافذة التحديث";
+                case "hi": return "अपडेट डायलॉग पूर्वावलोकन";
+                case "ja": return "更新ダイアログのプレビュー";
+                case "ko": return "업데이트 대화상자 미리보기";
+                case "zh": return "更新弹窗预览";
+                case "vi": return "Xem trước hộp thoại cập nhật";
+                case "sw": return "Hakiki kidirisha cha sasisho";
+                case "id": return "Pratinjau dialog pembaruan";
+                case "fa": return "پیش‌نمایش پنجره به‌روزرسانی";
                 default: return "Preview update dialog";
             }
         }
         if ("__EXT_DL_MIN_SIZE__".equals(titleKey)) {
             return SBrowserXHooks.getExternalDownloaderMinSizeTitle();
         }
-        if ("__TABS_READING__".equals(titleKey)) {
-            String lang = SBrowserXStrings.getAppLang();
-            if (lang == null) lang = "en";
-            switch (lang.toLowerCase(Locale.ROOT)) {
-                case "ru": return "Вкладки и чтение";
-                case "uk": return "Вкладки і читання";
-                case "de": return "Tabs & Lesen";
-                case "fr": return "Onglets et lecture";
-                case "es": return "Pestañas y lectura";
-                case "it": return "Schede e lettura";
-                case "pt": return "Abas e leitura";
-                case "pl": return "Karty i czytanie";
-                case "tr": return "Sekmeler ve okuma";
-                case "nl": return "Tabbladen en lezen";
-                case "ar": return "علامات التبويب والقراءة";
-                case "hi": return "टैब और पठन";
-                case "ja": return "タブと読書";
-                case "ko": return "탭 및 읽기";
-                case "zh": return "标签页与阅读";
-                case "vi": return "Thẻ và đọc";
-                case "sw": return "Vichupo na usomaji";
-                case "id": return "Tab & membaca";
-                case "fa": return "زبانه‌ها و مطالعه";
-                default: return "Tabs & Reading";
+        if ("__CUSTOM_SE__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Пользоват. поисковая система";
+                case "uk": return "Користув. пошукова система";
+                case "de": return "Benutzerdefinierte Suchmaschine";
+                case "fr": return "Moteur de recherche personnalisé";
+                case "es": return "Motor de búsqueda personalizado";
+                case "it": return "Motore di ricerca personalizzato";
+                case "pt": return "Mecanismo de busca personalizado";
+                case "pl": return "Niestandardowa wyszukiwarka";
+                case "tr": return "Özel arama motoru";
+                case "nl": return "Aangepaste zoekmachine";
+                case "ar": return "محرك بحث مخصص";
+                case "hi": return "कस्टम खोज इंजन";
+                case "ja": return "カスタム検索エンジン";
+                case "ko": return "사용자 지정 검색 엔진";
+                case "zh": return "自定义搜索引擎";
+                case "vi": return "Công cụ tìm kiếm tùy chỉnh";
+                case "sw": return "Injini ya utafutaji maalum";
+                case "id": return "Mesin pencari kustom";
+                case "fa": return "موتور جستجوی سفارشی";
+                default: return "Custom search engine";
+            }
+        }
+        if ("__NATIVE_SEARCH_ENGINE__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Поисковая система";
+                case "uk": return "Пошукова система";
+                case "de": return "Suchmaschine";
+                case "fr": return "Moteur de recherche";
+                case "es": return "Motor de búsqueda";
+                case "it": return "Motore di ricerca";
+                case "pt": return "Mecanismo de busca";
+                case "pl": return "Wyszukiwarka";
+                case "tr": return "Arama motoru";
+                case "nl": return "Zoekmachine";
+                case "ar": return "محرك البحث";
+                case "hi": return "खोज इंजन";
+                case "ja": return "検索エンジン";
+                case "ko": return "검색 엔진";
+                case "zh": return "搜索引擎";
+                case "vi": return "Công cụ tìm kiếm";
+                case "sw": return "Injini ya utafutaji";
+                case "id": return "Mesin pencari";
+                case "fa": return "موتور جستجو";
+                default: return "Search engine";
+            }
+        }
+        if ("__NATIVE_HOMEPAGE__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Домашняя страница";
+                case "uk": return "Домашня сторінка";
+                case "de": return "Startseite";
+                case "fr": return "Page d'accueil";
+                case "es": return "Página de inicio";
+                case "it": return "Pagina iniziale";
+                case "pt": return "Página inicial";
+                case "pl": return "Strona główna";
+                case "tr": return "Ana sayfa";
+                case "nl": return "Startpagina";
+                case "ar": return "الصفحة الرئيسية";
+                case "hi": return "होम पेज";
+                case "ja": return "ホームページ";
+                case "ko": return "홈 페이지";
+                case "zh": return "主页";
+                case "vi": return "Trang chủ";
+                case "sw": return "Ukurasa wa mwanzo";
+                case "id": return "Halaman beranda";
+                case "fa": return "صفحه اصلی";
+                default: return "Homepage";
             }
         }
         if ("__LOGS__".equals(titleKey)) {
@@ -1300,13 +1551,74 @@ public final class SBrowserXSettingsSearch {
             final int chipColor = night ? 0xFF2A2A33 : 0xFFE5E7EB;
             final int accentBlue = 0xFF387AFF;
 
-            final String lang = SBrowserXStrings.getAppLang();
-            final boolean ru = "ru".equalsIgnoreCase(lang);
-            final boolean uk = "uk".equalsIgnoreCase(lang);
-            final String searchTitle = ru ? "Поиск" : (uk ? "Пошук" : "Search");
-            final String recentTitle = ru ? "Последние запросы" : (uk ? "Останні запити" : "Recent searches");
-            final String clearAllText = ru ? "Очистить все" : (uk ? "Очистити все" : "Clear all");
-            final String noResultsText = ru ? "Ничего не найдено" : (uk ? "Нічого не знайдено" : "No results found");
+            final String langRaw = SBrowserXStrings.getAppLang();
+            final String lang = langRaw == null ? "en" : langRaw.toLowerCase(Locale.ROOT);
+            final String searchTitle;
+            final String recentTitle;
+            final String clearAllText;
+            final String noResultsText;
+            switch (lang) {
+                case "ru":
+                    searchTitle = "Поиск"; recentTitle = "Последние запросы";
+                    clearAllText = "Очистить все"; noResultsText = "Ничего не найдено"; break;
+                case "uk":
+                    searchTitle = "Пошук"; recentTitle = "Останні запити";
+                    clearAllText = "Очистити все"; noResultsText = "Нічого не знайдено"; break;
+                case "de":
+                    searchTitle = "Suchen"; recentTitle = "Letzte Suchanfragen";
+                    clearAllText = "Alle löschen"; noResultsText = "Keine Ergebnisse gefunden"; break;
+                case "fr":
+                    searchTitle = "Rechercher"; recentTitle = "Recherches récentes";
+                    clearAllText = "Tout effacer"; noResultsText = "Aucun résultat trouvé"; break;
+                case "es":
+                    searchTitle = "Buscar"; recentTitle = "Búsquedas recientes";
+                    clearAllText = "Borrar todo"; noResultsText = "No se encontraron resultados"; break;
+                case "it":
+                    searchTitle = "Cerca"; recentTitle = "Ricerche recenti";
+                    clearAllText = "Cancella tutto"; noResultsText = "Nessun risultato trovato"; break;
+                case "pt":
+                    searchTitle = "Pesquisar"; recentTitle = "Pesquisas recentes";
+                    clearAllText = "Limpar tudo"; noResultsText = "Nenhum resultado encontrado"; break;
+                case "pl":
+                    searchTitle = "Szukaj"; recentTitle = "Ostatnie wyszukiwania";
+                    clearAllText = "Wyczyść wszystko"; noResultsText = "Nie znaleziono wyników"; break;
+                case "tr":
+                    searchTitle = "Ara"; recentTitle = "Son aramalar";
+                    clearAllText = "Tümünü temizle"; noResultsText = "Sonuç bulunamadı"; break;
+                case "nl":
+                    searchTitle = "Zoeken"; recentTitle = "Recente zoekopdrachten";
+                    clearAllText = "Alles wissen"; noResultsText = "Geen resultaten gevonden"; break;
+                case "ar":
+                    searchTitle = "بحث"; recentTitle = "عمليات البحث الأخيرة";
+                    clearAllText = "مسح الكل"; noResultsText = "لم يتم العثور على نتائج"; break;
+                case "hi":
+                    searchTitle = "खोजें"; recentTitle = "हाल की खोजें";
+                    clearAllText = "सभी साफ़ करें"; noResultsText = "कोई परिणाम नहीं मिला"; break;
+                case "ja":
+                    searchTitle = "検索"; recentTitle = "最近の検索";
+                    clearAllText = "すべて削除"; noResultsText = "結果が見つかりません"; break;
+                case "ko":
+                    searchTitle = "검색"; recentTitle = "최근 검색";
+                    clearAllText = "모두 지우기"; noResultsText = "결과를 찾을 수 없습니다"; break;
+                case "zh":
+                    searchTitle = "搜索"; recentTitle = "最近搜索";
+                    clearAllText = "全部清除"; noResultsText = "未找到结果"; break;
+                case "vi":
+                    searchTitle = "Tìm kiếm"; recentTitle = "Tìm kiếm gần đây";
+                    clearAllText = "Xóa tất cả"; noResultsText = "Không tìm thấy kết quả"; break;
+                case "sw":
+                    searchTitle = "Tafuta"; recentTitle = "Utafutaji wa hivi karibuni";
+                    clearAllText = "Futa yote"; noResultsText = "Hakuna matokeo yaliyopatikana"; break;
+                case "id":
+                    searchTitle = "Cari"; recentTitle = "Pencarian terbaru";
+                    clearAllText = "Hapus semua"; noResultsText = "Tidak ada hasil yang ditemukan"; break;
+                case "fa":
+                    searchTitle = "جستجو"; recentTitle = "جستجوهای اخیر";
+                    clearAllText = "پاک کردن همه"; noResultsText = "نتیجه‌ای یافت نشد"; break;
+                default:
+                    searchTitle = "Search"; recentTitle = "Recent searches";
+                    clearAllText = "Clear all"; noResultsText = "No results found"; break;
+            }
 
             final Dialog dialog = new Dialog(act, android.R.style.Theme_DeviceDefault_NoActionBar);
             final Window win = dialog.getWindow();
@@ -1533,6 +1845,10 @@ public final class SBrowserXSettingsSearch {
                     // Filter entries
                     List<Entry> matches = new ArrayList<>();
                     for (Entry e : ENTRIES) {
+                        if (!SBrowserXHooks.isTestBuild()
+                                && ("sbx_srch_test_lang".equals(e.key) || "sbx_srch_update_preview".equals(e.key))) {
+                            continue;
+                        }
                         String t = resolveTitle(e.titleKey);
                         String c = resolveTitle(e.categoryKey);
                         if (t == null) t = "";
