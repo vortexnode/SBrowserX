@@ -191,6 +191,24 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_autoclose_1d", SBrowserXStrings.AUTOCLOSE_1D_TITLE,
                     "Auto-close unused tabs 1 day", "__NATIVE_AUTOCLOSE__",
                     FRAG_AUTOCLOSE, null),
+            new Entry("sbx_srch_va_hold2x", "__VA_HOLD_2X__",
+                    "Hold video for 2x speed long press playback", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_long_press_speed"),
+            new Entry("sbx_srch_va_dtap", "__VA_DTAP__",
+                    "Double-tap seek step seconds video", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_double_tap_step"),
+            new Entry("sbx_srch_va_brightness", "__VA_BRIGHTNESS__",
+                    "Remember video brightness fullscreen", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_remember_brightness"),
+            new Entry("sbx_srch_va_pill_timeout", "__VA_PILL_TIMEOUT__",
+                    "Video Assistant display duration timeout", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_pill_timeout"),
+            new Entry("sbx_srch_va_exp_pip", "__VA_EXP_PIP__",
+                    "Experimental PiP mode picture in picture video", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_experimental_pip"),
+            new Entry("sbx_srch_va_pip_audio", "__VA_PIP_AUDIO__",
+                    "Allow PiP video keep playing other apps audio focus", "__NATIVE_USEFUL__",
+                    FRAG_USEFUL, "sbrowserx_va_pip_ignore_audio_focus"),
 
             // Backup & Sync
             new Entry("sbx_srch_sync_backup", SBrowserXStrings.SYNC_BACKUP_TITLE,
@@ -210,6 +228,12 @@ public final class SBrowserXSettingsSearch {
                     SBrowserXBackupActivity.class),
             new Entry("sbx_srch_backup_bm", SBrowserXStrings.BACKUP_BM_AUTO_TITLE,
                     "Bookmarks auto backup", SBrowserXStrings.CAT_BACKUP_SECTION,
+                    SBrowserXBackupActivity.class),
+            new Entry("sbx_srch_backup_interval", SBrowserXStrings.BACKUP_INTERVAL_TITLE,
+                    "Backup interval schedule frequency hours days", SBrowserXStrings.CAT_BACKUP_SECTION,
+                    SBrowserXBackupActivity.class),
+            new Entry("sbx_srch_backup_last", SBrowserXStrings.BACKUP_LAST_TITLE,
+                    "Last backup date time status", SBrowserXStrings.CAT_BACKUP_SECTION,
                     SBrowserXBackupActivity.class),
 
             // Start Page
@@ -234,8 +258,59 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_sp_shortcuts", SBrowserXStrings.SP_CAT_SHORTCUTS,
                     "Start Page shortcuts grid icons folders", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_open_now", SBrowserXStrings.SP_OPEN_NOW,
+                    "Open Start Page preview now", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wp_source", SBrowserXStrings.SP_WP_SOURCE,
+                    "Wallpaper source background Bing local AMOLED", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wp_pick", SBrowserXStrings.SP_WP_PICK_PHONE,
+                    "Choose photo from phone gallery wallpaper", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wp_gallery", SBrowserXStrings.SP_WP_NEXT_ONLINE,
+                    "Online wallpaper gallery browse Bing", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wp_dim", SBrowserXStrings.SP_WP_DIM,
+                    "Wallpaper dimming darkness opacity", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_glass", "__SP_GLASS__",
+                    "Card and button glass opacity blur transparency", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_enable", SBrowserXStrings.SP_WX_ENABLE,
+                    "Show weather widget Open-Meteo widget", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_city", SBrowserXStrings.SP_WX_CITY,
+                    "Weather city location forecast widget", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_unit", SBrowserXStrings.SP_WX_UNIT,
+                    "Temperature unit Celsius Fahrenheit weather widget", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_wx_dynamic", "__SP_WX_DYNAMIC__",
+                    "Dynamic weather background gradient widget", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_grid", SBrowserXStrings.SP_SC_GRID_COLS,
+                    "Shortcut grid columns 4 5 compact", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_fill", SBrowserXStrings.SP_SC_TILE_FILL,
+                    "Fill tile with icon shortcut full bleed", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
             new Entry("sbx_srch_sp_addr_shortcuts", SBrowserXStrings.SP_ADDR_SHORTCUTS_TITLE,
                     "Address bar shortcuts suggestions", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_hide_labels", "__SP_SC_HIDE_LABELS__",
+                    "Hide shortcut labels text icons only", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_add", SBrowserXStrings.SP_SC_ADD,
+                    "Add shortcut website tile", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_clear", SBrowserXStrings.SP_SC_CLEAR,
+                    "Clear all shortcuts remove delete", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_tile_size", "__SP_SC_TILE_SIZE__",
+                    "Shortcut tile size dp slider", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_top_offset", "__SP_SC_TOP_OFFSET__",
+                    "Grid vertical top offset spacing weather widget shortcuts", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
 
             // Appearance & Blur & Dark Mode
@@ -303,6 +378,23 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_hide_adblock", SBrowserXStrings.HIDE_ADBLOCKERS_TITLE,
                     "Hide ad blockers menu Samsung store", "__NATIVE_PRIVACY__",
                     FRAG_PRIVACY, null),
+
+            // About, Support & Dev Tools
+            new Entry("sbx_srch_about", "__ABOUT_SBX__",
+                    "About SBrowserX Telegram GitHub contact support source", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_whats_new", "__WHATS_NEW__",
+                    "What's new changelog release notes update", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_version_history", "__VER_HISTORY__",
+                    "Version history previous updates changelog", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXAboutActivity.class),
+            new Entry("sbx_srch_test_lang", "__TEST_LANG__",
+                    "Test language locale switch preview", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXSettingsActivity.class),
+            new Entry("sbx_srch_update_preview", "__UPDATE_PREVIEW__",
+                    "Preview update dialog patches notification", SBrowserXStrings.TITLE_HUB,
+                    SBrowserXSettingsActivity.class),
 
             // Debug & Logs
             new Entry("sbx_srch_logs", "__LOGS__",
@@ -564,6 +656,240 @@ public final class SBrowserXSettingsSearch {
         }
         if ("__NATIVE_AUTOCLOSE__".equals(titleKey)) {
             return resolveNativeString("settings_auto_close_unused_tabs", nativeHeaderFallback("autoclose"));
+        }
+        if ("__VA_HOLD_2X__".equals(titleKey)) {
+            return SBrowserXVideoLocales.get(SBrowserXVideoLocales.HOLD_2X_TITLE);
+        }
+        if ("__VA_DTAP__".equals(titleKey)) {
+            return SBrowserXVideoLocales.get(SBrowserXVideoLocales.DTAP_TITLE);
+        }
+        if ("__VA_BRIGHTNESS__".equals(titleKey)) {
+            return SBrowserXVideoLocales.get(SBrowserXVideoLocales.REMEMBER_BRIGHTNESS_TITLE);
+        }
+        if ("__VA_PILL_TIMEOUT__".equals(titleKey)) {
+            return SBrowserXVideoLocales.getPillTimeoutTitle();
+        }
+        if ("__VA_EXP_PIP__".equals(titleKey)) {
+            return SBrowserXVideoLocales.getExperimentalPipTitle();
+        }
+        if ("__VA_PIP_AUDIO__".equals(titleKey)) {
+            return SBrowserXVideoLocales.getPipIgnoreAudioFocusTitle();
+        }
+        if ("__SP_GLASS__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Прозрачность стекла карточек и кнопок";
+                case "uk": return "Прозорість скла карток і кнопок";
+                case "de": return "Glastransparenz von Karten & Schaltflächen";
+                case "fr": return "Opacité verre des cartes et boutons";
+                case "es": return "Opacidad de cristal de tarjetas y botones";
+                case "it": return "Opacità vetro di schede e pulsanti";
+                case "pt": return "Opacidade de vidro de cartões e botões";
+                case "pl": return "Przezroczystość szkła kart i przycisków";
+                case "tr": return "Kart ve düğme cam opaklığı";
+                case "nl": return "Glasdekking kaarten en knoppen";
+                case "ar": return "شفافية زجاج البطاقات والأزرار";
+                case "hi": return "कार्ड और बटन ग्लास अपारदर्शिता";
+                case "ja": return "カードとボタンのガラス透明度";
+                case "ko": return "카드 및 버튼 유리 투명도";
+                case "zh": return "卡片与按钮玻璃透明度";
+                case "vi": return "Độ mờ kính thẻ và nút";
+                case "sw": return "Uwazi wa kioo cha kadi na vitufe";
+                case "id": return "Opasitas kaca kartu & tombol";
+                case "fa": return "شفافیت شیشه کارت‌ها و دکمه‌ها";
+                default: return "Card & button glass opacity";
+            }
+        }
+        if ("__SP_WX_DYNAMIC__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Динамический фон по погоде";
+                case "uk": return "Динамічний фон за погодою";
+                case "de": return "Dynamischer Wetterhintergrund";
+                case "fr": return "Arrière-plan météo dynamique";
+                case "es": return "Fondo dinámico del clima";
+                case "it": return "Sfondo meteo dinamico";
+                case "pt": return "Fundo dinâmico do clima";
+                case "pl": return "Dynamiczne tło pogodowe";
+                case "tr": return "Dinamik hava durumu arka planı";
+                case "nl": return "Dynamische weerachtergrond";
+                case "ar": return "خلفية الطقس الديناميكية";
+                case "hi": return "गतिशील मौसम पृष्ठभूमि";
+                case "ja": return "動的天気背景";
+                case "ko": return "동적 날씨 배경";
+                case "zh": return "动态天气背景";
+                case "vi": return "Nền thời tiết động";
+                case "sw": return "Mandharinyuma ya hali ya hewa";
+                case "id": return "Latar belakang cuaca dinamis";
+                case "fa": return "پس‌زمینه پویای آب‌وهوا";
+                default: return "Dynamic weather background";
+            }
+        }
+        if ("__SP_SC_HIDE_LABELS__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Скрыть подписи под ярлыками";
+                case "uk": return "Приховати підписи під ярликами";
+                case "de": return "Verknüpfungsbeschriftungen ausblenden";
+                case "fr": return "Masquer les libellés des raccourcis";
+                case "es": return "Ocultar etiquetas de accesos directos";
+                case "it": return "Nascondi etichette scorciatoie";
+                case "pt": return "Ocultar rótulos dos atalhos";
+                case "pl": return "Ukryj etykiety skrótów";
+                case "tr": return "Kısayol etiketlerini gizle";
+                case "nl": return "Labels van snelkoppelingen verbergen";
+                case "ar": return "إخفاء تسميات الاختصارات";
+                case "hi": return "शॉर्टकट लेबल छिपाएँ";
+                case "ja": return "ショートカットラベルを非表示";
+                case "ko": return "바로가기 라벨 숨기기";
+                case "zh": return "隐藏快捷方式标签";
+                case "vi": return "Ẩn nhãn lối tắt";
+                case "sw": return "Ficha lebo za njia za mkato";
+                case "id": return "Sembunyikan label pintasan";
+                case "fa": return "پنهان کردن برچسب میانبرها";
+                default: return "Hide shortcut labels";
+            }
+        }
+        if ("__SP_SC_TILE_SIZE__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Размер плиток ярлыков";
+                case "uk": return "Розмір плиток ярликів";
+                case "de": return "Größe der Verknüpfungskacheln";
+                case "fr": return "Taille des tuiles de raccourci";
+                case "es": return "Tamaño de iconos de accesos directos";
+                case "it": return "Dimensione icone scorciatoie";
+                case "pt": return "Tamanho dos blocos de atalho";
+                case "pl": return "Rozmiar kafelków skrótów";
+                case "tr": return "Kısayol simge boyutu";
+                case "nl": return "Grootte van snelkoppelingstegels";
+                case "ar": return "حجم مربعات الاختصارات";
+                case "hi": return "शॉर्टकट टाइल आकार";
+                case "ja": return "ショートカットタイルサイズ";
+                case "ko": return "바로가기 타일 크기";
+                case "zh": return "快捷方式磁贴大小";
+                case "vi": return "Kích thước ô lối tắt";
+                case "sw": return "Ukubwa wa vigae vya njia za mkato";
+                case "id": return "Ukuran ubin pintasan";
+                case "fa": return "اندازه کاشی میانبرها";
+                default: return "Shortcut tile size";
+            }
+        }
+        if ("__SP_SC_TOP_OFFSET__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Вертикальный отступ сетки";
+                case "uk": return "Вертикальний відступ сітки";
+                case "de": return "Vertikaler Rasterabstand";
+                case "fr": return "Marge supérieure de la grille";
+                case "es": return "Margen vertical de la cuadrícula";
+                case "it": return "Spaziatura verticale griglia";
+                case "pt": return "Espaçamento vertical da grade";
+                case "pl": return "Pionowy odstęp siatki";
+                case "tr": return "Izgara dikey boşluğu";
+                case "nl": return "Verticale rastermarge";
+                case "ar": return "الهامش العمودي للشبكة";
+                case "hi": return "ग्रिड ऊर्ध्वाधर दूरी";
+                case "ja": return "グリッドの上余白";
+                case "ko": return "그리드 상단 여백";
+                case "zh": return "网格垂直间距";
+                case "vi": return "Khoảng cách dọc lưới";
+                case "sw": return "Nafasi ya juu ya gridi";
+                case "id": return "Jarak vertikal kisi";
+                case "fa": return "فاصله عمودی شبکه";
+                default: return "Grid vertical top offset";
+            }
+        }
+        if ("__ABOUT_SBX__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "О SBrowserX (Telegram / GitHub)";
+                case "uk": return "Про SBrowserX (Telegram / GitHub)";
+                default: return "About SBrowserX (Telegram / GitHub)";
+            }
+        }
+        if ("__WHATS_NEW__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Что нового";
+                case "uk": return "Що нового";
+                case "de": return "Was ist neu";
+                case "fr": return "Nouveautés";
+                case "es": return "Novedades";
+                case "it": return "Novità";
+                case "pt": return "Novidades";
+                case "pl": return "Co nowego";
+                case "tr": return "Yenilikler";
+                case "nl": return "Wat is er nieuw";
+                case "ar": return "ما الجديد";
+                case "hi": return "नया क्या है";
+                case "ja": return "新機能";
+                case "ko": return "새로운 기능";
+                case "zh": return "新功能";
+                case "vi": return "Có gì mới";
+                case "sw": return "Kipi kipya";
+                case "id": return "Apa yang baru";
+                case "fa": return "چه چیز جدید است";
+                default: return "What's new";
+            }
+        }
+        if ("__VER_HISTORY__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "История версий";
+                case "uk": return "Історія версій";
+                case "de": return "Versionsverlauf";
+                case "fr": return "Historique des versions";
+                case "es": return "Historial de versiones";
+                case "it": return "Cronologia versioni";
+                case "pt": return "Histórico de versões";
+                case "pl": return "Historia wersji";
+                case "tr": return "Sürüm geçmişi";
+                case "nl": return "Versiegeschiedenis";
+                case "ar": return "سجل الإصدارات";
+                case "hi": return "संस्करण इतिहास";
+                case "ja": return "バージョン履歴";
+                case "ko": return "버전 기록";
+                case "zh": return "版本历史";
+                case "vi": return "Lịch sử phiên bản";
+                case "sw": return "Historia ya matoleo";
+                case "id": return "Riwayat versi";
+                case "fa": return "تاریخچه نسخه‌ها";
+                default: return "Version history";
+            }
+        }
+        if ("__TEST_LANG__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Тестовый язык";
+                case "uk": return "Тестова мова";
+                case "de": return "Testsprache";
+                case "fr": return "Langue de test";
+                case "es": return "Idioma de prueba";
+                case "it": return "Lingua di test";
+                case "pt": return "Idioma de teste";
+                case "pl": return "Język testowy";
+                case "tr": return "Test dili";
+                case "nl": return "Testtaal";
+                case "ar": return "لغة الاختبار";
+                case "hi": return "परीक्षण भाषा";
+                case "ja": return "テスト言語";
+                case "ko": return "테스트 언어";
+                case "zh": return "测试语言";
+                case "vi": return "Ngôn ngữ thử nghiệm";
+                case "sw": return "Lugha ya majaribio";
+                case "id": return "Bahasa uji";
+                case "fa": return "زبان آزمایشی";
+                default: return "Test language";
+            }
+        }
+        if ("__UPDATE_PREVIEW__".equals(titleKey)) {
+            String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));
+            switch (l) {
+                case "ru": return "Предпросмотр окна обновления";
+                case "uk": return "Попередній перегляд вікна оновлення";
+                default: return "Preview update dialog";
+            }
         }
         if ("__EXT_DL_MIN_SIZE__".equals(titleKey)) {
             return SBrowserXHooks.getExternalDownloaderMinSizeTitle();
