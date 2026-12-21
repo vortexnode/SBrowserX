@@ -84,6 +84,8 @@ public final class SBrowserXSettingsSearch {
     private static final String FRAG_PRIVACY = "com.sec.android.app.sbrowser.settings.security_panel.PrivacyPreferenceFragment";
     private static final String FRAG_USEFUL = "com.sec.android.app.sbrowser.settings.UsefulFeaturesPreferenceFragment";
     private static final String FRAG_AUTOCLOSE = "com.sec.android.app.sbrowser.settings.auto_close_unused_tabs.AutoCloseUnusedTabsPreferenceFragment";
+    private static final String FRAG_SITES_CONTENT = "com.sec.android.app.sbrowser.settings.SitesContentPreferenceFragment";
+    private static final String ARG_SETTING_SEARCH_KEY = "setting_search_key";
 
     private static final class Entry {
         final String key;
@@ -146,29 +148,29 @@ public final class SBrowserXSettingsSearch {
 
             // Downloads & Tabs
             new Entry("sbx_srch_ext_dl", SBrowserXStrings.EXT_DL_TITLE,
-                    "External download manager 1DM ADM AB DM", SBrowserXStrings.CAT_DOWNLOADS_TABS,
-                    SBrowserXExternalDownloaderDialogActivity.class),
+                    "External download manager 1DM ADM AB DM", "__NATIVE_SITES_CONTENTS__",
+                    FRAG_SITES_CONTENT, "sbrowserx_external_downloader"),
             new Entry("sbx_srch_ext_dl_min_size", "__EXT_DL_MIN_SIZE__",
-                    "Minimum file size download manager threshold KB MB GB images", SBrowserXStrings.CAT_DOWNLOADS_TABS,
-                    SBrowserXExternalDownloaderDialogActivity.class),
+                    "Minimum file size download manager threshold KB MB GB images", "__NATIVE_SITES_CONTENTS__",
+                    FRAG_SITES_CONTENT, "sbrowserx_external_downloader_min_size"),
             new Entry("sbx_srch_unlimited_tabs", SBrowserXStrings.UNLIMITED_TABS_TITLE,
-                    "Unlimited tabs remove 99 tab limit 9999", "__TABS_READING__",
+                    "Unlimited tabs remove 99 tab limit 9999", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_unlimited_tabs"),
             new Entry("sbx_srch_text_reflow", SBrowserXStrings.TEXT_REFLOW_TITLE,
-                    "Text reflow wrap on zoom Opera", "__TABS_READING__",
+                    "Text reflow wrap on zoom Opera", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_text_reflow_zoom"),
             new Entry("sbx_srch_force_reader", SBrowserXStrings.FORCE_READER_TITLE,
-                    "Force Reader Mode every website article", "__TABS_READING__",
+                    "Force Reader Mode every website article", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_force_reader_mode"),
             new Entry("sbx_srch_close_last_tab", SBrowserXStrings.CLOSE_LAST_TAB_SP_TITLE,
-                    "Close last tab open Start Page instead of exit", "__TABS_READING__",
+                    "Close last tab open Start Page instead of exit", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_close_last_tab_sp"),
             new Entry("sbx_srch_per_site_zoom", SBrowserXStrings.PER_SITE_ZOOM_TITLE,
-                    "Per-site zoom remember scale domain", "__TABS_READING__",
+                    "Per-site zoom remember scale domain", "__NATIVE_USEFUL__",
                     FRAG_USEFUL, "sbrowserx_per_site_zoom"),
             new Entry("sbx_srch_autoclose_1d", SBrowserXStrings.AUTOCLOSE_1D_TITLE,
-                    "Auto-close unused tabs 1 day", "__TABS_READING__",
-                    FRAG_AUTOCLOSE, "pref_auto_close_unused_tabs"),
+                    "Auto-close unused tabs 1 day", "__NATIVE_AUTOCLOSE__",
+                    FRAG_AUTOCLOSE, null),
 
             // Backup & Sync
             new Entry("sbx_srch_sync_backup", SBrowserXStrings.SYNC_BACKUP_TITLE,
@@ -218,49 +220,49 @@ public final class SBrowserXSettingsSearch {
 
             // Appearance & Blur & Dark Mode
             new Entry("sbx_srch_material_you", SBrowserXStrings.MATERIAL_YOU_TITLE,
-                    "Material You accent colors wallpaper palette theme dynamic", SBrowserXStrings.CAT_APPEARANCE,
+                    "Material You accent colors wallpaper palette theme dynamic", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_material_you_accent"),
             new Entry("sbx_srch_amoled", SBrowserXStrings.AMOLED_TITLE,
-                    "AMOLED pure black theme dark mode #000000", SBrowserXStrings.CAT_APPEARANCE,
+                    "AMOLED pure black theme dark mode #000000", "__NATIVE_DARK_MODE__",
                     FRAG_DARK_MODE, "sbrowserx_dark_amoled"),
             new Entry("sbx_srch_bottom_blur", SBrowserXStrings.BOTTOM_BLUR_TITLE,
-                    "Translucent bottom bar blur glass", SBrowserXStrings.CAT_APPEARANCE,
+                    "Translucent bottom bar blur glass", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_bottom_sw"),
             new Entry("sbx_srch_url_blur", SBrowserXStrings.URL_BAR_BLUR_TITLE,
-                    "Address bar URL bar blur glass", SBrowserXStrings.CAT_APPEARANCE,
+                    "Address bar URL bar blur glass", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_url_sw"),
             new Entry("sbx_srch_compact_blur", SBrowserXStrings.COMPACT_BAR_BLUR_TITLE,
-                    "Compact mode bar blur transparency", SBrowserXStrings.CAT_APPEARANCE,
+                    "Compact mode bar blur transparency", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_compact_sw"),
             new Entry("sbx_srch_more_menu_blur", SBrowserXStrings.MORE_MENU_BLUR_TITLE,
-                    "More menu popup blur glass", SBrowserXStrings.CAT_APPEARANCE,
+                    "More menu popup blur glass", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_menu_sw"),
             new Entry("sbx_srch_ext_popup_blur", SBrowserXStrings.EXT_POPUP_BLUR_TITLE,
-                    "Extension popup blur transparency", SBrowserXStrings.CAT_APPEARANCE,
+                    "Extension popup blur transparency", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_blur_ext_sw"),
             new Entry("sbx_srch_transparency", SBrowserXStrings.LAYOUT_TRANSPARENCY_TITLE,
                     "Toolbar panel transparency opacity slider", SBrowserXStrings.CAT_APPEARANCE,
                     SBrowserXTransparencyDialogActivity.class),
             new Entry("sbx_srch_force_dark", SBrowserXStrings.FORCE_DARK_TITLE,
-                    "Force adaptive dark mode websites", SBrowserXStrings.CAT_APPEARANCE,
+                    "Force adaptive dark mode websites", "__NATIVE_DARK_MODE__",
                     FRAG_DARK_MODE, null),
             new Entry("sbx_srch_dark_bright", SBrowserXStrings.DARK_BRIGHT_IMG_TITLE,
-                    "Dark mode bright images contrast", SBrowserXStrings.CAT_APPEARANCE,
+                    "Dark mode bright images contrast", "__NATIVE_DARK_MODE__",
                     FRAG_DARK_MODE, "pref_web_dark_mode_brightness"),
             new Entry("sbx_srch_dark_force_light", SBrowserXStrings.DARK_FORCE_LIGHT_TITLE,
-                    "Dark mode force light sites", SBrowserXStrings.CAT_APPEARANCE,
+                    "Dark mode force light sites", "__NATIVE_DARK_MODE__",
                     FRAG_DARK_MODE, null),
             new Entry("sbx_srch_auto_hc", SBrowserXStrings.AUTO_HIGH_CONTRAST_TITLE,
-                    "Auto high contrast dark mode text", SBrowserXStrings.CAT_APPEARANCE,
+                    "Auto high contrast dark mode text", "__NATIVE_DISPLAY__",
                     FRAG_DISPLAY, "sbrowserx_auto_high_contrast_dark"),
             new Entry("sbx_srch_compact_btn", SBrowserXStrings.COMPACT_AI_BTN_TITLE,
                     "Compact layout toolbar button shortcut", SBrowserXStrings.CAT_APPEARANCE,
                     SBrowserXCompactButtonDialogActivity.class),
             new Entry("sbx_srch_home_lp", SBrowserXStrings.HOME_LONG_PRESS_TITLE,
-                    "Home button long press action", SBrowserXStrings.CAT_APPEARANCE,
+                    "Home button long press action", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_home_long_press_close_bg"),
             new Entry("sbx_srch_tabs_lp", SBrowserXStrings.TABS_LONG_PRESS_TITLE,
-                    "Tabs button long press action", SBrowserXStrings.CAT_APPEARANCE,
+                    "Tabs button long press action", "__NATIVE_LAYOUT__",
                     FRAG_LAYOUT, "sbrowserx_tabs_long_press_close_bg"),
 
             // Extensions
@@ -276,10 +278,10 @@ public final class SBrowserXSettingsSearch {
                     "WebRTC IP leak protection policy", SBrowserXStrings.CAT_PRIVACY,
                     SBrowserXWebRtcDialogActivity.class),
             new Entry("sbx_srch_fingerprint", SBrowserXStrings.FINGERPRINT_TITLE,
-                    "Anti-fingerprint canvas protection", SBrowserXStrings.CAT_PRIVACY,
+                    "Anti-fingerprint canvas protection", "__NATIVE_PRIVACY__",
                     FRAG_PRIVACY, "sbrowserx_privacy_fingerprint"),
             new Entry("sbx_srch_hide_adblock", SBrowserXStrings.HIDE_ADBLOCKERS_TITLE,
-                    "Hide ad blockers menu Samsung store", SBrowserXStrings.CAT_PRIVACY,
+                    "Hide ad blockers menu Samsung store", "__NATIVE_PRIVACY__",
                     FRAG_PRIVACY, "sbrowserx_privacy_hide_adblockers"),
 
             // Debug & Logs
@@ -327,7 +329,42 @@ public final class SBrowserXSettingsSearch {
         }
     }
 
+    private static String resolveNativeString(String resName, String fallback) {
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx != null) {
+                int id = ctx.getResources().getIdentifier(resName, "string", ctx.getPackageName());
+                if (id != 0) {
+                    String s = ctx.getResources().getString(id);
+                    if (s != null && !s.isEmpty()) return s;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return fallback;
+    }
+
     private static String resolveTitle(String titleKey) {
+        if ("__NATIVE_LAYOUT__".equals(titleKey)) {
+            return resolveNativeString("pref_layout_title", SBrowserXStrings.get(SBrowserXStrings.CAT_APPEARANCE));
+        }
+        if ("__NATIVE_SITES_CONTENTS__".equals(titleKey)) {
+            return resolveNativeString("pref_sitescontents_title", SBrowserXStrings.get(SBrowserXStrings.CAT_DOWNLOADS_TABS));
+        }
+        if ("__NATIVE_USEFUL__".equals(titleKey)) {
+            return resolveNativeString("pref_useful_features_title", "Useful features");
+        }
+        if ("__NATIVE_DISPLAY__".equals(titleKey)) {
+            return resolveNativeString("pref_display_title", "Webpage view and scrolling");
+        }
+        if ("__NATIVE_DARK_MODE__".equals(titleKey)) {
+            return resolveNativeString("dark_mode_menu", "Dark mode");
+        }
+        if ("__NATIVE_PRIVACY__".equals(titleKey)) {
+            return resolveNativeString("pref_privacy_title_new", SBrowserXStrings.get(SBrowserXStrings.CAT_PRIVACY));
+        }
+        if ("__NATIVE_AUTOCLOSE__".equals(titleKey)) {
+            return resolveNativeString("settings_auto_close_unused_tabs", "Auto-close unused tabs");
+        }
         if ("__EXT_DL_MIN_SIZE__".equals(titleKey)) {
             return SBrowserXHooks.getExternalDownloaderMinSizeTitle();
         }
@@ -429,8 +466,7 @@ public final class SBrowserXSettingsSearch {
             intent.putExtra(EXTRA_SHOW_FRAGMENT, e.targetFragmentClass);
             if (e.targetPrefKey != null && !e.targetPrefKey.isEmpty()) {
                 Bundle args = new Bundle();
-                args.putString("preference_key", e.targetPrefKey);
-                args.putString(":settings:fragment_args_key", e.targetPrefKey);
+                args.putString(ARG_SETTING_SEARCH_KEY, e.targetPrefKey);
                 intent.putExtra(EXTRA_SHOW_FRAGMENT_ARGS, args);
             }
             activity.startActivity(intent);
