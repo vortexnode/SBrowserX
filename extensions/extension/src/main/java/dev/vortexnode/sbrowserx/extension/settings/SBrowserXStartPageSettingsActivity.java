@@ -192,6 +192,31 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                     dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
                 });
         scCard.addView(divider(night));
+        final TextView[] fillStyleSumRef = new TextView[1];
+        fillStyleSumRef[0] = addRow(scCard,
+                tileFillStyleTitle(),
+                tileFillStyleLabel(dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this)),
+                textPrimary, textSecondary, v -> {
+                    String[] opts = new String[]{
+                            tileFillStyleLabel(0),
+                            tileFillStyleLabel(1),
+                            tileFillStyleLabel(2)
+                    };
+                    int cur = dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this);
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle(tileFillStyleTitle())
+                            .setSingleChoiceItems(opts, cur, (dlg, which) -> {
+                                dlg.dismiss();
+                                dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.setTileFillStyle(this, which);
+                                if (fillStyleSumRef[0] != null) {
+                                    fillStyleSumRef[0].setText(tileFillStyleLabel(which));
+                                }
+                                dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
+                            })
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                });
+        scCard.addView(divider(night));
         final View addrScDot = createTealDot();
         addrScDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ADDR_BAR_SHORTCUTS)
                 ? View.VISIBLE : View.GONE);
@@ -1028,5 +1053,33 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private String tileFillStyleTitle() {
+        String l = SBrowserXStrings.getAppLang();
+        if (l == null) l = "en";
+        if (l.startsWith("ru")) return "Стиль подложки (тест)";
+        if (l.startsWith("uk")) return "Стиль підкладки (тест)";
+        return "Tile fill style (test)";
+    }
+
+    private String tileFillStyleLabel(int style) {
+        String l = SBrowserXStrings.getAppLang();
+        if (l == null) l = "en";
+        boolean ru = l.startsWith("ru");
+        boolean uk = l.startsWith("uk");
+        if (style == 1) {
+            return ru ? "Вариант 1: Умная заливка (цвет + тема)"
+                    : (uk ? "Варіант 1: Розумна заливка (колір + тема)"
+                    : "Option 1: Smart color + theme");
+        }
+        if (style == 2) {
+            return ru ? "Вариант 2: Ambient Blur (размытый фон)"
+                    : (uk ? "Варіант 2: Ambient Blur (розмитий фон)"
+                    : "Option 2: Ambient Blur");
+        }
+        return ru ? "Классический (белый фон)"
+                : (uk ? "Класичний (білий фон)"
+                : "Classic (white plate)");
     }
 }

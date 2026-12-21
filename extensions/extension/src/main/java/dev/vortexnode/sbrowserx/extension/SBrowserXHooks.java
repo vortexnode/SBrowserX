@@ -9685,21 +9685,6 @@ public final class SBrowserXHooks {
             String lang = SBrowserXStrings.getAppLang();
 
             String[][] entries = new String[][] {
-                    { loc20(lang,
-                            "Permissions", "Разрешения", "Дозволи", "Berechtigungen", "Autorisations",
-                            "Permisos", "Autorizzazioni", "Permissões", "Uprawnienia", "İzinler",
-                            "Machtigingen", "الأذونات", "अनुमतियाँ", "権限", "권한",
-                            "权限", "Quyền", "Ruhusa", "Izin", "مجوزها"),
-                      "com.sec.android.app.sbrowser.settings.NoticePermissionsFragment" },
-                    { loc20(lang,
-                            "Privacy notice history", "Журнал уведомлений о конфиденц.", "Журнал сповіщень про конфіденц.",
-                            "Datenschutzhinweis-Verlauf", "Historique des avis de confidentialité", "Historial de avisos de privacidad",
-                            "Cronologia informative privacy", "Histórico de avisos de privacidade", "Historia powiadomień o prywatności",
-                            "Gizlilik bildirimi geçmişi", "Geschiedenis privacyverklaringen", "سجل إشعارات الخصوصية",
-                            "गोपनीयता सूचना इतिहास", "プライバシー通知履歴", "개인정보 알림 기록",
-                            "隐私声明历史记录", "Lịch sử thông báo quyền riêng tư", "Historia ya arifa za faragha",
-                            "Riwayat pemberitahuan privasi", "تاریخچه اعلان‌های حریم خصوصی"),
-                      "com.sec.android.app.sbrowser.settings.notice.NoticeListFragment" },
                     { "Debug settings",
                       "com.sec.android.app.sbrowser.settings.debug.DebugSettingsFragment" }
             };
