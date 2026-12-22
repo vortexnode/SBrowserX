@@ -488,8 +488,8 @@ public final class SBrowserXChangelogDialog {
                     }
                     final String mKey = part.substring(6, part.length() - 2).trim();
                     final boolean isAnim = SBrowserXChangelogMedia.isAnimated(mKey);
-                    final android.graphics.drawable.Drawable animDr = isAnim ? SBrowserXChangelogMedia.decodeDrawable(mKey) : null;
-                    final Bitmap bmp = (animDr == null) ? SBrowserXChangelogMedia.decode(mKey) : null;
+                    final android.graphics.drawable.Drawable animDr = isAnim ? SBrowserXChangelogMedia.decodeDrawable(act, mKey) : null;
+                    final Bitmap bmp = (animDr == null) ? SBrowserXChangelogMedia.decode(act, mKey) : null;
                     if (animDr != null || bmp != null) {
                         boolean isWide = (bmp != null) && (bmp.getWidth() > bmp.getHeight() * 2);
                         FrameLayout imgBox = new FrameLayout(act);
@@ -558,7 +558,7 @@ public final class SBrowserXChangelogDialog {
             Bitmap[] bmps = new Bitmap[mediaKeys.length];
             int validCount = 0;
             for (int i = 0; i < mediaKeys.length; i++) {
-                bmps[i] = SBrowserXChangelogMedia.decode(mediaKeys[i]);
+                bmps[i] = SBrowserXChangelogMedia.decode(act, mediaKeys[i]);
                 if (bmps[i] != null) validCount++;
             }
             if (validCount > 0) {
@@ -637,7 +637,7 @@ public final class SBrowserXChangelogDialog {
 
     private static void showZoomedMedia(Activity act, String mediaKey, Bitmap bmp, float d) {
         android.graphics.drawable.Drawable animDr = (mediaKey != null && SBrowserXChangelogMedia.isAnimated(mediaKey))
-                ? SBrowserXChangelogMedia.decodeDrawable(mediaKey) : null;
+                ? SBrowserXChangelogMedia.decodeDrawable(act, mediaKey) : null;
         if (act == null || (animDr == null && bmp == null) || act.isFinishing()) return;
         try {
             final Dialog zoomDlg = new Dialog(act, android.R.style.Theme_Translucent_NoTitleBar);
@@ -865,8 +865,8 @@ public final class SBrowserXChangelogDialog {
         for (int i = 0; i < keys.length; i++) {
             final String mKey = keys[i];
             final boolean isAnim = SBrowserXChangelogMedia.isAnimated(mKey);
-            final android.graphics.drawable.Drawable animDr = isAnim ? SBrowserXChangelogMedia.decodeDrawable(mKey) : null;
-            final Bitmap bmp = (animDr == null) ? SBrowserXChangelogMedia.decode(mKey) : null;
+            final android.graphics.drawable.Drawable animDr = isAnim ? SBrowserXChangelogMedia.decodeDrawable(act, mKey) : null;
+            final Bitmap bmp = (animDr == null) ? SBrowserXChangelogMedia.decode(act, mKey) : null;
             if (animDr == null && bmp == null) continue;
 
             boolean isWide = (animDr != null) || (bmp != null && bmp.getWidth() > bmp.getHeight() * 2);
