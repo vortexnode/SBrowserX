@@ -3079,6 +3079,11 @@ public final class SBrowserXHooks {
                 bpCls.getMethod("persistBoolean", String.class, boolean.class)
                         .invoke(sDmuInstance, "pref_content_dark_mode", nightEnabled);
             }
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx != null) {
+                ctx.getSharedPreferences(ctx.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                        .edit().putInt("sbx_last_night_theme", nightEnabled ? 1 : 0).apply();
+            }
         } catch (Throwable ignored) {}
     }
 
@@ -3130,7 +3135,23 @@ public final class SBrowserXHooks {
                 if (isForceAdaptiveDarkEnabled()) return 1;
                 if (browserNight) {
                     try {
+                        Context ctx = SBrowserXPrefs.getAppContext();
+                        android.content.SharedPreferences sp = ctx != null
+                                ? ctx.getSharedPreferences(ctx.getPackageName() + "_preferences", Context.MODE_PRIVATE)
+                                : null;
+                        int lastTheme = sp != null ? sp.getInt("sbx_last_night_theme", -1) : -1;
                         Class<?> bpCls = Class.forName("com.sec.android.app.sbrowser.common.device.setting_preference.BrowserPreferences");
+                        // If the browser switched to Dark automatically via system theme without calling
+                        // onBrowserNightModeChanged(true), heal the stale false persisted from Light Mode.
+                        if (lastTheme == 0) {
+                            bpCls.getMethod("persistBoolean", String.class, boolean.class)
+                                    .invoke(darkModeUtils, "pref_content_dark_mode", true);
+                            sp.edit().putInt("sbx_last_night_theme", 1).apply();
+                            return 1;
+                        }
+                        if (sp != null && lastTheme == -1) {
+                            sp.edit().putInt("sbx_last_night_theme", 1).apply();
+                        }
                         Object persisted = bpCls.getMethod("getPersistedBoolean", String.class, boolean.class)
                                 .invoke(darkModeUtils, "pref_content_dark_mode", true);
                         if (persisted instanceof Boolean) {

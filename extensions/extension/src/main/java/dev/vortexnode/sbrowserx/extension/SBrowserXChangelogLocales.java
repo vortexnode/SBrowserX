@@ -115,6 +115,7 @@ public final class SBrowserXChangelogLocales {
         if (lang == null) lang = "en";
         switch (lang) {
             case "ru": return new String[][] {
+                { "v1.6.4", "Улучшение переводчика, выбор подложки ярлыков и фикс AMOLED", "• Добавлен диалог в стиле One UI для выбора стиля подложки ярлыков (Классический и Гибрид (One UI)) с акцентом Material You.\n\n• Ускорен переводчик (сохранение коротких ссылок, иконок, дат и названий СМИ), исправлен AMOLED (#68) и автопереключение темной темы, завершен перевод на 20 языков." },
                 { "v1.6.3", "Редизайн настроек, акцент Material You, база 31.0.2.62 и закладки", "• База обновлена до Samsung Internet 31.0.2.62 (arm64-v8a), добавлен динамический акцент Material You (Android 12+).\n\n• Переработаны настройки с экраном «О SBrowserX», добавлена кнопка ⋮ у закладок и папок, новый поиск на 20 языках, диалог перезапуска, порог минимального размера для загрузчика (по умолчанию 1 МБ) и убрана белая вспышка при старте в темной теме. Закрыты issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Хотфикс краша настроек с Accessibility на Android 17", "• Исправлен ClassCastException (SpannableString -> String) при прокрутке настроек с бирюзовыми точками на Android 17 и с активными сервисами Accessibility." },
                 { "v1.6.1", "Перетаскиваемый Video Assistant, долгое нажатие «Вкладки» и ярлыки", "• Перетаскиваемая панель Video Assistant с кнопкой Mute, опция PiP поверх других источников звука и работа в split-screen.\n\n• Долгое нажатие «Вкладки» для закрытия фоновых вкладок, исправленные ярлыки на рабочем столе, AMOLED #000000 в режиме чтения и бэкап плиток Quick Access. Закрыты issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -135,6 +136,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Нативная стартовая страница и 3 стиля погоды", "• Полностью нативная стартовая страница без мигания с бесшовными обоями в компактном режиме.\n\n• 3 стиля виджета погоды Open-Meteo, живые ползунки размера плиток, отступа и прозрачности стекла." }
             };
             case "uk": return new String[][] {
+                { "v1.6.4", "Покращення перекладача, стиль ярликів та фікс AMOLED", "• Додано діалог One UI для вибору стилю підкладки ярликів із акцентом Material You.\n\n• Прискорено перекладач, виправлено AMOLED (#68) та автоперемикання темної теми, завершено переклад на 20 мов." },
                 { "v1.6.3", "Редизайн налаштувань, акцент Material You, база 31.0.2.62 та закладки", "• Базу оновлено до Samsung Internet 31.0.2.62 (arm64-v8a), додано динамічний акцент Material You (Android 12+).\n\n• Перероблено налаштування з екраном «Про SBrowserX», додано кнопку ⋮ біля закладок і папок, новий пошук на 20 мовах, діалог перезапуску, поріг мінімального розміру для завантажувача (за замовчуванням 1 МБ) і прибрано білий спалах на старті в темній темі. Закрито issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Хотфікс вильоту налаштувань з Accessibility на Android 17", "• Виправлено ClassCastException (SpannableString -> String) під час прокручування налаштувань з бірюзовими точками на Android 17 та з активним Accessibility." },
                 { "v1.6.1", "Перетягуваний Video Assistant, довге натискання «Вкладки» та ярлики", "• Перетягувана панель Video Assistant з кнопкою Mute, опція PiP поверх інших джерел звуку та робота в split-screen.\n\n• Довге натискання «Вкладки» для закриття фонових вкладок, виправлені ярлики, AMOLED #000000 у режимі читання та бекап плиток Quick Access. Закриті issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -155,6 +157,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Нативна стартова сторінка і 3 стилі погоди", "• Повністю нативна стартова без спалахів, 3 стилі погоди Open-Meteo та живі повзунки налаштування." }
             };
             case "es": return new String[][] {
+                { "v1.6.4", "Mejoras del traductor, selector One UI y corrección AMOLED", "• Nuevo selector One UI para el estilo de fondo de accesos directos.\n\n• Traductor más rápido, corrección AMOLED (#68) y del cambio automático de tema oscuro, y 20 idiomas completos." },
                 { "v1.6.3", "Rediseño de ajustes, Material You, base 31.0.2.62 y marcadores", "• Base Samsung Internet 31.0.2.62 (arm64-v8a) y acento dinámico Material You (Android 12+).\n\n• Ajustes rediseñados con Acerca de SBrowserX, menú ⋮ en marcadores, búsqueda en 20 idiomas, diálogo de reinicio, umbral mínimo del gestor externo (1 MB) y corrección del destello blanco al iniciar. Issues cerrados: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -175,6 +178,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "pt": return new String[][] {
+                { "v1.6.4", "Melhorias no tradutor, seletor One UI e correção AMOLED", "• Novo seletor One UI para o estilo de fundo dos atalhos.\n\n• Tradutor mais rápido, correção AMOLED (#68) e da troca automática de tema escuro, e 20 idiomas completos." },
                 { "v1.6.3", "Redesign de ajustes, Material You, base 31.0.2.62 e favoritos", "• Base Samsung Internet 31.0.2.62 (arm64-v8a) e destaque dinâmico Material You (Android 12+).\n\n• Ajustes redesenhados com Sobre o SBrowserX, botão ⋮ nos favoritos, busca em 20 idiomas, diálogo de reinício, tamanho mínimo no gerenciador externo (1 MB) e correção do clarão branco inicial. Issues fechados: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -195,6 +199,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "de": return new String[][] {
+                { "v1.6.4", "Übersetzer-Verbesserungen, One-UI-Dialog und AMOLED-Fix", "• Neuer One-UI-Dialog für den Kachelstil der Verknüpfungen.\n\n• Schnellerer Übersetzer, AMOLED-Fix (#68) und automatischer Dunkelmodus-Fix, 20 Sprachen vollständig." },
                 { "v1.6.3", "Einstellungs-Redesign, Material You, Basis 31.0.2.62 & Lesezeichen", "• Basis auf Samsung Internet 31.0.2.62 (arm64-v8a) aktualisiert und Material You Akzentfarben (Android 12+) ergänzt.\n\n• Neue One-UI-Seite Über SBrowserX, ⋮-Menü bei Lesezeichen, Suche in 20 Sprachen, Neustart-Dialog, Mindestgröße für externe Downloader (1 MB) und Fix gegen weißes Aufblitzen. Geschlossene issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -215,6 +220,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "fr": return new String[][] {
+                { "v1.6.4", "Améliorations du traducteur, sélecteur One UI et correctif AMOLED", "• Nouveau sélecteur One UI pour le style des tuiles de raccourcis.\n\n• Traducteur plus rapide, correctif AMOLED (#68) et du mode sombre automatique, 20 langues complètes." },
                 { "v1.6.3", "Refonte des paramètres, Material You, base 31.0.2.62 et favoris", "• Base Samsung Internet 31.0.2.62 (arm64-v8a) et accent dynamique Material You (Android 12+).\n\n• Nouvel écran À propos de SBrowserX, bouton ⋮ sur les favoris, recherche en 20 langues, dialogue de redémarrage, seuil minimal pour le téléchargeur externe (1 Mo) et correction du flash blanc. Issues fermés : #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -235,6 +241,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "it": return new String[][] {
+                { "v1.6.4", "Miglioramenti al traduttore, selettore One UI e fix AMOLED", "• Nuovo selettore One UI per lo stile dei riquadri.\n\n• Traduttore più veloce, fix AMOLED (#68) e tema scuro automatico, 20 lingue complete." },
                 { "v1.6.3", "Redesign impostazioni, Material You, base 31.0.2.62 e segnalibri", "• Base Samsung Internet 31.0.2.62 (arm64-v8a) e accenti dinamici Material You (Android 12+).\n\n• Nuova schermata Info su SBrowserX, pulsante ⋮ sui segnalibri, ricerca in 20 lingue, dialogo di riavvio, soglia minima per il downloader esterno (1 MB) e fix del lampo bianco. Issues chiusi: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -255,6 +262,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "pl": return new String[][] {
+                { "v1.6.4", "Ulepszenia tłumacza, wybór stylu skrótów i poprawka AMOLED", "• Nowy wybór stylu tła skrótów w stylu One UI.\n\n• Szybszy tłumacz, poprawka AMOLED (#68) i automatycznego trybu ciemnego, pełne 20 języków." },
                 { "v1.6.3", "Nowe ustawienia, Material You, baza 31.0.2.62 i zakładki", "• Baza Samsung Internet 31.0.2.62 (arm64-v8a) i dynamiczny akcent Material You (Android 12+).\n\n• Nowy ekran O SBrowserX, przycisk ⋮ przy zakładkach, wyszukiwarka w 20 językach, okno restartu, minimalny rozmiar dla menedżera pobierania (1 MB) i poprawka białego błysku. Zamknięte issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -275,6 +283,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "tr": return new String[][] {
+                { "v1.6.4", "Çevirmen iyileştirmeleri, One UI seçici ve AMOLED düzeltmesi", "• Yeni One UI kısayol kutucuğu stili seçicisi.\n\n• Daha hızlı çevirmen, AMOLED düzeltmesi (#68), otomatik karanlık mod düzeltmesi ve 20 dil." },
                 { "v1.6.3", "Ayarlar yenilemesi, Material You, 31.0.2.62 tabanı ve yer imleri", "• Samsung Internet 31.0.2.62 (arm64-v8a) tabanı ve Material You dinamik vurgu renkleri (Android 12+).\n\n• SBrowserX Hakkında ekranı, yer imlerinde ⋮ menü düğmesi, 20 dilde arama, yeniden başlatma penceresi, harici indirici minimum boyutu (1 MB) ve beyaz parlama düzeltmesi. Kapatılan issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -295,6 +304,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "ar": return new String[][] {
+                { "v1.6.4", "تحسين المترجم ومنتقي One UI وإصلاح AMOLED", "• منتقي جديد بنمط One UI لخلفية الاختصارات.\n\n• مترجم أسرع، إصلاح AMOLED (#68) والوضع الداكن التلقائي، و20 لغة كاملة." },
                 { "v1.6.3", "إعادة تصميم الإعدادات، Material You، قاعدة 31.0.2.62 والإشارات", "• تحديث القاعدة إلى Samsung Internet 31.0.2.62 (arm64-v8a) وألوان Material You الديناميكية (Android 12+).\n\n• شاشة حول SBrowserX الجديدة، زر ⋮ في الإشارات، بحث بـ 20 لغة، نافذة إعادة التشغيل، حد الحجم الأدنى للتنزيل الخارجي (1 ميجابايت) وإصلاح الوميض الأبيض. issues المغلقة: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -315,6 +325,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "fa": return new String[][] {
+                { "v1.6.4", "بهبود مترجم، انتخابگر One UI و رفع AMOLED", "• انتخابگر جدید One UI برای پس‌زمینه میان‌برها.\n\n• مترجم سریع‌تر، رفع AMOLED (#68) و تم تیره خودکار، و تکمیل 20 زبان." },
                 { "v1.6.3", "بازطراحی تنظیمات، Material You، پایه 31.0.2.62 و نشانک‌ها", "• به‌روزرسانی پایه به Samsung Internet 31.0.2.62 (arm64-v8a) و رنگ‌های پویای Material You (Android 12+).\n\n• صفحه درباره SBrowserX، دکمه ⋮ روی نشانک‌ها، جستجو در 20 زبان، پنجره راه‌اندازی مجدد، حداقل حجم مدیریت دانلود (1 مگابایت) و رفع چشمک سفید. issues بسته شده: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -335,6 +346,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "hi": return new String[][] {
+                { "v1.6.4", "अनुवादक सुधार, One UI पिकर और AMOLED फिक्स", "• शॉर्टकट टाइल शैली के लिए नया One UI पिकर।\n\n• तेज़ अनुवादक, AMOLED फिक्स (#68), स्वचालित डार्क मोड फिक्स और 20 भाषाएं।" },
                 { "v1.6.3", "सेटिंग्स रीडिज़ाइन, Material You, बेस 31.0.2.62 और बुकमार्क", "• बेस Samsung Internet 31.0.2.62 (arm64-v8a) पर अपडेट और Material You रंग (Android 12+)।\n\n• नया SBrowserX के बारे में स्क्रीन, बुकमार्क पर ⋮ मेनू, 20 भाषाओं में खोज, रीस्टार्ट डायलॉग, बाहरी डाउनलोडर के लिए न्यूनतम आकार (1 MB) और सफ़ेद फ्लैश का फ़िक्स। बंद issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -355,6 +367,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "zh": return new String[][] {
+                { "v1.6.4", "翻译优化、One UI 图标选择器与 AMOLED 修复", "• 新增 One UI 风格快捷方式底色选择器。\n\n• 更快更稳的翻译、修复 AMOLED (#68) 和自动深色模式切换，完成 20 种语言覆盖。" },
                 { "v1.6.3", "设置改版、Material You 动态取色、31.0.2.62 底座与书签", "• 底座更新至 Samsung Internet 31.0.2.62 (arm64-v8a)，新增 Material You 动态取色 (Android 12+)。\n\n• 新增关于 SBrowserX 页面、书签 ⋮ 快捷菜单、20 语言设置搜索、重启确认弹窗、外部下载器最小大小阈值 (1 MB) 并修复深色启动白屏。已关闭 issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -375,6 +388,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "ja": return new String[][] {
+                { "v1.6.4", "翻訳改善、One UI タイル選択、AMOLED 修正", "• One UI スタイルのショートカットタイル選択ダイアログを追加。\n\n• 翻訳の高速化、AMOLED 修正 (#68)、自動ダークモード修正、20言語完全対応。" },
                 { "v1.6.3", "設定刷新、Material You、ベース 31.0.2.62 とブックマーク", "• Samsung Internet 31.0.2.62 (arm64-v8a) へ更新し、Material You ダイナミックカラー (Android 12+) を追加。\n\n• SBrowserX について画面、ブックマークの ⋮ ボタン、20 言語検索、再起動ダイアログ、外部ダウンローダー最小サイズ (1 MB)、起動時白フラッシュ修正。解決済み issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -395,6 +409,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "ko": return new String[][] {
+                { "v1.6.4", "번역기 개선, One UI 타일 선택 및 AMOLED 수정", "• One UI 스타일 바로가기 타일 선택 창 추가.\n\n• 번역기 속도 개선, AMOLED 수정 (#68), 자동 다크 모드 수정 및 20개 언어 지원." },
                 { "v1.6.3", "설정 개편, Material You, 31.0.2.62 기반 및 북마크", "• Samsung Internet 31.0.2.62 (arm64-v8a) 업데이트 및 Material You 동적 색상(Android 12+) 추가.\n\n• SBrowserX 정보 화면, 북마크 ⋮ 메뉴, 20개 언어 검색, 재시작 대화상자, 외부 다운로더 최소 크기(1MB), 다크 모드 시작 흰색 깜빡임 수정. 해결된 issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -415,6 +430,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "id": return new String[][] {
+                { "v1.6.4", "Peningkatan penerjemah, pemilih One UI & perbaikan AMOLED", "• Pemilih gaya latar pintasan baru bergaya One UI.\n\n• Penerjemah lebih cepat, perbaikan AMOLED (#68) dan mode gelap otomatis, serta 20 bahasa lengkap." },
                 { "v1.6.3", "Desain ulang pengaturan, Material You, basis 31.0.2.62 & bookmark", "• Basis diperbarui ke Samsung Internet 31.0.2.62 (arm64-v8a) dengan aksen Material You (Android 12+).\n\n• Layar Tentang SBrowserX, tombol ⋮ di bookmark, pencarian 20 bahasa, dialog mulai ulang, ukuran minimum pengunduh eksternal (1 MB), dan perbaikan kilatan putih. Issues ditutup: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -435,6 +451,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "vi": return new String[][] {
+                { "v1.6.4", "Cải thiện trình dịch, bộ chọn One UI và sửa AMOLED", "• Thêm bộ chọn kiểu nền ô lối tắt One UI.\n\n• Dịch nhanh hơn, sửa AMOLED (#68) và tự động đổi chế độ tối, hoàn thiện 20 ngôn ngữ." },
                 { "v1.6.3", "Thiết kế lại cài đặt, Material You, nền 31.0.2.62 & dấu trang", "• Cập nhật nền Samsung Internet 31.0.2.62 (arm64-v8a) và màu nhấn động Material You (Android 12+).\n\n• Màn hình Giới thiệu SBrowserX, nút ⋮ trên dấu trang, tìm kiếm 20 ngôn ngữ, hộp thoại khởi động lại, kích thước tối thiểu cho trình tải ngoài (1 MB) và sửa chớp trắng. Issues đã đóng: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -455,6 +472,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "nl": return new String[][] {
+                { "v1.6.4", "Vertalerverbeteringen, One UI-kiezer en AMOLED-fix", "• Nieuwe One UI-kiezer voor tegelstijl van snelkoppelingen.\n\n• Snellere vertaler, AMOLED-fix (#68) en automatische donkere modus, 20 talen compleet." },
                 { "v1.6.3", "Vernieuwde instellingen, Material You, basis 31.0.2.62 & bladwijzers", "• Basis bijgewerkt naar Samsung Internet 31.0.2.62 (arm64-v8a) met Material You-accenten (Android 12+).\n\n• Nieuw scherm Over SBrowserX, ⋮-knop bij bladwijzers, zoeken in 20 talen, herstartdialoog, minimale grootte voor externe downloader (1 MB) en witte flits opgelost. Gesloten issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -475,6 +493,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             case "sw": return new String[][] {
+                { "v1.6.4", "Maboresho ya kitafsiri, kichaguzi One UI na marekebisho AMOLED", "• Kichaguzi kipya cha One UI cha mtindo wa njia za mkato.\n\n• Kitafsiri cha haraka, marekebisho AMOLED (#68) na hali ya giza ya kiotomatiki, lugha 20 kamili." },
                 { "v1.6.3", "Muundo mpya wa mipangilio, Material You, msingi 31.0.2.62 na alamisho", "• Msingi umesasishwa hadi Samsung Internet 31.0.2.62 (arm64-v8a) na rangi za Material You (Android 12+).\n\n• Skrini mpya ya Kuhusu SBrowserX, kitufe cha ⋮ kwenye alamisho, utafutaji wa lugha 20, dirisha la kuanzisha upya, ukubwa wa chini wa kipakuzi cha nje (1 MB) na marekebisho ya mwangaza mweupe. Issues zilizofungwa: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -495,6 +514,7 @@ public final class SBrowserXChangelogLocales {
                 { "v1.4.1", "Native Start Page & 3 Weather Styles", "• Rebuilt native zero-flicker Start Page, 3 Open-Meteo weather styles and live customization sliders." }
             };
             default: return new String[][] {
+                { "v1.6.4", "Translator polish, One UI tile picker & AMOLED fixes", "• Added a rounded One UI picker for Shortcut tile style (Classic and Hybrid (One UI)) with Material You accent.\n\n• Faster, more reliable page translation preserving short links, icons, timestamps, and news outlet names; fixed AMOLED black mode (#68) and automatic Dark Mode switching; completed 20-language coverage." },
                 { "v1.6.3", "Settings redesign, Material You accent, Samsung Internet 31.0.2.62 & bookmarks", "• Updated base to Samsung Internet 31.0.2.62 (arm64-v8a) and added Material You dynamic accents (Android 12+).\n\n• Redesigned settings with dedicated One UI About SBrowserX screen, explicit ⋮ menu on bookmarks and folders, 20-language settings search, restart prompt dialog, external downloader size threshold (default 1 MB), and dark-mode startup white flash fix. Closed issues: #66, #70, #71, #73." },
                 { "v1.6.2", "Settings Accessibility Crash Hotfix (Android 17)", "• Fixed ClassCastException (SpannableString -> String) when scrolling settings with teal dot highlights on Android 17 or with Accessibility enabled." },
                 { "v1.6.1", "Draggable Video Assistant, Tabs Long-Press & Shortcuts", "• Draggable Video Assistant bar with Mute button, PiP ignoring audio focus loss, and split-screen support.\n\n• Long-press Tabs to close background tabs, fixed home-screen shortcuts, AMOLED #000000 Reader Mode, and Quick Access backup. Closed issues: #56, #57, #58, #59, #60, #63, #64." },
@@ -523,302 +543,302 @@ public final class SBrowserXChangelogLocales {
             case "ru": return new String[] {
                 "Что нового в SBrowserX",
                 "Главное",
-                "Редизайн настроек браузера, база Samsung Internet обновлена до 31.0.2.62 (arm64-v8a), доработаны закладки с быстрыми действиями, добавлен акцент Material You и оптимизирована работа WebAPK.",
+                "Более быстрый и стабильный переводчик, обновленный выбор стиля подложки ярлыков в стиле One UI, улучшенный AMOLED-режим, исправление автоматического переключения темной темы и полный перевод интерфейса на 20 языков.",
                 "Новые функции",
-                "• Акцент Material You в отдельном блоке настроек: системная палитра обоев (Android 12+) подхватывается в настройках, меню дополнительных опций, иконках нижней панели и диалоге обновлений.\n\n• Масштабная реорганизация и редизайн настроек: хаб SBrowserX разгружен, все опции разнесены по своим подразделам, а в хабе остались только специфичные настройки.\n\n• Нативный экран «О SBrowserX» в стиле One UI: живая проверка обновлений на GitHub, карточка с версией и именем пакета (копирование по тапу), быстрые ссылки на GitHub, Telegram и Morphe.\n\n• Явная кнопка ⋮ справа в каждой строке закладок и папок: копирование ссылки, добавление на стартовую SBrowserX, открытие в новой или секретной вкладке, сплошная заливка цвета папки (8 оттенков One UI) и открытие всей папки в новых вкладках. В режиме редактирования и сортировки кнопка скрывается автоматически.\n\n• Новый экран настройки поисковой системы из китайской (CHC) версии браузера с нативным тумблером One UI.\n\n• Раздельные окна «Что нового в v1.6.3» и «История версий» внизу главного экрана настроек с автоматической подгрузкой скриншотов и анимаций прошлых релизов (с зумом и очисткой памяти при сворачивании). Теперь их можно открыть в любой момент.\n\n• Встроенные ползунки размытия и прозрачности с живым отображением процентов прямо внутри экранов настроек (неактивные скрываются при выключенном тумблере).",
+                "• Добавлен скругленный диалог выбора стиля подложки ярлыков в стиле One UI с акцентом Material You: Классический (аккуратная полупрозрачная темная подложка) и Гибрид (One UI) (адаптивная подложка для светлой и темной тем).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Улучшения и исправления",
-                "• Улучшена подгрузка иконок сайтов на стартовой странице SBrowserX: переход на нативный метод (Google оставлен резервным), локальное повышение разрешения и резкости для мелких иконок, обновлена подложка в духе One UI.\n\n• Оптимизирована работа клавиатуры в браузере: устранены лаги и подвисания при раскрытии и сворачивании.\n\n• Полностью переработан поиск по настройкам и кнопка-лупа в шапке: теперь он соответствует интерфейсу, все настройки (включая Material You) проиндексированы на всех 20 языках, поиск работает быстро и сразу открывает нужный результат.\n\n• Переработана логика перезапуска браузера: после изменения настроек теперь всплывает окно с предложением перезапуска, а иконка со стрелкой в правом верхнем углу убрана.\n\n• Закладки: исправлен подсчет элементов в папках (реальное число вместо 0), увеличен лимит строк для заголовков, чтобы домен не обрезался, убраны остаточные HTML-теги вроде <nobr> и HTML-сущности.\n\n• Экспорт/импорт закладок и поиск дубликатов: нормализация URL, восстановление иерархии корневых папок, сохранение пустых папок и многопоточная подгрузка иконок с проверкой формата.\n\n• Приведены к единому стилю One UI 8 все тумблеры и ползунки, исправлено отображение цветных подписей в английской локали.\n\n• Переработан хаб SBrowserX: разделы «Отладка и логи», «Подсветка новых настроек» и «Перезапустить браузер» логично выстроены друг за другом, а ссылки на GitHub и Telegram перенесены на экран «О SBrowserX». Ссылки GitHub и Morphe теперь открываются в Custom Tab, а Telegram сразу в приложении.\n\n• Обновлена работа «Стороннего загрузчика файлов»: вместо старого переключателя для картинок появился параметр «Минимальный размер для менеджера» (по умолчанию от 1 МБ, файлы меньшего размера качаются самим браузером). Можно выбрать готовый пресет, задать свой порог или выставить 0, чтобы передавать вообще все файлы. Если размер файла неизвестен, картинки остаются в браузере, а остальные файлы уходят в выбранный менеджер ещё до показа диалога «Сохранить как».\n\n• Полностью переработано окно предупреждения о новых патчах: корректный ручной вызов проверки, отсутствие гонки с окном «Что нового», закрытие по тапу вне карточки, учет цвета Material You и автопроверка каждые 4 часа вместо 6.\n\n• Оптимизирована работа WebAPK: больше не запрашивает повторно подпись с серверов Google/Samsung, не вылетает и работает стабильно. Подчищены остаточные фоновые сервисы и телеметрия.\n\n• Изменена логика работы функции «Подсветка новых настроек»: теперь все новые, изменённые и исправленные пункты подсвечиваются бирюзовой точкой на главном экране, в подразделах и внутри настроек в течение заданного количества дней. Подсветка больше не сбрасывается случайно, а убрать её вручную можно кнопкой «Отметить все».",
+                "• Ускорена и стабилизирована работа переводчика: быстрый переход на Google Chrome NMT без долгих зависаний, сохраняются все кликабельные ссылки (включая короткие ссылки в подвале сайта) и иконки, переводятся метки времени и динамически подгружаемые блоки, названия крупных СМИ остаются в оригинале, а скрытые дубликаты текста пропускаются.\n\n• Исправлен сброс AMOLED-черной темы в серый цвет при динамической подгрузке контента. Переключатель AMOLED теперь всегда виден в разделе «Темный режим», даже в светлой теме и при переходе из поиска.\n\n• Исправлено автоматическое переключение темного режима сайтов после ручной смены темы в браузере.\n\n• Улучшена обработка иконок на стартовой странице, убраны лишние промо-баннеры и предложение Samsung Cloud в шапке настроек.\n\n• Завершен перевод окон «Что нового», «История версий» и поиска по настройкам на все 20 языков с автоматическим откатом на английский.\n\n• Улучшена плавность работы и оптимизировано использование памяти на стартовой странице.",
                 "От автора",
                 "Проект разрабатывается и поддерживается полностью бесплатно, своими силами и в свободное время. Буду очень благодарен за понимание и терпение, если на исправления или новые идеи уходит чуть больше времени.\n\nЕсли вы нашли ошибку или хотите предложить новую функцию, лучше всего писать в Issues на GitHub: в соцсетях и чатах приходит слишком много уведомлений, поэтому там легко что-то упустить. Спасибо, что пользуетесь SBrowserX и помогаете делать его лучше! 😊",
                 "Спасибо, всё понятно",
                 "↓ Пролистайте список до конца",
                 "Закрытые issues",
-                "• #73: поиск по настройкам.\n\n• #66: настройка поисковой системы.\n\n• #71: акцент Material You.\n\n• #70: фикс стартовой страницы после выхода из альбомной ориентации."
+                "• #68: сброс AMOLED-черной темы в серый цвет при динамической подгрузке контента."
             };
             case "uk": return new String[] {
                 "Що нового в SBrowserX",
                 "Головне",
-                "Редизайн налаштувань браузера, базу Samsung Internet оновлено до 31.0.2.62 (arm64-v8a), доопрацьовано закладки зі швидкими діями, додано акцент Material You та оптимізовано роботу WebAPK.",
+                "Швидший і стабільніший перекладач, оновлений вибір стилю підкладки ярликів у стилі One UI, покращений AMOLED-режим, виправлення автоматичного перемикання темної теми та повний переклад на 20 мов.",
                 "Нові функції",
-                "• Акцент Material You в окремому блоці налаштувань: системна палітра шпалер (Android 12+) підхоплюється в налаштуваннях, меню додаткових опцій, іконках нижньої панелі та діалозі оновлень.\n\n• Масштабна реорганізація і редизайн налаштувань: хаб SBrowserX розвантажено, усі опції рознесено по своїх підрозділах, а в хабі залишилися лише специфічні налаштування.\n\n• Нативний екран «Про SBrowserX» у стилі One UI: жива перевірка оновлень на GitHub, картка з версією та назвою пакета (копіювання по тапу), швидкі посилання на GitHub, Telegram і Morphe.\n\n• Явна кнопка ⋮ праворуч у кожному рядку закладок і папок: копіювання посилання, додавання на стартову SBrowserX, відкриття в новій або секретній вкладці, суцільна заливка кольору папки (8 відтінків One UI) і відкриття всієї папки у нових вкладках. У режимі редагування і сортування кнопка ховається автоматично.\n\n• Новий екран налаштування пошукової системи з китайської (CHC) версії браузера з нативним перемикачем One UI.\n\n• Окремі вікна «Що нового у v1.6.3» та «Історія версій» унизу головного екрана налаштувань з автоматичним підвантаженням скріншотів та анімацій минулих релізів (із зумом і очищенням пам'яті при згортанні).\n\n• Вбудовані повзунки розмиття і прозорості з живим відображенням відсотків прямо всередині екранів налаштувань.",
+                "• Додано заокруглений діалог вибору стилю підкладки ярликів у стилі One UI з акцентом Material You: Класичний та Гібрид (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Покращення та виправлення",
-                "• Покращено підвантаження іконок сайтів на стартовій сторінці SBrowserX: нативний метод (Google як резерв), локальне підвищення чіткості та оновлена підкладка у стилі One UI.\n\n• Оптимізовано роботу клавіатури в браузері: усунуто лаги та зависання при відкритті й закритті.\n\n• Повністю перероблено пошук по налаштуваннях і кнопку-лупу в шапці: швидкий індекс усіх налаштувань (включно з Material You) на всіх 20 мовах.\n\n• Замість іконки зі стрілкою у правому верхньому кутку тепер з'являється вікно з пропозицією перезапустити браузер після змін.\n\n• Закладки: реальна кількість елементів у папках замість 0, збільшено ліміт рядків для заголовків, прибрано зайві HTML-теги на кшталт <nobr>.\n\n• Експорт/імпорт закладок і пошук дублікатів: нормалізація URL, відновлення ієрархії кореневих папок, збереження порожніх папок і багатопотокове завантаження іконок.\n\n• Єдиний стиль One UI 8 для всіх перемикачів і повзунків, виправлено кольорові підписи в англійській локалі.\n\n• Перероблено хаб SBrowserX: розділи «Налагодження та логи», «Підсвічування нових налаштувань» і «Перезапустити браузер» вибудувано послідовно, а посилання на GitHub і Telegram перенесено на екран «Про SBrowserX». GitHub і Morphe відкриваються в Custom Tab, Telegram одразу в додатку.\n\n• Оновлено роботу «Стороннього завантажувача файлів»: замість перемикача для картинок з'явився параметр «Мінімальний розмір для менеджера» (за замовчуванням від 1 МБ, менші файли качає сам браузер). Можна обрати пресет, вказати свій поріг або поставити 0 для передачі всіх файлів. Якщо розмір невідомий, зображення лишаються в браузері, а інші файли передаються менеджеру ще до діалогу «Зберегти як».\n\n• Перероблено вікно попередження про нові патчі: ручна перевірка, захист від гонки з «Що нового», закриття тапом поза карткою, підтримка Material You та перевірка кожні 4 години замість 6.\n\n• Оптимізовано WebAPK: без повторного запиту підпису, без вильотів. Очищено залишкові фонові сервіси та телеметрію.\n\n• Змінено логіку функції «Підсвічування нових налаштувань»: тепер усі нові, змінені та виправлені пункти підсвічуються бірюзовою точкою на головному екрані, у підрозділах і всередині налаштувань протягом заданої кількості днів. Підсвічування більше не скидається випадково, а прибрати його вручну можна кнопкою «Позначити все».",
+                "• Прискорено та стабілізовано роботу перекладача: швидкий перехід на Google Chrome NMT без тривалих зависань, збереження всіх посилань та іконок, переклад міток часу і динамічних блоків, збереження назв провідних ЗМІ.\n\n• Виправлено скидання AMOLED-чорної теми на сірий колір під час динамічного завантаження контенту. Перемикач AMOLED тепер завжди видимий у налаштуваннях темного режиму.\n\n• Виправлено автоматичне перемикання темного режиму сайтів після ручної зміни теми в браузері.\n\n• Покращено обробку іконок на стартовій сторінці та прибрано зайві промо-банери Samsung Cloud.\n\n• Завершено переклад усіх 20 мов із резервним переходом на англійську.",
                 "Від автора",
                 "Проєкт розробляється та підтримується повністю безкоштовно, власними силами й у вільний час. Буду дуже вдячний за розуміння і терпіння, якщо на виправлення чи нові ідеї йде трохи більше часу.\n\nЯкщо ви знайшли помилку або хочете запропонувати нову функцію, найкраще писати в Issues на GitHub: у соцмережах і чатах занадто багато сповіщень, тому там легко щось пропустити. Дякую, що користуєтеся SBrowserX і допомагаєте робити його кращим! 😊",
                 "Дякую, все зрозуміло",
                 "↓ Прогорніть список до кінця",
                 "Закриті issues",
-                "• #73: пошук по налаштуваннях.\n\n• #66: налаштування пошукової системи.\n\n• #71: акцент Material You.\n\n• #70: фікс стартової сторінки після виходу з альбомної орієнтації."
+                "• #68: скидання AMOLED-чорної теми на сірий колір під час динамічного завантаження."
             };
             case "es": return new String[] {
                 "Novedades en SBrowserX",
                 "Lo principal",
-                "Rediseño de ajustes, base Samsung Internet actualizada a 31.0.2.62 (arm64-v8a), marcadores mejorados con acciones rápidas, acento Material You y optimización de WebAPK.",
+                "Traducción más rápida y estable, nuevo selector de estilo de iconos en One UI, modo AMOLED mejorado, corrección del cambio automático de tema oscuro y cobertura completa en 20 idiomas.",
                 "Nuevas funciones",
-                "• Acento Material You (Android 12+) en ajustes, menú, iconos de la barra inferior y diálogos de actualización.\n\n• Reorganización completa de ajustes y nueva pantalla nativa \"Acerca de SBrowserX\" con comprobación de actualizaciones en GitHub, copia de versión/paquete y enlaces rápidos.\n\n• Botón ⋮ en marcadores y carpetas: copiar enlace, añadir a la página de inicio, abrir en pestaña nueva o secreta, colores sólidos One UI y abrir toda la carpeta.\n\n• Pantalla de buscadores CHC, controles de desenfoque/opacidad integrados con porcentaje en vivo y separación de \"Novedades\" e \"Historial de versiones\".",
+                "• Nuevo diálogo redondeado One UI para elegir el estilo de fondo de los accesos directos con acento Material You: Clásico e Híbrido (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Mejoras y correcciones",
-                "• Nuevo buscador de ajustes indexado en 20 idiomas (incluyendo Material You) y diálogo de reinicio tras los cambios.\n\n• Gestor de descargas externo: se reemplazó el interruptor de imágenes por \"Tamaño mínimo para el gestor\" (1 MB por defecto, ajustes rápidos, valor propio o 0 para todo).\n\n• Corrección del destello blanco al iniciar en modo oscuro, mejoras de teclado, iconos de la página de inicio, WebAPK, importación/exportación de marcadores y aviso de nuevos parches cada 4 horas.\n\n• Nueva lógica de resaltado con puntos turquesa para ajustes nuevos y actualizados.",
+                "• Traductor más rápido y fiable: cambio rápido a Google Chrome NMT sin esperas largas, conservación de enlaces cortos e iconos, traducción de fechas y bloques dinámicos y protección de nombres de medios.\n\n• Corregido el modo negro AMOLED que volvía a gris al cargar contenido dinámico. El interruptor ahora siempre está visible en los ajustes de modo oscuro.\n\n• Corregido el cambio automático de modo oscuro en sitios web tras alternar manualmente el tema.\n\n• Mejoras en iconos de la página de inicio, eliminación de avisos de Samsung Cloud y cobertura completa en 20 idiomas.",
                 "Del autor",
                 "Este proyecto se desarrolla y mantiene de forma totalmente gratuita, por mi cuenta y en mi tiempo libre. Agradezco mucho tu comprensión y paciencia cuando las correcciones o nuevas ideas tardan un poco más.\n\nSi encuentras un error o quieres sugerir una función, GitHub Issues es el mejor lugar. ¡Gracias por usar SBrowserX y ayudar a mejorarlo! 😊",
                 "Entendido, gracias",
                 "↓ Desplázate hasta el final",
                 "Issues cerrados",
-                "• #73: búsqueda de ajustes.\n\n• #66: configuración de buscador.\n\n• #71: acento Material You.\n\n• #70: corrección de la página de inicio tras salir del modo horizontal."
+                "• #68: el modo negro AMOLED volvía a gris al cargar contenido dinámico."
             };
             case "pt": return new String[] {
                 "Novidades no SBrowserX",
                 "Destaques",
-                "Redesign das configurações, base Samsung Internet atualizada para 31.0.2.62 (arm64-v8a), favoritos aprimorados com ações rápidas, destaque Material You e WebAPK otimizado.",
+                "Tradução mais rápida e estável, novo seletor de estilo de ícones no estilo One UI, modo AMOLED aprimorado, correção na troca automática de tema escuro e cobertura completa em 20 idiomas.",
                 "Novos recursos",
-                "• Destaque Material You (Android 12+) nas configurações, menus, ícones da barra inferior e diálogos de atualização.\n\n• Reorganização das configurações e nova tela nativa \"Sobre o SBrowserX\" com verificação de atualizações no GitHub, cópia rápida de versão/pacote e links úteis.\n\n• Botão ⋮ em favoritos e pastas: copiar link, adicionar à página inicial, abrir em nova aba ou secreta, cores sólidas One UI e abrir toda a pasta.\n\n• Tela de mecanismos de busca CHC, controles de desfoque/opacidade com porcentagem ao vivo e separação de \"Novidades\" e \"Histórico de versões\".",
+                "• Novo diálogo arredondado One UI para escolher o estilo de fundo dos atalhos com destaque Material You: Clássico e Híbrido (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Melhorias e correções",
-                "• Nova busca nas configurações indexada em 20 idiomas e diálogo de reinício após alterações.\n\n• Gerenciador de downloads externo: substituído o botão de imagens por \"Tamanho mínimo para o gerenciador\" (padrão 1 MB, pré-definições, valor próprio ou 0 para tudo).\n\n• Correção do clarão branco ao abrir no modo escuro, melhorias no teclado, ícones da página inicial, WebAPK, exportação/importação de favoritos e aviso de novos patches a cada 4 horas.\n\n• Nova lógica de destaque com pontos turquesa para ajustes novos e alterados.",
+                "• Tradutor mais rápido e confiável: mudança imediata para o Google Chrome NMT, preservação de links curtos e ícones, tradução de datas e seções dinâmicas e proteção de nomes de veículos de imprensa.\n\n• Corrigido o modo preto AMOLED que voltava a cinza ao carregar conteúdo dinâmico. A opção agora fica sempre visível.\n\n• Corrigida a troca automática do modo escuro em sites após alternar manualmente o tema.\n\n• Melhorias nos ícones da página inicial, remoção de banners Samsung Cloud e cobertura completa em 20 idiomas.",
                 "Do autor",
                 "Este projeto é desenvolvido e mantido de forma totalmente gratuita, por conta própria e no meu tempo livre. Agradeço muito sua compreensão e paciência quando correções ou novas ideias levam um pouco mais de tempo.\n\nSe encontrar um erro ou quiser sugerir um recurso, o GitHub Issues é o melhor lugar. Obrigado por usar o SBrowserX e ajudar a melhorá-lo! 😊",
                 "Entendi, obrigado",
                 "↓ Role até o final",
                 "Issues fechados",
-                "• #73: busca nas configurações.\n\n• #66: configuração de mecanismo de busca.\n\n• #71: destaque Material You.\n\n• #70: correção da página inicial após sair do modo paisagem."
+                "• #68: modo preto AMOLED voltando a cinza ao carregar conteúdo dinâmico."
             };
             case "de": return new String[] {
                 "Neu in SBrowserX",
                 "Highlights",
-                "Überarbeitete Einstellungen, Samsung Internet Basis auf 31.0.2.62 (arm64-v8a) aktualisiert, Lesezeichen mit Schnellaktionen, Material You Akzent und optimiertes WebAPK.",
+                "Schnellere und stabilere Übersetzung, neuer One-UI-Dialog für den Kachelstil, verbesserter AMOLED-Modus, Fix für den automatischen Dunkelmodus-Wechsel und vollständige Unterstützung für 20 Sprachen.",
                 "Neue Funktionen",
-                "• Material You Akzentfarben (Android 12+) in Einstellungen, Menüs, Symbolen der unteren Leiste und Update-Dialogen.\n\n• Neue Struktur der Einstellungen und nativer One UI Bildschirm \"Über SBrowserX\" mit GitHub-Update-Prüfung, kopierbarer Versionskarte und Direktlinks.\n\n• Menü-Taste ⋮ bei Lesezeichen und Ordnern: Link kopieren, zur Startseite hinzufügen, in neuem oder Geheim-Tab öffnen, One UI Ordnerfarben und ganzen Ordner öffnen.\n\n• CHC-Suchmaschinen-Bildschirm, integrierte Weichzeichner-/Transparenzregler mit Live-Prozenten sowie getrennte Einträge \"Was ist neu\" und \"Versionsverlauf\".",
+                "• Abgerundeter One-UI-Auswahldialog für den Kachelstil der Verknüpfungen mit Material-You-Akzent: Klassisch und Hybrid (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Verbesserungen & Korrekturen",
-                "• Komplett neue Einstellungssuche in 20 Sprachen und Neustart-Dialog nach Änderungen.\n\n• Externer Download-Manager: Bild-Schalter ersetzt durch \"Mindestgröße für Download-Manager\" (Standard 1 MB, Presets, eigener Wert oder 0 für alle Dateien).\n\n• Weißes Aufblitzen beim Start im dunklen Modus behoben, Tastatur-Verzögerungen reduziert, Startseiten-Icons, WebAPK, Lesezeichen-Import/Export und 4-Stunden-Patchprüfung verbessert.\n\n• Neue türkise Punkt-Markierung für neue und geänderte Einstellungen.",
+                "• Schnellerer und zuverlässigerer Übersetzer: direkter Wechsel zu Google Chrome NMT ohne lange Wartezeiten, Erhalt kurzer Links und Symbole, Übersetzung von Zeitangaben und dynamischen Bereichen sowie Schutz bekannter Mediennamen.\n\n• Fehler behoben, bei dem der AMOLED-Modus beim Nachladen von Inhalten auf Grau zurücksprang. Der Schalter ist jetzt immer sichtbar.\n\n• Automatischen Wechsel des Dunkelmodus für Websites nach manuellem Themenwechsel behoben.\n\n• Verbesserte Startseiten-Icons, bereinigte Samsung-Cloud-Hinweise und vollständige 20-Sprachen-Abdeckung.",
                 "Vom Autor",
                 "Dieses Projekt wird komplett kostenlos, allein und in meiner Freizeit entwickelt und gepflegt. Vielen Dank für euer Verständnis und eure Geduld, wenn Korrekturen oder neue Ideen etwas länger dauern.\n\nWenn du einen Fehler findest oder eine Funktion vorschlagen möchtest, ist GitHub Issues der beste Ort. Danke, dass du SBrowserX nutzt und besser machst! 😊",
                 "Verstanden, danke",
                 "↓ Bis nach unten scrollen",
                 "Geschlossene issues",
-                "• #73: Einstellungssuche.\n\n• #66: Suchmaschinen-Konfiguration.\n\n• #71: Material You Akzentfarben.\n\n• #70: Startseiten-Fix nach Verlassen des Querformats."
+                "• #68: AMOLED-Schwarzmodus sprang beim dynamischen Laden auf Grau zurück."
             };
             case "fr": return new String[] {
                 "Nouveautés de SBrowserX",
                 "Points forts",
-                "Refonte des paramètres, base Samsung Internet mise à jour en 31.0.2.62 (arm64-v8a), favoris améliorés avec actions rapides, accent Material You et WebAPK optimisé.",
+                "Traduction plus rapide et plus fiable, nouveau sélecteur One UI pour le style des tuiles, mode AMOLED amélioré, correction du basculement automatique en mode sombre et prise en charge complète de 20 langues.",
                 "Nouvelles fonctionnalités",
-                "• Accent Material You (Android 12+) dans les paramètres, menus, icônes de la barre inférieure et dialogues de mise à jour.\n\n• Réorganisation complète des paramètres et nouvel écran natif \"À propos de SBrowserX\" avec vérification des mises à jour GitHub, copie rapide des infos et liens directs.\n\n• Bouton ⋮ sur chaque favori et dossier : copier le lien, ajouter à la page d'accueil, ouvrir dans un onglet nouveau ou secret, couleurs de dossier One UI et ouvrir tout le dossier.\n\n• Écran des moteurs de recherche CHC, curseurs de flou/transparence intégrés avec pourcentage en direct et séparation \"Nouveautés\" / \"Historique des versions\".",
+                "• Nouvelle boîte de dialogue arrondie One UI pour le style des tuiles de raccourcis avec accent Material You : Classique et Hybride (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Améliorations et correctifs",
-                "• Nouvelle recherche dans les paramètres indexée en 20 langues et dialogue de redémarrage après modification.\n\n• Gestionnaire de téléchargement externe : interrupteur d'images remplacé par \"Taille minimale pour le gestionnaire\" (1 Mo par défaut, préréglages, valeur perso ou 0 pour tout).\n\n• Flash blanc au démarrage en mode sombre corrigé, clavier plus fluide, icônes de la page d'accueil, WebAPK, import/export de favoris et vérification des correctifs toutes les 4 heures.\n\n• Nouvelle logique des points turquoise pour les paramètres nouveaux et modifiés.",
+                "• Traducteur plus rapide et fiable : bascule immédiate vers Google Chrome NMT, préservation des liens courts et des icônes, traduction des dates et blocs dynamiques et conservation des noms de médias.\n\n• Correction du mode noir AMOLED qui revenait au gris lors du chargement dynamique. Le commutateur est désormais toujours visible.\n\n• Correction du passage automatique en mode sombre des sites après un changement manuel de thème.\n\n• Amélioration des icônes de la page d'accueil, suppression des bannières Samsung Cloud et couverture complète des 20 langues.",
                 "De l'auteur",
                 "Ce projet est développé et maintenu entièrement gratuitement, seul et sur mon temps libre. Merci beaucoup pour votre compréhension et votre patience si les correctifs ou nouvelles idées prennent un peu plus de temps.\n\nSi vous trouvez un bug ou souhaitez suggérer une fonction, GitHub Issues est le meilleur endroit. Merci d'utiliser SBrowserX ! 😊",
                 "Compris, merci",
                 "↓ Faites défiler jusqu'en bas",
                 "Issues fermés",
-                "• #73 : recherche dans les paramètres.\n\n• #66 : configuration du moteur de recherche.\n\n• #71 : accent Material You.\n\n• #70 : correctif de la page d'accueil après le mode paysage."
+                "• #68 : le mode noir AMOLED revenait au gris lors du chargement dynamique."
             };
             case "it": return new String[] {
                 "Novità in SBrowserX",
                 "In evidenza",
-                "Impostazioni ridisegnate, base Samsung Internet aggiornata a 31.0.2.62 (arm64-v8a), segnalibri migliorati con azioni rapide, accento Material You e WebAPK ottimizzato.",
+                "Traduzione più veloce e stabile, nuovo selettore One UI per lo stile dei riquadri, modalità AMOLED migliorata, correzione del passaggio automatico al tema scuro e supporto completo per 20 lingue.",
                 "Nuove funzioni",
-                "• Accento Material You (Android 12+) in impostazioni, menu, icone della barra inferiore e finestre di aggiornamento.\n\n• Riorganizzazione delle impostazioni e nuova schermata nativa \"Info su SBrowserX\" con controllo aggiornamenti GitHub, copia rapida versione/pacchetto e link rapidi.\n\n• Pulsante ⋮ su segnalibri e cartelle: copia link, aggiungi alla pagina iniziale, apri in nuova scheda o segreta, colori solidi One UI e apri tutta la cartella.\n\n• Schermata motori di ricerca CHC, cursori di sfocatura/trasparenza integrati con percentuale live e voci separate \"Novità\" e \"Cronologia versioni\".",
+                "• Nuova finestra arrotondata One UI per lo stile di sfondo delle scorciatoie con accento Material You: Classico e Ibrido (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Miglioramenti e correzioni",
-                "• Ricerca impostazioni completamente rifatta in 20 lingue e finestra di riavvio dopo le modifiche.\n\n• Download manager esterno: opzione immagini sostituita da \"Dimensione minima per il manager\" (1 MB predefinito, preset, valore personalizzato o 0 per tutto).\n\n• Corretto il flash bianco all'avvio in modalità scura, tastiera più fluida, icone pagina iniziale, WebAPK, import/export segnalibri e controllo patch ogni 4 ore.\n\n• Nuova logica dei punti turchesi per impostazioni nuove e aggiornate.",
+                "• Traduttore più veloce e affidabile: passaggio immediato a Google Chrome NMT, conservazione di link brevi e icone, traduzione di date e sezioni dinamiche e mantenimento dei nomi delle testate.\n\n• Corretta la modalità nera AMOLED che tornava grigia durante il caricamento dinamico. L'interruttore è ora sempre visibile.\n\n• Corretto il passaggio automatico alla modalità scura per i siti dopo il cambio manuale del tema.\n\n• Miglioramento delle icone della pagina iniziale, rimozione dei banner Samsung Cloud e copertura completa in 20 lingue.",
                 "Dall'autore",
                 "Questo progetto è sviluppato e mantenuto gratuitamente, da solo e nel mio tempo libero. Apprezzo molto la vostra comprensione e pazienza quando correzioni o nuove idee richiedono un po' più di tempo.\n\nPer segnalare bug o proporre funzioni, GitHub Issues è il posto migliore. Grazie per usare SBrowserX! 😊",
                 "Ho capito, grazie",
                 "↓ Scorri fino in fondo",
                 "Issues chiusi",
-                "• #73: ricerca impostazioni.\n\n• #66: configurazione motore di ricerca.\n\n• #71: accento Material You.\n\n• #70: fix pagina iniziale dopo uscita da orizzontale."
+                "• #68: la modalità nera AMOLED tornava grigia durante il caricamento dinamico."
             };
             case "pl": return new String[] {
                 "Co nowego w SBrowserX",
                 "Najważniejsze",
-                "Przeprojektowane ustawienia, baza Samsung Internet zaktualizowana do 31.0.2.62 (arm64-v8a), ulepszone zakładki z szybkimi akcjami, akcent Material You i optymalizacja WebAPK.",
+                "Szybsze i stabilniejsze tłumaczenie, nowy wybór stylu kafelków w stylu One UI, ulepszony tryb AMOLED, poprawka automatycznego przełączania trybu ciemnego oraz pełna obsługa 20 języków.",
                 "Nowe funkcje",
-                "• Akcent Material You (Android 12+) w ustawieniach, menu, ikonach dolnego paska i oknie aktualizacji.\n\n• Przeorganizowane ustawienia i nowy natywny ekran \"O SBrowserX\" ze sprawdzaniem aktualizacji na GitHubie, kopiowaniem wersji/pakietu i szybkimi linkami.\n\n• Przycisk ⋮ przy zakładkach i folderach: kopiowanie linku, dodanie do strony startowej, otwarcie w nowej/tajnej karcie, kolory folderów One UI i otwarcie całego folderu.\n\n• Ekran wyszukiwarek CHC, wbudowane suwaki rozmycia i przezroczystości z procentami na żywo oraz osobne pozycje \"Co nowego\" i \"Historia wersji\".",
+                "• Nowe zaokrąglone okno wyboru stylu tła skrótów w stylu One UI z akcentem Material You: Klasyczny i Hybrydowy (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Ulepszenia i poprawki",
-                "• Nowa wyszukiwarka ustawień w 20 językach oraz okno restartu po wprowadzeniu zmian.\n\n• Zewnętrzny menedżer pobierania: zamiast przełącznika obrazów wprowadzono \"Minimalny rozmiar dla menedżera\" (domyślnie 1 MB, gotowe progi, własna wartość lub 0 dla wszystkiego).\n\n• Usunięto biały błysk przy starcie w trybie ciemnym, przyspieszono klawiaturę, poprawiono ikony startowej, WebAPK, import/eksport zakładek i sprawdzanie poprawek co 4 godziny.\n\n• Nowa logika turkusowych kropek dla nowych i zmienionych ustawień.",
+                "• Szybszy i stabilniejszy tłumacz: błyskawiczne przełączanie na Google Chrome NMT, zachowanie krótkich linków i ikon, tłumaczenie znaczników czasu oraz dynamicznych bloków, ochrona nazw znanych mediów.\n\n• Naprawiono powrót trybu AMOLED do szarości podczas dynamicznego ładowania treści. Przełącznik AMOLED jest teraz zawsze widoczny.\n\n• Naprawiono automatyczne przełączanie trybu ciemnego stron po ręcznej zmianie motywu.\n\n• Ulepszono obsługę ikon na stronie startowej, usunięto banery Samsung Cloud i uzupełniono 20 języków.",
                 "Od autora",
                 "Ten projekt tworzę i rozwijam całkowicie za darmo, samodzielnie i w wolnym czasie. Bardzo dziękuję za wyrozumiałość i cierpliwość, gdy poprawki lub nowe pomysły zajmują trochę więcej czasu.\n\nJeśli znajdziesz błąd lub masz pomysł na nową funkcję, najlepiej napisać w GitHub Issues. Dziękuję za korzystanie z SBrowserX! 😊",
                 "Rozumiem, dzięki",
                 "↓ Przewiń na sam dół",
                 "Zamknięte issues",
-                "• #73: wyszukiwarka ustawień.\n\n• #66: konfiguracja wyszukiwarki.\n\n• #71: akcent Material You.\n\n• #70: poprawka strony startowej po wyjściu z trybu poziomego."
+                "• #68: tryb czarny AMOLED wracał do szarości podczas dynamicznego ładowania."
             };
             case "tr": return new String[] {
                 "SBrowserX Yenilikler",
                 "Öne çıkanlar",
-                "Yeniden tasarlanan ayarlar, 31.0.2.62 (arm64-v8a) tabanına güncellenen Samsung Internet, hızlı eylemli yer imleri, Material You vurgusu ve WebAPK optimizasyonu.",
+                "Daha hızlı ve kararlı çeviri, One UI tarzı yeni kısayol kutucuğu seçici, geliştirilmiş AMOLED modu, otomatik karanlık mod geçiş düzeltmesi ve 20 dilde tam destek.",
                 "Yeni özellikler",
-                "• Material You dinamik vurgu rengi (Android 12+): ayarlar, menüler, alt çubuk simgeleri ve güncelleme penceresinde.\n\n• Sadeleştirilen ayarlar ve GitHub güncelleme kontrolü, kopyalanabilir sürüm/paket kartı ve hızlı bağlantılar içeren yeni \"SBrowserX Hakkında\" ekranı.\n\n• Yer imleri ve klasörlerde ⋮ menü düğmesi: bağlantı kopyalama, Başlangıç Sayfasına ekleme, yeni/gizli sekmede açma, One UI klasör renkleri ve tüm klasörü açma.\n\n• CHC arama motoru ayar ekranı, canlı yüzdeli bulanıklık/şeffaflık kaydırıcıları ve ayrı \"Yenilikler\" / \"Sürüm geçmişi\" menüleri.",
+                "• Material You vurgulu yeni yuvarlatılmış One UI kısayol kutucuğu stili penceresi: Klasik ve Hibrit (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "İyileştirmeler ve düzeltmeler",
-                "• 20 dilde indekslenen yeni ayar araması ve değişiklik sonrası yeniden başlatma penceresi.\n\n• Harici indirme yöneticisi: görsel anahtarı yerine \"Yönetici için minimum boyut\" (varsayılan 1 MB, hazır değerler, özel eşik veya tümü için 0).\n\n• Karanlık mod açılışındaki beyaz parlama giderildi, klavye akıcılığı, başlangıç simgeleri, WebAPK, yer imi yedekleme ve 4 saatlik yama kontrolü iyileştirildi.\n\n• Yeni ve değiştirilen ayarlar için güncellenen turkuaz nokta vurgusu.",
+                "• Daha hızlı ve güvenilir çevirmen: uzun beklemeler olmadan Google Chrome NMT geçişi, kısa bağlantıların ve simgelerin korunması, tarih ve dinamik bölümlerin çevrilmesi ve haber kaynağı adlarının korunması.\n\n• Dinamik içerik yüklenirken AMOLED siyah modun griye dönmesi düzeltildi. AMOLED anahtarı artık her zaman görünür.\n\n• Tarayıcıda manuel tema değişiminden sonra sitelerde otomatik karanlık mod geçişi düzeltildi.\n\n• Başlangıç sayfası simge iyileştirmeleri, Samsung Cloud bannerlarının kaldırılması ve 20 dilin tamamlanması.",
                 "Geliştiriciden",
                 "Bu proje tamamen ücretsiz olarak, tek başıma ve boş zamanlarımda geliştiriliyor. Düzeltmeler veya yeni fikirler biraz zaman aldığında gösterdiğiniz anlayış ve sabır için çok teşekkür ederim.\n\nHata bildirimi veya özellik önerisi için en iyi yer GitHub Issues. SBrowserX kullandığınız için teşekkürler! 😊",
                 "Anladım, teşekkürler",
                 "↓ En aşağı kaydırın",
                 "Kapatılan issues",
-                "• #73: ayar araması.\n\n• #66: arama motoru yapılandırması.\n\n• #71: Material You vurgu renkleri.\n\n• #70: yatay moddan çıkış sonrası başlangıç sayfası düzeltmesi."
+                "• #68: dinamik içerik yüklenirken AMOLED siyah modun griye dönmesi."
             };
             case "ar": return new String[] {
                 "الجديد في SBrowserX",
                 "أبرز الميزات",
-                "إعادة تصميم الإعدادات، تحديث قاعدة Samsung Internet إلى 31.0.2.62 (arm64-v8a)، ترقية الإشارات المرجعية بإجراءات سريعة، ألوان Material You، وتحسين WebAPK.",
+                "ترجمة أسرع وأكثر استقرارا، منتقي جديد بنمط One UI لشكل خلفيات الاختصارات، تحسين وضع AMOLED، إصلاح التبديل التلقائي للوضع الداكن ودعم كامل لـ 20 لغة.",
                 "ميزات جديدة",
-                "• ألوان Material You الديناميكية (Android 12+) في الإعدادات والقوائم وأيقونات الشريط السفلي ونوافذ التحديث.\n\n• إعادة تنظيم الإعدادات وشاشة أصلية جديدة \"حول SBrowserX\" مع فحص تحديثات GitHub ونسخ معلومات الإصدار والحزمة.\n\n• زر ⋮ بجانب الإشارات والمجلدات: نسخ الرابط، إضافة إلى صفحة البداية، فتح في تبويب جديد أو سري، ألوان مجلدات One UI، وفتح المجلد بالكامل.\n\n• شاشة محركات البحث CHC، أشرطة ضبابية وشفافية مدمجة مع النسبة المباشرة، وفصل \"ما الجديد\" عن \"سجل الإصدارات\".",
+                "• إضافة نافذة اختيار دائرية بنمط One UI لشكل خلفية الاختصارات مع لون Material You: كلاسيكي وهجين (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "تحسينات وإصلاحات",
-                "• بحث إعدادات معاد تصميمه بالكامل بـ 20 لغة ونافذة إعادة تشغيل بعد التغييرات.\n\n• مدير التنزيل الخارجي: استبدال خيار الصور بخيار \"الحد الأدنى لحجم الملف للمدير\" (الافتراضي 1 ميجابايت، أو قيمة مخصصة، أو 0 للكل).\n\n• إصلاح الوميض الأبيض عند التشغيل بالوضع الداكن، تحسين سرعة لوحة المفاتيح وأيقونات البداية وWebAPK واستيراد/تصدير الإشارات وفحص التحديثات كل 4 ساعات.\n\n• تحديث منطق النقاط الفيروزية لتمييز الإعدادات الجديدة والمحدثة.",
+                "• تحسين سرعة واستقرار المترجم: انتقال سريع إلى Google Chrome NMT، الحفاظ على الروابط القصيرة والأيقونات، ترجمة التواريخ والأجزاء الديناميكية، وإبقاء أسماء المؤسسات الإخبارية كما هي.\n\n• إصلاح عودة وضع AMOLED الأسود إلى اللون الرمادي أثناء تحميل المحتوى الديناميكي. أصبح المفتاح ظاهرا دائما في الإعدادات.\n\n• إصلاح التبديل التلقائي للوضع الداكن للمواقع بعد تغيير السمة يدويا.\n\n• تحسين أيقونات صفحة البداية، إزالة إشعارات Samsung Cloud، واستكمال 20 لغة.",
                 "من المطور",
                 "يتم تطوير هذا المشروع وصيانته مجانًا بالكامل، بمفردي وفي وقت فراغي. أقدّر تفهمكم وصبركم عندما تستغرق الإصلاحات أو الأفكار الجديدة وقتًا أطول قليلاً.\n\nللإبلاغ عن الأخطاء أو اقتراح ميزات، فإن GitHub Issues هو أفضل مكان. شكرًا لاستخدامكم SBrowserX! 😊",
                 "حسنًا، شكرًا",
                 "↓ مرر إلى الأسفل",
                 "issues المغلقة",
-                "• #73: بحث الإعدادات.\n\n• #66: إعدادات محرك البحث.\n\n• #71: ألوان Material You.\n\n• #70: إصلاح صفحة البداية بعد الخروج من الوضع الأفقي."
+                "• #68: عودة وضع AMOLED الأسود إلى الرمادي عند تحميل المحتوى الديناميكي."
             };
             case "fa": return new String[] {
                 "تغییرات جدید در SBrowserX",
                 "نکات اصلی",
-                "بازطراحی تنظیمات، به‌روزرسانی پایه Samsung Internet به 31.0.2.62 (arm64-v8a)، ارتقای نشانک‌ها با اقدامات سریع، رنگ تأکیدی Material You و بهینه‌سازی WebAPK.",
+                "ترجمه سریع‌تر و پایدارتر، انتخابگر جدید سبک One UI برای پس‌زمینه میان‌برها، بهبود حالت AMOLED، رفع مشکل تغییر خودکار تم تیره و پشتیبانی کامل از 20 زبان.",
                 "قابلیت‌های جدید",
-                "• رنگ تأکیدی پویای Material You (Android 12+) در تنظیمات، منوها، آیکون‌های نوار پایین و پنجره‌های به‌روزرسانی.\n\n• سازماندهی مجدد تنظیمات و صفحه جدید \"درباره SBrowserX\" با بررسی به‌روزرسانی GitHub و کپی سریع نسخه/بسته.\n\n• دکمه ⋮ در نشانک‌ها و پوشه‌ها: کپی لینک، افزودن به صفحه شروع، باز کردن در تب جدید یا مخفی، رنگ‌های One UI و باز کردن کل پوشه.\n\n• صفحه موتور جستجوی CHC، نوارهای مات‌شدن و شفافیت با درصد زنده و جداسازی \"تازه‌ها\" و \"تاریخچه نسخه‌ها\".",
+                "• افزودن پنجره انتخاب گرد به سبک One UI برای سبک پس‌زمینه میان‌برها با رنگ Material You: کلاسیک و هیبرید (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "بهبودها و رفع اشکالات",
-                "• جستجوی کاملاً جدید تنظیمات به ۲۰ زبان و پنجره پیشنهاد راه‌اندازی مجدد پس از تغییرات.\n\n• دانلود منیجر خارجی: جایگزینی گزینه تصاویر با \"حداقل حجم برای دانلود منیجر\" (پیش‌فرض ۱ مگابایت، مقدار دلخواه یا ۰ برای همه).\n\n• رفع چشمک سفید در حالت تاریک هنگام اجرا، روان‌تر شدن کیبورد، بهبود آیکون‌های صفحه شروع، WebAPK و بررسی پچ‌ها هر ۴ ساعت.\n\n• به‌روزرسانی منطق نقطه‌های فیروزه‌ای برای تنظیمات جدید و تغییر یافته.",
+                "• مترجم سریع‌تر و پایدارتر: سوئیچ فوری به Google Chrome NMT، حفظ لینک‌های کوتاه و آیکون‌ها، ترجمه زمان‌ها و بخش‌های پویا و حفظ نام رسانه‌ها.\n\n• رفع مشکل برگشت حالت مشکی AMOLED به خاکستری هنگام بارگذاری محتوای پویا. کلید AMOLED اکنون همیشه نمایان است.\n\n• رفع مشکل تغییر خودکار حالت تیره سایت‌ها پس از تغییر دستی تم.\n\n• بهبود آیکون‌های صفحه شروع، حذف بنرهای Samsung Cloud و تکمیل 20 زبان.",
                 "از طرف سازنده",
                 "این پروژه کاملاً رایگان، به صورت انفرادی و در اوقات فراغت من توسعه و نگهداری می‌شود. از صبر و درک شما برای رفع اشکالات و پیاده‌سازی ایده‌های جدید سپاسگزارم.\n\nبرای گزارش باگ یا پیشنهاد ویژگی، GitHub Issues بهترین مکان است. از استفاده از SBrowserX متشکرم! 😊",
                 "متوجه شدم، ممنون",
                 "↓ تا انتها اسکرول کنید",
                 "issues بسته شده",
-                "• #73: جستجوی تنظیمات.\n\n• #66: پیکربندی موتور جستجو.\n\n• #71: رنگ تأکیدی Material You.\n\n• #70: رفع مشکل صفحه شروع پس از خروج از حالت افقی."
+                "• #68: بازگشت حالت مشکی AMOLED به خاکستری هنگام بارگذاری محتوای پویا."
             };
             case "hi": return new String[] {
                 "SBrowserX में नया क्या है",
                 "मुख्य आकर्षण",
-                "सेटिंग्स का नया डिज़ाइन, Samsung Internet बेस 31.0.2.62 (arm64-v8a) पर अपडेट, त्वरित एक्शन वाले बुकमार्क, Material You एक्सेंट और बेहतर WebAPK।",
+                "तेज़ और अधिक स्थिर अनुवादक, One UI शैली में शॉर्टकट टाइल पिकर, बेहतर AMOLED मोड, स्वचालित डार्क मोड स्विच सुधार और सभी 20 भाषाओं का पूरा समर्थन।",
                 "नई सुविधाएँ",
-                "• Material You डायनामिक एक्सेंट (Android 12+): सेटिंग्स, मेन्यू, निचले बार के आइकन और अपडेट डायलॉग में।\n\n• बेहतर सेटिंग्स लेआउट और नया \"SBrowserX के बारे में\" One UI स्क्रीन (GitHub अपडेट जांच, कॉपी करने योग्य वर्ज़न कार्ड और लिंक)।\n\n• बुकमार्क और फ़ोल्डर में ⋮ बटन: लिंक कॉपी, स्टार्ट पेज पर जोड़ें, नए/सीक्रेट टैब में खोलें, One UI फ़ोल्डर रंग और पूरा फ़ोल्डर खोलें।\n\n• CHC सर्च इंजन स्क्रीन, लाइव प्रतिशत के साथ इनलाइन ब्लर/पारदर्शिता स्लाइडर और अलग \"नया क्या है\" / \"संस्करण इतिहास\"।",
+                "• Material You एक्सेंट के साथ शॉर्टकट टाइल शैली के लिए गोल One UI डायलॉग जोड़ा गया: क्लासिक और हाइब्रिड (One UI)।\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "सुधार और बग फ़िक्स",
-                "• 20 भाषाओं में नई सेटिंग्स खोज और बदलाव के बाद रीस्टार्ट प्रॉम्प्ट डायलॉग।\n\n• बाहरी डाउनलोड मैनेजर: इमेज टॉगल की जगह \"मैनेजर के लिए न्यूनतम आकार\" (डिफ़ॉल्ट 1 MB, कस्टम मान या सभी के लिए 0)।\n\n• डार्क मोड स्टार्टअप पर सफ़ेद फ्लैश ठीक किया गया, कीबोर्ड स्मूथनेस, स्टार्ट पेज आइकन, WebAPK और 4 घंटे की पैच जांच बेहतर हुई।\n\n• नई और बदली गई सेटिंग्स के लिए फिरोज़ी बिंदु हाइलाइट लॉजिक अपडेट।",
+                "• तेज़ और विश्वसनीय अनुवादक: बिना लंबे इंतजार के Google Chrome NMT पर स्विच, छोटे लिंक और आइकन सुरक्षित, समय लेबल और डायनामिक भागों का अनुवाद, और प्रमुख समाचार ब्रांड नाम सुरक्षित।\n\n• डायनामिक सामग्री लोड होते समय AMOLED ब्लैक मोड के ग्रे होने की समस्या ठीक की गई। टॉगल अब हमेशा दिखाई देता है।\n\n• मैन्युअल थीम बदलने के बाद वेबसाइटों पर स्वचालित डार्क मोड स्विचिंग ठीक की गई।\n\n• स्टार्ट पेज आइकन सुधार, Samsung Cloud बैनर हटाना और 20 भाषाओं का पूरा कवरेज।",
                 "डेवलपर की ओर से",
                 "यह प्रोजेक्ट पूरी तरह मुफ़्त, अकेले और मेरे खाली समय में विकसित किया जाता है। सुधारों या नए विचारों में थोड़ा समय लगने पर आपके धैर्य के लिए धन्यवाद।\n\nबग या सुझाव के लिए GitHub Issues सबसे अच्छी जगह है। SBrowserX उपयोग करने के लिए धन्यवाद! 😊",
                 "समझ गया, धन्यवाद",
                 "↓ नीचे तक स्क्रॉल करें",
                 "बंद issues",
-                "• #73: सेटिंग्स खोज।\n\n• #66: सर्च इंजन सेटिंग।\n\n• #71: Material You एक्सेंट।\n\n• #70: लैंडस्केप मोड के बाद स्टार्ट पेज फ़िक्स।"
+                "• #68: डायनामिक सामग्री लोड होने पर AMOLED ब्लैक मोड का ग्रे हो जाना।"
             };
             case "zh": return new String[] {
                 "SBrowserX 更新内容",
                 "主要亮点",
-                "设置界面全面改版，Samsung Internet 底座升级至 31.0.2.62 (arm64-v8a)，书签新增快捷操作，加入 Material You 动态取色并优化 WebAPK。",
+                "更快速稳定的网页翻译、全新 One UI 风格快捷方式底色选择器、改进的 AMOLED 深色模式、修复自动切换深色模式问题，以及完整的 20 种语言支持。",
                 "新功能",
-                "• Material You 动态主题色（Android 12+），支持设置、菜单、底栏图标及更新弹窗。\n\n• 设置结构重构，新增原生 One UI \"关于 SBrowserX\" 页面（支持 GitHub 检查更新、一键复制版本/包名及快捷链接）。\n\n• 书签与文件夹行右侧新增 ⋮ 菜单：复制链接、添加到起始页、新标签/私密标签打开、One UI 文件夹纯色及打开整个文件夹。\n\n• 引入 CHC 搜索引擎设置页，内联模糊与透明度滑块（实时百分比），拆分\"更新内容\"与\"版本历史\"。",
+                "• 新增带 Material You 强调色的圆角 One UI 快捷方式底色选择对话框：经典 与 混合 (One UI)。\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "改进与修复",
-                "• 重构 20 种语言的设置搜索，修改设置后改为弹出重启提示框。\n\n• 外部下载器：将原图片开关替换为\"交给下载器的最小文件大小\"（默认 1 MB，可预设、自定义或设 0 全部转交）。\n\n• 修复深色模式冷启动白屏闪烁，优化键盘流畅度、起始页图标、WebAPK 及 4 小时补丁检测。\n\n• 优化新设置与修改项的青色圆点提示逻辑。",
+                "• 翻译更快更稳：立即回退至 Google Chrome NMT 避免长时间卡顿，保留所有短链接和图标，翻译时间戳与动态加载区域，保留主流新闻媒体原名，跳过隐藏重复文本。\n\n• 修复动态加载内容时 AMOLED 纯黑模式变灰的问题。AMOLED 开关现在在深色模式设置中始终可见。\n\n• 修复手动切换主题后网站自动切换深色模式失效的问题。\n\n• 优化起始页图标处理，移除多余的 Samsung Cloud 横幅提示，并完成 20 种语言覆盖。",
                 "开发者的话",
                 "本项目完全免费，由我利用业余时间独立开发和维护。感谢大家在修复或新功能开发期间的理解与耐心。\n\n如果遇到问题或有功能建议，欢迎在 GitHub Issues 反馈。感谢使用 SBrowserX！😊",
                 "知道了，谢谢",
                 "↓ 请滚动到底部",
                 "已关闭的 issues",
-                "• #73：设置搜索。\n\n• #66：搜索引擎配置。\n\n• #71：Material You 主题色。\n\n• #70：修复退出横屏后的起始页问题。"
+                "• #68：动态加载内容时 AMOLED 纯黑模式恢复为灰色。"
             };
             case "ja": return new String[] {
                 "SBrowserX の新機能",
                 "主な変更点",
-                "設定画面のリデザイン、Samsung Internet ベースを 31.0.2.62 (arm64-v8a) に更新、ブックマークのクイック操作強化、Material You アクセント追加、WebAPK 最適化。",
+                "より高速で安定したページ翻訳、One UI スタイルの新しいショートカットタイル選択ダイアログ、AMOLED ダークモード改善、自動ダークモード切替の修正、20言語への完全対応。",
                 "新機能",
-                "• Material You ダイナミックアクセント（Android 12+）を設定・メニュー・下部バー・更新ダイアログに適用。\n\n• 設定を再構成し、GitHub 更新確認・バージョン情報コピー・各種リンクを備えたネイティブ One UI「SBrowserX について」画面を追加。\n\n• ブックマークとフォルダに ⋮ ボタンを追加：リンクコピー、スタートページ追加、新規/シークレットタブ、One UI フォルダ色、フォルダ一括起動。\n\n• CHC 検索エンジン設定画面、リアルタイム％表示のぼかし/透明度スライダー、「新機能」と「バージョン履歴」の分離。",
+                "• Material You アクセント対応の角丸 One UI ショートカットタイルスタイル選択ダイアログを追加：クラシック と ハイブリッド (One UI)。\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "改善と修正",
-                "• 20言語対応の新しい設定検索と、設定変更後の再起動確認ダイアログを実装。\n\n• 外部ダウンローダー：画像トグルを「ダウンローダーに渡す最小サイズ」（既定 1 MB、カスタム値、0 ですべて）に変更。\n\n• ダークモード起動時の白いフラッシュを修正。キーボード動作、アイコン読込、WebAPK、4時間ごとのパッチ確認を改善。\n\n• 新規・変更項目のターコイズドット表示ロジックを更新。",
+                "• 翻訳の高速化と安定化：長い待機なしで Google Chrome NMT に即時フォールバック、短いリンクとアイコンを保持、時刻表示や動的セクションも翻訳、主要メディア名は原文のまま維持。\n\n• 動的コンテンツ読み込み時に AMOLED ブラックモードがグレーに戻る問題を修正。スイッチは常に表示されます。\n\n• 手動でテーマを切り替えた後にサイトの自動ダークモードが効かなくなる問題を修正。\n\n• スタートページのアイコン処理改善、Samsung Cloud バナー削除、20言語の完全対応。",
                 "作者より",
                 "このプロジェクトは完全に無料で、個人で空いた時間に開発・保守しています。修正や新機能にお時間をいただく際のご理解とご協力に感謝します。\n\n不具合や要望は GitHub Issues へお寄せください。SBrowserX を使っていただきありがとうございます！😊",
                 "わかりました",
                 "↓ 下までスクロールしてください",
                 "解決済み issues",
-                "• #73：設定検索。\n\n• #66：検索エンジン設定。\n\n• #71：Material You アクセント。\n\n• #70：横画面解除後のスタートページ修正。"
+                "• #68：動的コンテンツ読み込み時に AMOLED ブラックモードがグレーに戻る問題。"
             };
             case "ko": return new String[] {
                 "SBrowserX 새로운 기능",
                 "주요 내용",
-                "설정 화면 전면 개편, Samsung Internet 기반 31.0.2.62 (arm64-v8a) 업데이트, 북마크 빠른 작업 추가, Material You 강조 색상 및 WebAPK 최적화.",
+                "더 빠르고 안정적인 페이지 번역, One UI 스타일의 새 바로가기 타일 선택 창, 향상된 AMOLED 다크 모드, 자동 다크 모드 전환 수정 및 20개 언어 완벽 지원.",
                 "새 기능",
-                "• Material You 동적 강조 색상(Android 12+): 설정, 메뉴, 하단 바 아이콘, 업데이트 창에 적용.\n\n• 설정 구조 개편 및 네이티브 One UI 'SBrowserX 정보' 화면 추가(GitHub 업데이트 확인, 버전/패키지 복사, 바로가기 링크).\n\n• 북마크 및 폴더 행에 ⋮ 메뉴 버튼 추가: 링크 복사, 시작 페이지 추가, 새 탭/비밀 탭 열기, One UI 폴더 색상, 폴더 전체 열기.\n\n• CHC 검색 엔진 설정 화면, 실시간 % 표시 블러/투명도 슬라이더, '새로운 기능'과 '버전 기록' 분리.",
+                "• Material You 강조 색상이 적용된 둥근 One UI 바로가기 타일 스타일 선택 창 추가: 클래식 및 하이브리드 (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "개선 및 수정",
-                "• 20개 언어 지원 새 설정 검색과 변경 후 재시작 안내 대화상자 도입.\n\n• 외부 다운로더: 이미지 토글을 '다운로더 최소 파일 크기'(기본 1MB, 사용자 지정, 전체 0)로 교체.\n\n• 다크 모드 실행 시 흰색 깜빡임 수정, 키보드 반응성, 시작 페이지 아이콘, WebAPK 및 4시간 패치 확인 개선.\n\n• 신규 및 변경 항목의 청록색 점 표시 로직 개편.",
+                "• 더 빠르고 안정적인 번역기: 긴 대기 없이 Google Chrome NMT로 즉시 전환, 짧은 링크와 아이콘 유지, 시간 표시 및 동적 영역 번역, 주요 언론사 이름 유지.\n\n• 동적 콘텐츠 로드 시 AMOLED 블랙 모드가 회색으로 되돌아가는 문제 수정. 스위치가 이제 항상 표시됩니다.\n\n• 테마를 수동으로 전환한 뒤 웹사이트 자동 다크 모드가 작동하지 않는 문제 수정.\n\n• 시작 페이지 아이콘 개선, Samsung Cloud 배너 제거 및 20개 언어 완성.",
                 "개발자 한마디",
                 "이 프로젝트는 완전히 무료로, 혼자서 여가 시간에 개발하고 유지보수하고 있습니다. 수정이나 새 아이디어에 시간이 조금 더 걸릴 때 너그럽게 이해해 주셔서 감사합니다.\n\n버그나 기능 제안은 GitHub Issues에 남겨 주세요. SBrowserX를 이용해 주셔서 감사합니다! 😊",
                 "알겠습니다",
                 "↓ 끝까지 스크롤하세요",
                 "해결된 issues",
-                "• #73: 설정 검색.\n\n• #66: 검색 엔진 설정.\n\n• #71: Material You 강조 색상.\n\n• #70: 가로 모드 종료 후 시작 페이지 수정."
+                "• #68: 동적 콘텐츠 로드 시 AMOLED 블랙 모드가 회색으로 되돌아가는 문제."
             };
             case "id": return new String[] {
                 "Yang baru di SBrowserX",
                 "Sorotan",
-                "Desain ulang pengaturan, basis Samsung Internet diperbarui ke 31.0.2.62 (arm64-v8a), bookmark dengan aksi cepat, aksen Material You, dan optimasi WebAPK.",
+                "Terjemahan lebih cepat dan stabil, pemilih gaya ubin pintasan baru bergaya One UI, mode AMOLED lebih baik, perbaikan peralihan otomatis mode gelap, dan dukungan penuh 20 bahasa.",
                 "Fitur baru",
-                "• Aksen dinamis Material You (Android 12+) di pengaturan, menu, ikon bilah bawah, dan dialog pembaruan.\n\n• Penataan ulang pengaturan dan layar asli \"Tentang SBrowserX\" dengan cek pembaruan GitHub, salin versi/paket, dan tautan cepat.\n\n• Tombol ⋮ di bookmark dan folder: salin tautan, tambah ke halaman awal, buka di tab baru/rahasia, warna folder One UI, dan buka seluruh folder.\n\n• Layar mesin pencari CHC, slider blur/transparansi bawaan dengan persentase langsung, serta menu \"Yang baru\" dan \"Riwayat versi\" terpisah.",
+                "• Dialog pilihan membulat One UI baru untuk gaya latar pintasan dengan aksen Material You: Klasik dan Hibrida (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Peningkatan & perbaikan",
-                "• Pencarian pengaturan baru di 20 bahasa dan dialog prompt mulai ulang setelah perubahan.\n\n• Pengunduh eksternal: sakelar gambar diganti dengan \"Ukuran minimum untuk pengelola\" (bawaan 1 MB, nilai kustom, atau 0 untuk semua).\n\n• Kilatan putih saat mulai dalam mode gelap diperbaiki, kelancaran keyboard, ikon halaman awal, WebAPK, dan cek patch tiap 4 jam ditingkatkan.\n\n• Logika titik pirus untuk pengaturan baru dan yang diperbarui disempurnakan.",
+                "• Penerjemah lebih cepat dan andal: beralih cepat ke Google Chrome NMT tanpa menunggu lama, mempertahankan tautan pendek dan ikon, menerjemahkan waktu dan bagian dinamis, serta menjaga nama media berita besar.\n\n• Memperbaiki mode hitam AMOLED yang kembali abu-abu saat konten dinamis dimuat. Tombol kini selalu terlihat.\n\n• Memperbaiki peralihan otomatis mode gelap situs setelah mengubah tema secara manual.\n\n• Perbaikan ikon halaman awal, penghapusan banner Samsung Cloud, dan dukungan penuh 20 bahasa.",
                 "Dari pembuat",
                 "Proyek ini dikembangkan dan dipelihara sepenuhnya gratis, sendirian di waktu luang saya. Terima kasih banyak atas pengertian dan kesabaran jika perbaikan atau ide baru memerlukan waktu lebih lama.\n\nJika menemukan bug atau punya saran fitur, GitHub Issues adalah tempat terbaik. Terima kasih telah menggunakan SBrowserX! 😊",
                 "Mengerti, terima kasih",
                 "↓ Gulir sampai ke bawah",
                 "Issues ditutup",
-                "• #73: pencarian pengaturan.\n\n• #66: konfigurasi mesin pencari.\n\n• #71: aksen Material You.\n\n• #70: perbaikan halaman awal setelah keluar dari mode lanskap."
+                "• #68: mode hitam AMOLED kembali abu-abu saat konten dinamis dimuat."
             };
             case "vi": return new String[] {
                 "Có gì mới trong SBrowserX",
                 "Điểm nổi bật",
-                "Thiết kế lại cài đặt, cập nhật nền Samsung Internet lên 31.0.2.62 (arm64-v8a), nâng cấp dấu trang với thao tác nhanh, màu nhấn Material You và tối ưu WebAPK.",
+                "Dịch trang nhanh và ổn định hơn, hộp thoại chọn kiểu ô lối tắt phong cách One UI mới, cải thiện chế độ AMOLED, sửa lỗi tự động chuyển chế độ tối và hoàn thiện đủ 20 ngôn ngữ.",
                 "Tính năng mới",
-                "• Màu nhấn động Material You (Android 12+) trong cài đặt, menu, biểu tượng thanh dưới và hộp thoại cập nhật.\n\n• Sắp xếp lại cài đặt và màn hình \"Giới thiệu SBrowserX\" gốc One UI với kiểm tra cập nhật GitHub, sao chép phiên bản/gói và liên kết nhanh.\n\n• Nút ⋮ trên dấu trang và thư mục: sao chép liên kết, thêm vào trang bắt đầu, mở ở tab mới/ẩn danh, màu thư mục One UI và mở cả thư mục.\n\n• Màn hình công cụ tìm kiếm CHC, thanh trượt làm mờ/độ trong suốt tích hợp kèm phần trăm trực tiếp, tách riêng \"Có gì mới\" và \"Lịch sử phiên bản\".",
+                "• Thêm hộp thoại chọn bo tròn phong cách One UI cho kiểu nền ô lối tắt với màu nhấn Material You: Cổ điển và Kết hợp (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Cải tiến & sửa lỗi",
-                "• Làm mới hoàn toàn tìm kiếm cài đặt với 20 ngôn ngữ và hộp thoại đề xuất khởi động lại sau khi thay đổi.\n\n• Trình tải xuống ngoài: thay công tắc ảnh bằng \"Kích thước tối thiểu cho trình tải\" (mặc định 1 MB, tùy chỉnh hoặc 0 cho tất cả).\n\n• Sửa chớp trắng khi mở ở chế độ tối, cải thiện bàn phím, biểu tượng trang bắt đầu, WebAPK và kiểm tra bản vá mỗi 4 giờ.\n\n• Cập nhật logic chấm xanh ngọc cho các cài đặt mới và đã thay đổi.",
+                "• Trình dịch nhanh và ổn định hơn: chuyển ngay sang Google Chrome NMT không bị treo lâu, giữ nguyên liên kết ngắn và biểu tượng, dịch nhãn thời gian và phần tải động, giữ nguyên tên báo lớn.\n\n• Sửa lỗi chế độ đen AMOLED bị quay về màu xám khi tải nội dung động. Nút bật/tắt giờ luôn hiển thị.\n\n• Sửa lỗi tự động chuyển chế độ tối cho trang web sau khi chuyển chủ đề thủ công.\n\n• Cải thiện biểu tượng trang bắt đầu, bỏ biểu ngữ Samsung Cloud và hoàn thiện 20 ngôn ngữ.",
                 "Từ tác giả",
                 "Dự án này được phát triển và duy trì hoàn toàn miễn phí, bởi riêng tôi trong thời gian rảnh. Cảm ơn các bạn đã thông cảm và kiên nhẫn khi bản sửa lỗi hoặc ý tưởng mới cần thêm chút thời gian.\n\nNếu gặp lỗi hoặc muốn đề xuất tính năng, GitHub Issues là nơi tốt nhất. Cảm ơn bạn đã sử dụng SBrowserX! 😊",
                 "Đã hiểu, cảm ơn",
                 "↓ Cuộn xuống cuối danh sách",
                 "Issues đã đóng",
-                "• #73: tìm kiếm cài đặt.\n\n• #66: cấu hình công cụ tìm kiếm.\n\n• #71: màu nhấn Material You.\n\n• #70: sửa trang bắt đầu sau khi thoát chế độ ngang."
+                "• #68: chế độ đen AMOLED bị quay về màu xám khi tải nội dung động."
             };
             case "nl": return new String[] {
                 "Nieuw in SBrowserX",
                 "Hoogtepunten",
-                "Vernieuwde instellingen, Samsung Internet basis bijgewerkt naar 31.0.2.62 (arm64-v8a), verbeterde bladwijzers met snelle acties, Material You accent en WebAPK-optimalisatie.",
+                "Snellere en stabielere vertaling, nieuwe One UI-kiezer voor tegelstijl, verbeterde AMOLED-modus, fix voor automatisch schakelen naar de donkere modus en volledige ondersteuning voor 20 talen.",
                 "Nieuwe functies",
-                "• Material You dynamisch accent (Android 12+) in instellingen, menu's, onderbalk-iconen en updatedialogen.\n\n• Herziene instellingen en nieuw One UI-scherm \"Over SBrowserX\" met GitHub-updatecheck, kopieerbare versiekaart en snelle links.\n\n• ⋮-knop bij bladwijzers en mappen: link kopiëren, toevoegen aan startpagina, openen in nieuw/geheim tabblad, One UI-mapkleuren en hele map openen.\n\n• CHC-zoekmachinescherm, ingebouwde vervagings-/transparantieschuifregelaars met live percentage en aparte items \"Nieuw\" en \"Versiegeschiedenis\".",
+                "• Nieuw afgerond One UI-dialoogvenster voor de achtergrondstijl van snelkoppelingen met Material You-accent: Klassiek en Hybride (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Verbeteringen & fixes",
-                "• Volledig vernieuwd zoeken in instellingen (20 talen) en herstartdialoog na wijzigingen.\n\n• Externe downloadmanager: afbeeldingenschakelaar vervangen door \"Minimale grootte voor manager\" (standaard 1 MB, eigen waarde of 0 voor alles).\n\n• Witte flits bij opstarten in donkere modus opgelost, vloeiender toetsenbord, startpagina-iconen, WebAPK en patchcontrole elke 4 uur.\n\n• Vernieuwde logica voor turquoise stippen bij nieuwe en gewijzigde instellingen.",
+                "• Snellere en betrouwbaardere vertaler: directe terugval naar Google Chrome NMT zonder lange wachttijd, behoud van korte links en pictogrammen, vertaling van tijdlabels en dynamische secties en behoud van bekende medianamen.\n\n• Opgelost dat de AMOLED-modus terugviel naar grijs bij dynamisch laden. De schakelaar is nu altijd zichtbaar.\n\n• Automatisch schakelen van de donkere modus voor websites na handmatig wisselen van thema opgelost.\n\n• Verbeterde startpaginapictogrammen, Samsung Cloud-banners verwijderd en 20 talen volledig ondersteund.",
                 "Van de auteur",
                 "Dit project wordt volledig gratis, zelfstandig en in mijn vrije tijd ontwikkeld en onderhouden. Bedankt voor jullie begrip en geduld als fixes of nieuwe ideeën iets langer duren.\n\nVoor bugs of suggesties is GitHub Issues de beste plek. Bedankt voor het gebruiken van SBrowserX! 😊",
                 "Begrepen, bedankt",
                 "↓ Scroll helemaal naar beneden",
                 "Gesloten issues",
-                "• #73: zoeken in instellingen.\n\n• #66: zoekmachine-instellingen.\n\n• #71: Material You accent.\n\n• #70: fix voor startpagina na liggende stand."
+                "• #68: AMOLED-modus viel terug naar grijs bij dynamisch laden."
             };
             case "sw": return new String[] {
                 "Kilicho kipya katika SBrowserX",
                 "Vivutio",
-                "Muundo mpya wa mipangilio, msingi wa Samsung Internet umesasishwa hadi 31.0.2.62 (arm64-v8a), alamisho zimeboreshwa, rangi ya Material You na uboreshaji wa WebAPK.",
+                "Tafsiri ya haraka na thabiti zaidi, kichaguzi kipya cha One UI kwa mtindo wa vigae vya njia za mkato, hali bora ya AMOLED, marekebisho ya kubadilisha hali ya giza kiotomatiki na usaidizi kamili wa lugha 20.",
                 "Vipengele vipya",
-                "• Rangi za Material You (Android 12+) katika mipangilio, menyu, aikoni za chini na madirisha ya masasisho.\n\n• Mpangilio mpya na skrini ya \"Kuhusu SBrowserX\" yenye ukaguzi wa GitHub, kunakili toleo/kifurushi na viungo vya haraka.\n\n• Kitufe cha ⋮ kwenye alamisho na folda: nakili kiungo, ongeza kwenye ukurasa wa mwanzo, fungua kwenye kichupo kipya au siri, rangi za One UI na fungua folda yote.\n\n• Skrini ya injini ya utafutaji ya CHC, vitelezi vya ukungu/uwazi na asilimia ya moja kwa moja, na kutenganisha \"Kilicho kipya\" na \"Historia ya matoleo\".",
+                "• Imeongezwa kisanduku cha mviringo cha One UI cha kuchagua mtindo wa mandharinyuma ya njia za mkato chenye rangi ya Material You: Klasiki na Mseto (One UI).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Maboresho na marekebisho",
-                "• Utafutaji mpya wa mipangilio katika lugha 20 na dirisha la kuanzisha upya baada ya mabadiliko.\n\n• Kidhibiti cha upakuaji cha nje: kigeuzi cha picha kimebadilishwa na \"Ukubwa wa chini kwa kidhibiti\" (chaguomsingi 1 MB, thamani maalum au 0 kwa vyote).\n\n• Mwangaza mweupe wa kuanza kwenye hali ya giza umerekebishwa, kibodi laini zaidi, aikoni za mwanzo, WebAPK na ukaguzi wa viraka kila saa 4.\n\n• Mantiki mpya ya nukta za feruzi kwa mipangilio mipya na iliyobadilishwa.",
+                "• Kitafsiri cha haraka na thabiti: kuhamia Google Chrome NMT mara moja bila kusubiri sana, kuhifadhi viungo vifupi na aikoni, kutafsiri muda na sehemu zinazopakiwa baadaye, na kuhifadhi majina ya vyombo vikubwa vya habari.\n\n• Imerekebishwa hali nyeusi ya AMOLED iliyorudi kuwa kijivu maudhui mapya yanapopakiwa. Swichi sasa inaonekana kila wakati.\n\n• Imerekebishwa hali ya giza ya kiotomatiki kwa tovuti baada ya kubadilisha mandhari kwa mkono.\n\n• Kuboreshwa kwa aikoni za ukurasa wa mwanzo, kuondoa mabango ya Samsung Cloud na kukamilisha lugha 20.",
                 "Kutoka kwa mwandishi",
                 "Mradi huu unatengenezwa na kudumishwa bure kabisa, peke yangu katika muda wangu wa mapumziko. Asante sana kwa uelewa na subira yako.\n\nKwa hitilafu au mapendekezo, GitHub Issues ndio mahali bora. Asante kwa kutumia SBrowserX! 😊",
                 "Nimeelewa, asante",
                 "↓ Sogeza hadi mwisho",
                 "Issues zilizofungwa",
-                "• #73: utafutaji wa mipangilio.\n\n• #66: mipangilio ya injini ya utafutaji.\n\n• #71: rangi ya Material You.\n\n• #70: marekebisho ya ukurasa wa mwanzo baada ya mlalo."
+                "• #68: hali nyeusi ya AMOLED kurudi kuwa kijivu maudhui yanapopakiwa."
             };
             default: return new String[] {
                 "What's new in SBrowserX",
                 "Highlights",
-                "Redesigned browser settings, Samsung Internet base updated to 31.0.2.62 (arm64-v8a), upgraded bookmarks with quick actions, added Material You accent colors, and optimized WebAPK.",
+                "Faster and more reliable page translation, a refined One UI picker for Shortcut tile style, improved AMOLED dark mode, a fix for automatic dark mode switching, cleaner settings, and full 20-language coverage.",
                 "New features",
-                "• Material You accent colors in a standalone section: system wallpaper palette (Android 12+) applies across settings, More menu, bottom bar icons, and the update dialog.\n\n• Major settings reorganization and redesign: the SBrowserX Hub is streamlined, with options moved into their proper subsections.\n\n• Native One UI \"About SBrowserX\" screen: live GitHub update check, version and package card (tap to copy), and quick links to GitHub, Telegram, and Morphe.\n\n• Explicit ⋮ button on the right edge of every bookmark and folder row: copy link, add to SBrowserX Start Page, open in new or Secret tab, solid filled folder colors (8 One UI shades), and open entire folder in new tabs. Automatically hidden in edit and reorder mode.\n\n• New search engine setup screen imported from the Chinese (CHC) version with a native One UI toggle.\n\n• Separate \"What's new in v1.6.3\" and \"Version history\" items at the bottom of settings with lazy-loaded release screenshots and animations (zoom and memory cleanup on collapse).\n\n• Built-in blur and opacity sliders with live percentage directly inside settings screens.",
+                "• Added a rounded One UI picker dialog for Shortcut tile style with Material You accent support. Choose between Classic (clean translucent dark tile) and Hybrid (One UI) (adaptive background tuned for both light and dark themes).\n\n[[img:v164_tile_row]]\n\n[[img:v164_tile_dialog]]",
                 "Improvements & fixes",
-                "• Improved Start Page favicon loading: switched to native loading (Google as fallback), local upscaling/sharpening for low-res icons, and refined One UI tile backing.\n\n• Optimized keyboard handling in the browser: eliminated lag and stutters when opening and closing.\n\n• Completely redesigned settings search and header magnifying glass: matches the browser UI and indexes all settings (including Material You) across all 20 locales.\n\n• Redesigned browser restart flow: changing a setting now opens a restart prompt dialog instead of the top-right arrow icon.\n\n• Bookmarks: fixed real folder item counts (instead of 0), increased title line limit so the domain line never clips, and stripped leftover HTML tags like <nobr>.\n\n• Bookmark export/import and duplicate finder: normalized URLs, root folder hierarchy restore, empty folder preservation, and multi-threaded favicon loading.\n\n• Unified One UI 8 style for all switches and sliders, and fixed colored summary text in the English locale.\n\n• Reorganized the SBrowserX Hub: Debug & Logs, Highlight new settings, and Restart browser are placed in a clear sequence, while GitHub and Telegram links moved to \"About SBrowserX\". GitHub and Morphe open in a Custom Tab, and Telegram opens directly in the app.\n\n• Updated External download manager: replaced the legacy image toggle with \"Minimum size for download manager\" (default 1 MB; smaller files stay in the browser). You can pick a preset, enter a custom threshold, or set 0 to forward all files. For unknown file sizes, images stay in the browser while other files hand off before the Save As dialog.\n\n• Reworked update warning popup: manual check support, race guard against What's New, outside-tap dismiss, Material You accent, and 4-hour check interval instead of 6.\n\n• Optimized WebAPK (no redundant signature checks, smooth and crash-free). Cleaned up leftover background services and telemetry.\n\n• Updated the \"Highlight new settings\" logic: all new, changed, and fixed items stay marked with a turquoise dot on the main screen, subsections, and inside settings for the configured number of days. Dots no longer disappear unexpectedly and can be cleared manually with \"Mark all as viewed\".",
+                "• Improved page translator speed and reliability: faster fallback to Google Chrome NMT without long stalls, all clickable links (including short footer links) keep their styling and behavior, inline icons and layout are preserved, relative time labels and late-loading sections are translated, major news outlet names stay unchanged, and hidden duplicate text is skipped.\n\n• Fixed AMOLED black mode reverting to grey as dynamic content loads. The AMOLED toggle is now always visible in Dark Mode settings, even in Light Mode and when opened from Settings Search.\n\n• Fixed automatic Dark Mode switching for websites after manually toggling between Light and Dark mode in the browser.\n\n• Refined Start Page favicon handling and removed redundant promotions and Samsung Cloud banner prompts in settings.\n\n• Completed 20-language coverage across What's New, Version History, and settings search with automatic English fallback.\n\n• Smoother overall performance and more efficient Start Page memory usage.",
                 "From the author",
                 "This project is developed and maintained completely free of charge, on my own and in my free time. I really appreciate your understanding and patience when fixes or new ideas take a bit longer.\n\nIf you find a bug or want to suggest a feature, GitHub Issues is the best place: social media and chats get too many notifications, so things can easily get missed. Thank you for using SBrowserX and helping make it better! 😊",
                 "Got it, thanks",
                 "↓ Scroll to the bottom",
                 "Closed issues",
-                "• #73: settings search.\n\n• #66: search engine configuration.\n\n• #71: Material You accent colors.\n\n• #70: Start Page fix after exiting landscape orientation."
+                "• #68: AMOLED black mode reverting to grey on dynamic content load."
             };
         }
     }

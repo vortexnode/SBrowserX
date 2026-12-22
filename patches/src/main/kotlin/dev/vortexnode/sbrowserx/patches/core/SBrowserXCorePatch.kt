@@ -168,6 +168,7 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
             "v160_pill_gray", "v160_pill_blue", "v160_va_settings",
             "v160_bing_gallery", "v160_debug_logs", "v160_sp_longpress",
             "v161_va_mute", "v161_tabs_longpress", "v161_pip_audio", "v161_shortcuts_anim",
+            "v164_tile_row", "v164_tile_dialog",
         )
         val resCl = SBrowserPackageRenameTarget::class.java.classLoader
         for (name in changelogAssetNames) {
