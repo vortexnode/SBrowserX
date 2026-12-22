@@ -687,17 +687,17 @@ public final class SBrowserXHooks {
         return withAlpha(rgb, navAlpha);
     }
 
-    private static volatile boolean sSemBlurResolved;
-    private static volatile Method sSemSetBlurInfoMethod;
-    private static volatile java.lang.reflect.Constructor<?> sSemBlurBuilderCtor;
-    private static volatile Method sSemBlurSetRadiusMethod;
-    private static volatile Method sSemBlurSetBgColorMethod;
-    private static volatile Method sSemBlurBuildMethod;
+    private static volatile boolean sNavBlurResolved;
+    private static volatile Method sNavSetBlurInfoMethod;
+    private static volatile java.lang.reflect.Constructor<?> sNavBlurBuilderCtor;
+    private static volatile Method sNavBlurSetRadiusMethod;
+    private static volatile Method sNavBlurSetBgColorMethod;
+    private static volatile Method sNavBlurBuildMethod;
 
-    private static void ensureSemBlurReflection() {
-        if (sSemBlurResolved) return;
+    private static void ensureNavBlurReflection() {
+        if (sNavBlurResolved) return;
         synchronized (SBrowserXHooks.class) {
-            if (sSemBlurResolved) return;
+            if (sNavBlurResolved) return;
             try {
                 Class<?> infoCls = Class.forName("android.view.SemBlurInfo");
                 Method setBlur = View.class.getMethod("semSetBlurInfo", infoCls);
@@ -709,15 +709,15 @@ public final class SBrowserXHooks {
                 try { setBg = builderCls.getMethod("setBackgroundColor", int.class); } catch (Throwable ignored) {}
                 Method build = builderCls.getMethod("build");
 
-                sSemSetBlurInfoMethod = setBlur;
-                sSemBlurBuilderCtor = ctor;
-                sSemBlurSetRadiusMethod = setRadius;
-                sSemBlurSetBgColorMethod = setBg;
-                sSemBlurBuildMethod = build;
+                sNavSetBlurInfoMethod = setBlur;
+                sNavBlurBuilderCtor = ctor;
+                sNavBlurSetRadiusMethod = setRadius;
+                sNavBlurSetBgColorMethod = setBg;
+                sNavBlurBuildMethod = build;
             } catch (Throwable ignored) {
                 // Device does not expose SemBlurInfo API.
             } finally {
-                sSemBlurResolved = true;
+                sNavBlurResolved = true;
             }
         }
     }
@@ -725,22 +725,22 @@ public final class SBrowserXHooks {
     private static void applyOneUiNavBlur(View navView, boolean enable, int tintColor) {
         if (navView == null) return;
         try {
-            ensureSemBlurReflection();
-            Method setBlur = sSemSetBlurInfoMethod;
+            ensureNavBlurReflection();
+            Method setBlur = sNavSetBlurInfoMethod;
             if (setBlur == null) return;
             if (!enable) {
                 setBlur.invoke(navView, new Object[] { null });
                 return;
             }
-            java.lang.reflect.Constructor<?> ctor = sSemBlurBuilderCtor;
-            Method build = sSemBlurBuildMethod;
+            java.lang.reflect.Constructor<?> ctor = sNavBlurBuilderCtor;
+            Method build = sNavBlurBuildMethod;
             if (ctor == null || build == null) return;
             Object builder = ctor.newInstance(0); // BLUR_MODE_WINDOW = 0
-            Method setRadius = sSemBlurSetRadiusMethod;
+            Method setRadius = sNavBlurSetRadiusMethod;
             if (setRadius != null) {
                 try { setRadius.invoke(builder, 64); } catch (Throwable ignored) {}
             }
-            Method setBg = sSemBlurSetBgColorMethod;
+            Method setBg = sNavBlurSetBgColorMethod;
             if (setBg != null) {
                 try { setBg.invoke(builder, tintColor); } catch (Throwable ignored) {}
             }
