@@ -42,7 +42,7 @@ public final class SBrowserXHooks {
 
     /** Patched to true at build time by SBrowserXCorePatch when gradle.properties version contains "-test". */
     public static boolean isTestBuild() {
-        return true;
+        return false;
     }
 
     // --- v1.0.0: Hot-path Reflection Caches (Zero per-frame Class.forName / getMethod overhead) ---
