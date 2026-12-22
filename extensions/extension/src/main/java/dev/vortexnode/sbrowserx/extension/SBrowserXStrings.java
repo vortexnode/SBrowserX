@@ -1508,4 +1508,83 @@ public final class SBrowserXStrings {
         if (SBrowserXPrefs.COMPACT_BTN_HIDE.equals(code)) return ru ? "Скрыть кнопку" : (uk ? "Сховати кнопку" : "Hide button");
         return ru ? "Новая вкладка" : (uk ? "Нова вкладка" : "New tab");
     }
+
+    public static String tileFillStyleTitle() {
+        String l = getAppLang();
+        if (l == null) l = "en";
+        switch (l.toLowerCase(Locale.ROOT)) {
+            case "ru": return "Стиль подложки ярлыков";
+            case "uk": return "Стиль підкладки ярликів";
+            case "de": return "Kachelhintergrund-Stil";
+            case "fr": return "Style de fond des raccourcis";
+            case "es": return "Estilo de fondo de accesos directos";
+            case "it": return "Stile sfondo scorciatoie";
+            case "pt": return "Estilo do fundo dos atalhos";
+            case "pl": return "Styl tła skrótów";
+            case "tr": return "Kısayol arka plan stili";
+            case "nl": return "Achtergrondstijl van snelkoppelingen";
+            case "ar": return "نمط خلفية الاختصارات";
+            case "hi": return "शॉर्टकट पृष्ठभूमि शैली";
+            case "ja": return "ショートカットの背景スタイル";
+            case "ko": return "바로가기 배경 스타일";
+            case "zh": return "快捷方式背景样式";
+            case "vi": return "Kiểu nền lối tắt";
+            case "sw": return "Mtindo wa mandharinyuma ya mikato";
+            case "id": return "Gaya latar belakang pintasan";
+            case "fa": return "سبک پس‌زمینه میان‌برها";
+            default: return "Shortcut tile style";
+        }
+    }
+
+    public static String tileFillStyleLabel(int style) {
+        String l = getAppLang();
+        if (l == null) l = "en";
+        String lc = l.toLowerCase(Locale.ROOT);
+        if (style == 0) {
+            switch (lc) {
+                case "ru": return "Классический (до 1.6.3)";
+                case "uk": return "Класичний (до 1.6.3)";
+                case "de": return "Klassisch (vor 1.6.3)";
+                case "fr": return "Classique (avant 1.6.3)";
+                case "es": return "Clásico (antes de 1.6.3)";
+                case "it": return "Classico (prima di 1.6.3)";
+                case "pt": return "Clássico (antes da 1.6.3)";
+                case "pl": return "Klasyczny (przed 1.6.3)";
+                case "tr": return "Klasik (1.6.3 öncesi)";
+                case "nl": return "Klassiek (voor 1.6.3)";
+                case "ar": return "كلاسيكي (قبل 1.6.3)";
+                case "hi": return "क्लासिक (1.6.3 से पहले)";
+                case "ja": return "クラシック (1.6.3 以前)";
+                case "ko": return "클래식 (1.6.3 이전)";
+                case "zh": return "经典（1.6.3 之前）";
+                case "vi": return "Cổ điển (trước 1.6.3)";
+                case "sw": return "Ya zamani (kabla ya 1.6.3)";
+                case "id": return "Klasik (sebelum 1.6.3)";
+                case "fa": return "کلاسیک (قبل از 1.6.3)";
+                default: return "Classic (pre-1.6.3)";
+            }
+        }
+        switch (lc) {
+            case "ru": return "Гибрид (One UI)";
+            case "uk": return "Гібрид (One UI)";
+            case "de": return "Hybrid (One UI)";
+            case "fr": return "Hybride (One UI)";
+            case "es": return "Híbrido (One UI)";
+            case "it": return "Ibrido (One UI)";
+            case "pt": return "Híbrido (One UI)";
+            case "pl": return "Hybryda (One UI)";
+            case "tr": return "Hibrit (One UI)";
+            case "nl": return "Hybride (One UI)";
+            case "ar": return "هجين (One UI)";
+            case "hi": return "हाइब्रिड (One UI)";
+            case "ja": return "ハイブリッド (One UI)";
+            case "ko": return "하이브리드 (One UI)";
+            case "zh": return "混合 (One UI)";
+            case "vi": return "Kết hợp (One UI)";
+            case "sw": return "Mseto (One UI)";
+            case "id": return "Hibrida (One UI)";
+            case "fa": return "ترکیبی (One UI)";
+            default: return "Hybrid (One UI)";
+        }
+    }
 }

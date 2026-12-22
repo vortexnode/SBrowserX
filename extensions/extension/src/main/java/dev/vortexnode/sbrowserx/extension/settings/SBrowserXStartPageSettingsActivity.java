@@ -192,6 +192,14 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                     dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
                 });
         scCard.addView(divider(night));
+        final TextView[] fillStyleSumRef = new TextView[1];
+        fillStyleSumRef[0] = addRow(scCard,
+                SBrowserXStrings.tileFillStyleTitle(),
+                SBrowserXStrings.tileFillStyleLabel(
+                        dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this)),
+                textPrimary, textSecondary,
+                v -> showTileFillStyleDialog(night, textPrimary, textSecondary, fillStyleSumRef));
+        scCard.addView(divider(night));
         final View addrScDot = createTealDot();
         addrScDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ADDR_BAR_SHORTCUTS)
                 ? View.VISIBLE : View.GONE);
@@ -1024,6 +1032,110 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
 
         row.setOnClickListener(v -> sw.toggle());
         parent.addView(row);
+    }
+
+    private void showTileFillStyleDialog(final boolean night, int textPrimary, int textSecondary, final TextView[] sumRef) {
+        final int cur = dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this);
+        final int accent = dev.vortexnode.sbrowserx.extension.SBrowserXHooks.getUiAccentColor(this);
+        final android.app.Dialog dlg = new android.app.Dialog(this);
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        int padH = dp(22);
+        card.setPadding(padH, dp(22), padH, dp(16));
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(night ? 0xFF1E222B : 0xFFFCFCFE);
+        cardBg.setCornerRadius(dp(26));
+        cardBg.setStroke(Math.max(1, dp(1)), night ? 0x26FFFFFF : 0x18000000);
+        card.setBackground(cardBg);
+
+        TextView titleTv = new TextView(this);
+        titleTv.setText(SBrowserXStrings.tileFillStyleTitle());
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+        titleTv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        titleTv.setTextColor(textPrimary);
+        titleTv.setPadding(dp(2), 0, dp(2), dp(12));
+        card.addView(titleTv);
+
+        for (int i = 0; i < 2; i++) {
+            final int styleIdx = i;
+            final boolean selected = (cur == styleIdx);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dp(54));
+            row.setPadding(dp(6), dp(8), dp(6), dp(8));
+
+            GradientDrawable rowBg = new GradientDrawable();
+            rowBg.setCornerRadius(dp(16));
+            rowBg.setColor(selected
+                    ? Color.argb(night ? 38 : 26, Color.red(accent), Color.green(accent), Color.blue(accent))
+                    : Color.TRANSPARENT);
+            row.setBackground(rowBg);
+
+            // Authentic One UI radio ring
+            View radio = new View(this);
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            rLp.setMarginEnd(dp(14));
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            if (selected) {
+                ring.setColor(Color.TRANSPARENT);
+                ring.setStroke(dp(6), accent);
+            } else {
+                ring.setColor(Color.TRANSPARENT);
+                ring.setStroke(Math.max(dp(2), 2), night ? 0x66FFFFFF : 0x55000000);
+            }
+            radio.setBackground(ring);
+            row.addView(radio, rLp);
+
+            TextView labelTv = new TextView(this);
+            labelTv.setText(SBrowserXStrings.tileFillStyleLabel(styleIdx));
+            labelTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+            labelTv.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+            labelTv.setTextColor(selected ? accent : textPrimary);
+            row.addView(labelTv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            row.setOnClickListener(v -> {
+                dlg.dismiss();
+                dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.setTileFillStyle(this, styleIdx);
+                if (sumRef != null && sumRef.length > 0 && sumRef[0] != null) {
+                    sumRef[0].setText(SBrowserXStrings.tileFillStyleLabel(styleIdx));
+                }
+                dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
+            });
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) rowLp.topMargin = dp(4);
+            card.addView(row, rowLp);
+        }
+
+        // One UI full-width rounded Cancel button
+        TextView cancelBtn = new TextView(this);
+        cancelBtn.setText(android.R.string.cancel);
+        cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        cancelBtn.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        cancelBtn.setTextColor(textSecondary);
+        cancelBtn.setGravity(Gravity.CENTER);
+        cancelBtn.setMinimumHeight(dp(44));
+        cancelBtn.setOnClickListener(v -> dlg.dismiss());
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        cLp.topMargin = dp(10);
+        card.addView(cancelBtn, cLp);
+
+        dlg.setContentView(card);
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            dlg.getWindow().setGravity(Gravity.BOTTOM);
+            android.view.WindowManager.LayoutParams lp = dlg.getWindow().getAttributes();
+            lp.width = Math.min(getResources().getDisplayMetrics().widthPixels - dp(24), dp(420));
+            lp.y = dp(18);
+            dlg.getWindow().setAttributes(lp);
+            dlg.getWindow().setDimAmount(night ? 0.55f : 0.35f);
+        }
+        dlg.show();
     }
 
     private int dp(int v) {
