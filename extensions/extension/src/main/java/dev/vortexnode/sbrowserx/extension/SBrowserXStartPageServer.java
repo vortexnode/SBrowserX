@@ -13,6 +13,7 @@ import android.graphics.Matrix;
 import android.media.ExifInterface;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.LruCache;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,7 +37,6 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Featherweight local loopback server (127.0.0.1) serving the SBrowserX Start Page:
@@ -70,8 +70,8 @@ public final class SBrowserXStartPageServer {
             java.util.concurrent.Executors.newCachedThreadPool();
     private static final java.util.concurrent.atomic.AtomicBoolean sDailyRefreshing =
             new java.util.concurrent.atomic.AtomicBoolean(false);
-    private static final ConcurrentHashMap<String, byte[]> sFaviconRamCache =
-            new ConcurrentHashMap<>();
+    private static final LruCache<String, byte[]> sFaviconRamCache =
+            new LruCache<>(MAX_FAVICON_RAM_ENTRIES);
 
     private static final String WX_DISK_PREFS = "sbrowserx_weather_cache";
     private static volatile Context sLastWxAppCtx = null;
@@ -1605,9 +1605,7 @@ public final class SBrowserXStartPageServer {
     }
 
     private static void putFaviconRam(String host, byte[] data) {
-        if (sFaviconRamCache.size() >= MAX_FAVICON_RAM_ENTRIES) {
-            sFaviconRamCache.clear();
-        }
+        if (host == null || data == null) return;
         sFaviconRamCache.put(host, data);
     }
 
