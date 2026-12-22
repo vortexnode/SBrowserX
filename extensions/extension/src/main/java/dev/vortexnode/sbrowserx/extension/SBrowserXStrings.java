@@ -1321,7 +1321,7 @@ public final class SBrowserXStrings {
             {"ko", "Material You 강조 색상", "시스템 배경화면 팔레트 사용 (Android 12+). 다시 시작이 필요할 수 있습니다."},
             {"zh", "Material You 强调色", "使用系统壁纸调色板（Android 12+）。可能需要重启。"},
             {"vi", "Màu nhấn Material You", "Dùng bảng màu hình nền hệ thống (Android 12+). Có thể cần khởi động lại."},
-            {"th", "สีเน้น Material You", "ใช้ชุดสีวอลเปเปอร์ของระบบ (Android 12+) อาจต้องรีสตาร์ท"},
+            {"sw", "Rangi za lafudhi za Material You", "Tumia rangi za mandhari ya mfumo (Android 12+). Huenda ikahitaji kuwasha upya."},
             {"id", "Warna aksen Material You", "Gunakan palet wallpaper sistem (Android 12+). Mungkin perlu mulai ulang."},
             {"fa", "رنگ‌های تاکیدی Material You", "استفاده از پالت رنگ تصویر زمینه سیستم (Android 12+). ممکن است نیاز به راه‌اندازی مجدد باشد."}
         };
@@ -1542,26 +1542,26 @@ public final class SBrowserXStrings {
         String lc = l.toLowerCase(Locale.ROOT);
         if (style == 0) {
             switch (lc) {
-                case "ru": return "Классический (до 1.6.3)";
-                case "uk": return "Класичний (до 1.6.3)";
-                case "de": return "Klassisch (vor 1.6.3)";
-                case "fr": return "Classique (avant 1.6.3)";
-                case "es": return "Clásico (antes de 1.6.3)";
-                case "it": return "Classico (prima di 1.6.3)";
-                case "pt": return "Clássico (antes da 1.6.3)";
-                case "pl": return "Klasyczny (przed 1.6.3)";
-                case "tr": return "Klasik (1.6.3 öncesi)";
-                case "nl": return "Klassiek (voor 1.6.3)";
-                case "ar": return "كلاسيكي (قبل 1.6.3)";
-                case "hi": return "क्लासिक (1.6.3 से पहले)";
-                case "ja": return "クラシック (1.6.3 以前)";
-                case "ko": return "클래식 (1.6.3 이전)";
-                case "zh": return "经典（1.6.3 之前）";
-                case "vi": return "Cổ điển (trước 1.6.3)";
-                case "sw": return "Ya zamani (kabla ya 1.6.3)";
-                case "id": return "Klasik (sebelum 1.6.3)";
-                case "fa": return "کلاسیک (قبل از 1.6.3)";
-                default: return "Classic (pre-1.6.3)";
+                case "ru": return "Классический";
+                case "uk": return "Класичний";
+                case "de": return "Klassisch";
+                case "fr": return "Classique";
+                case "es": return "Clásico";
+                case "it": return "Classico";
+                case "pt": return "Clássico";
+                case "pl": return "Klasyczny";
+                case "tr": return "Klasik";
+                case "nl": return "Klassiek";
+                case "ar": return "كلاسيكي";
+                case "hi": return "क्लासिक";
+                case "ja": return "クラシック";
+                case "ko": return "클래식";
+                case "zh": return "经典";
+                case "vi": return "Cổ điển";
+                case "sw": return "Ya zamani";
+                case "id": return "Klasik";
+                case "fa": return "کلاسیک";
+                default: return "Classic";
             }
         }
         switch (lc) {
