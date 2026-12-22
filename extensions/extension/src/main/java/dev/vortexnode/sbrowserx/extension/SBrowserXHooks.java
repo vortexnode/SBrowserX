@@ -3512,10 +3512,9 @@ public final class SBrowserXHooks {
             if (applyPref != null) {
                 applyPref.getClass().getMethod("setVisible", boolean.class).invoke(applyPref, false);
             }
-            boolean darkSubVisible = isBrowserNightMode(SBrowserXPrefs.getAppContext());
             Object amoledPref = findPref.invoke(fragment, "sbrowserx_dark_amoled");
             if (amoledPref != null) {
-                amoledPref.getClass().getMethod("setVisible", boolean.class).invoke(amoledPref, darkSubVisible);
+                amoledPref.getClass().getMethod("setVisible", boolean.class).invoke(amoledPref, true);
             }
         } catch (Throwable ignored) {}
     }
