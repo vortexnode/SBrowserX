@@ -342,6 +342,9 @@ public final class SBrowserXSettingsSearch {
             new Entry("sbx_srch_sp_sc_fill", SBrowserXStrings.SP_SC_TILE_FILL,
                     "Fill tile with icon shortcut full bleed", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
+            new Entry("sbx_srch_sp_sc_tile_style", "__SP_TILE_FILL_STYLE__",
+                    "Shortcut tile style classic hybrid adaptive squircle background", SBrowserXStrings.SP_TITLE,
+                    SBrowserXStartPageSettingsActivity.class),
             new Entry("sbx_srch_sp_addr_shortcuts", SBrowserXStrings.SP_ADDR_SHORTCUTS_TITLE,
                     "Address bar shortcuts suggestions", SBrowserXStrings.SP_TITLE,
                     SBrowserXStartPageSettingsActivity.class),
@@ -867,6 +870,9 @@ public final class SBrowserXSettingsSearch {
                 case "fa": return "هنگام شروع مرورگر";
                 default: return "On browser startup";
             }
+        }
+        if ("__SP_TILE_FILL_STYLE__".equals(titleKey)) {
+            return SBrowserXStrings.tileFillStyleTitle();
         }
         if ("__SP_WX_DYNAMIC__".equals(titleKey)) {
             String l = (SBrowserXStrings.getAppLang() == null ? "en" : SBrowserXStrings.getAppLang().toLowerCase(Locale.ROOT));

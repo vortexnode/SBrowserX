@@ -687,19 +687,64 @@ public final class SBrowserXHooks {
         return withAlpha(rgb, navAlpha);
     }
 
+    private static volatile boolean sNavBlurResolved;
+    private static volatile Method sNavSetBlurInfoMethod;
+    private static volatile java.lang.reflect.Constructor<?> sNavBlurBuilderCtor;
+    private static volatile Method sNavBlurSetRadiusMethod;
+    private static volatile Method sNavBlurSetBgColorMethod;
+    private static volatile Method sNavBlurBuildMethod;
+
+    private static void ensureNavBlurReflection() {
+        if (sNavBlurResolved) return;
+        synchronized (SBrowserXHooks.class) {
+            if (sNavBlurResolved) return;
+            try {
+                Class<?> infoCls = Class.forName("android.view.SemBlurInfo");
+                Method setBlur = View.class.getMethod("semSetBlurInfo", infoCls);
+                Class<?> builderCls = Class.forName("android.view.SemBlurInfo$Builder");
+                java.lang.reflect.Constructor<?> ctor = builderCls.getConstructor(int.class);
+                Method setRadius = null;
+                Method setBg = null;
+                try { setRadius = builderCls.getMethod("setRadius", int.class); } catch (Throwable ignored) {}
+                try { setBg = builderCls.getMethod("setBackgroundColor", int.class); } catch (Throwable ignored) {}
+                Method build = builderCls.getMethod("build");
+
+                sNavSetBlurInfoMethod = setBlur;
+                sNavBlurBuilderCtor = ctor;
+                sNavBlurSetRadiusMethod = setRadius;
+                sNavBlurSetBgColorMethod = setBg;
+                sNavBlurBuildMethod = build;
+            } catch (Throwable ignored) {
+                // Device does not expose SemBlurInfo API.
+            } finally {
+                sNavBlurResolved = true;
+            }
+        }
+    }
+
     private static void applyOneUiNavBlur(View navView, boolean enable, int tintColor) {
         if (navView == null) return;
         try {
-            Method setBlur = View.class.getMethod("semSetBlurInfo", Class.forName("android.view.SemBlurInfo"));
+            ensureNavBlurReflection();
+            Method setBlur = sNavSetBlurInfoMethod;
+            if (setBlur == null) return;
             if (!enable) {
                 setBlur.invoke(navView, new Object[] { null });
                 return;
             }
-            Class<?> builderCls = Class.forName("android.view.SemBlurInfo$Builder");
-            Object builder = builderCls.getConstructor(int.class).newInstance(0); // BLUR_MODE_WINDOW = 0
-            try { builderCls.getMethod("setRadius", int.class).invoke(builder, 64); } catch (Throwable ignored) {}
-            try { builderCls.getMethod("setBackgroundColor", int.class).invoke(builder, tintColor); } catch (Throwable ignored) {}
-            Object info = builderCls.getMethod("build").invoke(builder);
+            java.lang.reflect.Constructor<?> ctor = sNavBlurBuilderCtor;
+            Method build = sNavBlurBuildMethod;
+            if (ctor == null || build == null) return;
+            Object builder = ctor.newInstance(0); // BLUR_MODE_WINDOW = 0
+            Method setRadius = sNavBlurSetRadiusMethod;
+            if (setRadius != null) {
+                try { setRadius.invoke(builder, 64); } catch (Throwable ignored) {}
+            }
+            Method setBg = sNavBlurSetBgColorMethod;
+            if (setBg != null) {
+                try { setBg.invoke(builder, tintColor); } catch (Throwable ignored) {}
+            }
+            Object info = build.invoke(builder);
             setBlur.invoke(navView, info);
         } catch (Throwable ignored) {}
     }
