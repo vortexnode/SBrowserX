@@ -193,12 +193,15 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                     dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.refreshAllAttachedViews();
                 });
         scCard.addView(divider(night));
+        final View tileStyleDot = createTealDot();
+        tileStyleDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_TILE_FILL_STYLE_164)
+                ? View.VISIBLE : View.GONE);
         final TextView[] fillStyleSumRef = new TextView[1];
         fillStyleSumRef[0] = addRow(scCard,
                 SBrowserXStrings.tileFillStyleTitle(),
                 SBrowserXStrings.tileFillStyleLabel(
                         dev.vortexnode.sbrowserx.extension.SBrowserXNativeStartPageView.getTileFillStyle(this)),
-                textPrimary, textSecondary,
+                textPrimary, textSecondary, tileStyleDot,
                 v -> showTileFillStyleDialog(night, textPrimary, textSecondary, fillStyleSumRef));
         scCard.addView(divider(night));
         final View addrScDot = createTealDot();

@@ -4640,14 +4640,16 @@ public final class SBrowserXHooks {
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TABS_LONG_PRESS)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MATERIAL_YOU)
-                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BLUR_SLIDERS_163)));
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BLUR_SLIDERS_163)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED_164)));
             applyTealDotToKey(findPref, fragment, "privacy",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_WEBRTC)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_FINGERPRINT));
             applyTealDotToKey(findPref, fragment, "sites_and_contents",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_DOWNLOADER)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_DOWNLOADER_163));
-            applyTealDotToKey(findPref, fragment, "useful_features", false);
+            applyTealDotToKey(findPref, fragment, "useful_features",
+                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TRANSLATE_164));
             applyTealDotToKey(findPref, fragment, "sbrowserx_settings_bookmarks",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOOKMARKS_V163));
             applyTealDotToKey(findPref, fragment, "sbrowserx_material_you_accent",
@@ -4658,7 +4660,8 @@ public final class SBrowserXHooks {
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_SEARCH_ENGINE_CHC));
             try {
                 boolean spNew = SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY)
-                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_START_PAGE_ICONS_163);
+                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_START_PAGE_ICONS_163)
+                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TILE_FILL_STYLE_164);
                 Object mainScreen = fragment.getClass().getMethod("getPreferenceScreen").invoke(fragment);
                 Object hpPref = findHomepagePreferenceRecursive(mainScreen);
                 if (hpPref != null) {
@@ -5073,14 +5076,16 @@ public final class SBrowserXHooks {
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_DOWNLOADER)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_DOWNLOADER_163));
             applyTealDotToKey(findPref, fragment, "sbrowserx_dark_amoled",
-                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED));
+                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED_164));
             applyTealDotToKey(findPref, fragment, "sbrowserx_layout_transparency",
                     (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MORE_MENU_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BLUR_SLIDERS_163)));
             applyTealDotToKey(findPref, fragment, "sbrowserx_useful_translate",
-                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_GOOGLE_TRANSLATE));
+                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_GOOGLE_TRANSLATE)
+                            || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TRANSLATE_164));
 
             bindNativeSwitch(findPref, fragment, "sbrowserx_unlimited_tabs",
                     SBrowserXStrings.get(SBrowserXStrings.UNLIMITED_TABS_TITLE),

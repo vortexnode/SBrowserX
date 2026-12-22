@@ -70,7 +70,10 @@ public final class SBrowserXUpdateDialog {
 
     public static void checkAndShowIfNeeded(Activity act) {
         if (act == null || act.isFinishing() || act.isDestroyed()) return;
-        if (sCheckedThisProcess || sShowing || SBrowserXChangelogDialog.isShowing()) return;
+        if (sShowing || SBrowserXChangelogDialog.isShowing()) return;
+        long lastCheck = SBrowserXPrefs.getUpdateCheckLastMs(act.getApplicationContext());
+        boolean intervalElapsed = lastCheck <= 0L || (System.currentTimeMillis() - lastCheck) >= CHECK_INTERVAL_MS;
+        if (sCheckedThisProcess && !intervalElapsed) return;
         runUpdateCheck(act, false);
     }
 
