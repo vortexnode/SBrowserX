@@ -283,8 +283,6 @@ public final class SBrowserXWallpaperPickerDialog {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER);
 
-            boolean ru = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
-            boolean uk = "uk".equalsIgnoreCase(SBrowserXStrings.getAppLang());
             String[] keys = new String[] {
                     SBrowserXStartPageServer.ONLINE_SRC_BING,
                     SBrowserXStartPageServer.ONLINE_SRC_SPOTLIGHT,
@@ -295,7 +293,7 @@ public final class SBrowserXWallpaperPickerDialog {
                     "Bing",
                     "Spotlight",
                     "NASA",
-                    ru ? "Микс" : (uk ? "Мікс" : "Mix")
+                    SBrowserXStrings.get(SBrowserXStrings.SP_ONLINE_TAB_MIX)
             };
 
             mTabViews.clear();
