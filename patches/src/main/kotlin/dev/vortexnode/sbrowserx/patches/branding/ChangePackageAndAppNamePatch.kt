@@ -216,50 +216,80 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                 }
             }
             if (selectedIcon == ICON_ONEGLASS) {
-                // Directly point <adaptive-icon><background> to @android:color/transparent via Morphe's
-                // document() API so the stock blue/purple internet_background never shows through the
-                // translucent OneGlass foreground (even if internet_background was not yet extracted or
-                // uses a different filename / AAPT2 shortened path).
-                for (mipmapXmlPath in listOf(
-                    "res/mipmap-anydpi-v26/sbrowser_icon.xml",
-                    "res/mipmap-anydpi/sbrowser_icon.xml",
-                    "res/mipmap-anydpi-v26/sbrowser_beta_icon.xml",
-                    "res/mipmap-anydpi/sbrowser_beta_icon.xml",
-                )) {
-                    val xmlFile = get(mipmapXmlPath)
-                    if (xmlFile.exists()) {
-                        document(mipmapXmlPath).use { doc ->
-                            val bgNodes = doc.getElementsByTagName("background")
-                            for (i in 0 until bgNodes.length) {
-                                val bgEl = bgNodes.item(i) as? Element ?: continue
-                                while (bgEl.hasChildNodes()) {
-                                    bgEl.removeChild(bgEl.firstChild)
-                                }
-                                bgEl.setAttributeNS(ANDROID_NS, "android:drawable", "@android:color/transparent")
-                            }
-                        }
-                    }
-                }
-                val transparentShape = """<?xml version="1.0" encoding="utf-8"?>
+                val graphiteShape = """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#00000000" />
+    <gradient
+        android:angle="270"
+        android:startColor="#FF4A546A"
+        android:centerColor="#FF33394A"
+        android:endColor="#FF222634" />
 </shape>
 """.trimIndent()
-                val bgDirs = listOf("drawable", "drawable-mdpi", "drawable-hdpi", "drawable-xhdpi", "drawable-xxhdpi", "drawable-xxxhdpi")
-                for (dirName in bgDirs) {
+                val lightShape = """<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:startColor="#FFF4F7FD"
+        android:centerColor="#FFE2E8F2"
+        android:endColor="#FFCED7E6" />
+</shape>
+""".trimIndent()
+                val nightDirs = listOf(
+                    "drawable-night" to "xxxhdpi",
+                    "drawable-night-v26" to "xxxhdpi",
+                    "drawable-night-mdpi" to "mdpi",
+                    "drawable-night-hdpi" to "hdpi",
+                    "drawable-night-xhdpi" to "xhdpi",
+                    "drawable-night-xxhdpi" to "xxhdpi",
+                    "drawable-night-xxxhdpi" to "xxxhdpi",
+                )
+                var hasNightBg = false
+                for ((dirName, resDensity) in nightDirs) {
                     val bgXml = get("res/$dirName/internet_background.xml")
                     if (bgXml.exists()) {
-                        bgXml.writeText(transparentShape, Charsets.UTF_8)
+                        bgXml.writeText(graphiteShape, Charsets.UTF_8)
+                        hasNightBg = true
                     }
                     val bgWebp = get("res/$dirName/internet_background.webp")
                     if (bgWebp.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.webp")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
+                            bgWebp.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        hasNightBg = true
+                    }
+                    val bgPng = get("res/$dirName/internet_background.png")
+                    if (bgPng.exists()) {
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
+                            bgPng.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        hasNightBg = true
+                    }
+                }
+                val defaultBgVariant = if (hasNightBg) "bg_light.webp" else "bg_graphite.webp"
+                val defaultBgShape = if (hasNightBg) lightShape else graphiteShape
+                val bgDirs = listOf(
+                    "drawable" to "xxxhdpi",
+                    "drawable-v26" to "xxxhdpi",
+                    "drawable-mdpi" to "mdpi",
+                    "drawable-hdpi" to "hdpi",
+                    "drawable-xhdpi" to "xhdpi",
+                    "drawable-xxhdpi" to "xxhdpi",
+                    "drawable-xxxhdpi" to "xxxhdpi",
+                )
+                for ((dirName, resDensity) in bgDirs) {
+                    val bgXml = get("res/$dirName/internet_background.xml")
+                    if (bgXml.exists()) {
+                        bgXml.writeText(defaultBgShape, Charsets.UTF_8)
+                    }
+                    val bgWebp = get("res/$dirName/internet_background.webp")
+                    if (bgWebp.exists()) {
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/$defaultBgVariant")?.use { input ->
                             bgWebp.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
                     val bgPng = get("res/$dirName/internet_background.png")
                     if (bgPng.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.png")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/$defaultBgVariant")?.use { input ->
                             bgPng.outputStream().use { output -> input.copyTo(output) }
                         }
                     }

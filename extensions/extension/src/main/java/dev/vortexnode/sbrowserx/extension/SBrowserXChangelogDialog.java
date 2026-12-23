@@ -34,8 +34,8 @@ import java.lang.reflect.Method;
  * Shown once on first launch after updating SBrowserX.
  */
 public final class SBrowserXChangelogDialog {
-    public static final String CURRENT_VERSION = "1.6.4";
-    private static final String ACK_KEY_VERSION = CURRENT_VERSION + "-release";
+    public static final String CURRENT_VERSION = "1.6.5";
+    private static final String ACK_KEY_VERSION = CURRENT_VERSION + "-rc1";
     private static volatile boolean sShowing = false;
 
     private SBrowserXChangelogDialog() {}
