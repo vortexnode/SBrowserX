@@ -162,6 +162,9 @@ public final class SBrowserXPrefs {
     public static final String FEATURE_TILE_FILL_STYLE_164 = "feat_tile_fill_style_164";
     public static final String FEATURE_AMOLED_164 = "feat_amoled_164";
     public static final String FEATURE_TRANSLATE_164 = "feat_translate_164";
+    public static final String FEATURE_ONLINE_WP_SOURCE_165 = "feat_online_wp_source_165";
+    public static final String FEATURE_ONLINE_WP_INTERVAL_165 = "feat_online_wp_interval_165";
+    public static final String FEATURE_ONLINE_WP_GALLERY_165 = "feat_online_wp_gallery_165";
 
     private static final String[] ALL_FEATURES = new String[] {
             FEATURE_WEBRTC,
@@ -203,7 +206,10 @@ public final class SBrowserXPrefs {
             FEATURE_EXT_DOWNLOADER_163,
             FEATURE_TILE_FILL_STYLE_164,
             FEATURE_AMOLED_164,
-            FEATURE_TRANSLATE_164
+            FEATURE_TRANSLATE_164,
+            FEATURE_ONLINE_WP_SOURCE_165,
+            FEATURE_ONLINE_WP_INTERVAL_165,
+            FEATURE_ONLINE_WP_GALLERY_165
     };
 
     private static final String[] HUB_FEATURES = new String[] {

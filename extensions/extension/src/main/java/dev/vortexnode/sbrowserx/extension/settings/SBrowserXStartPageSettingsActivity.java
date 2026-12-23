@@ -102,18 +102,25 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         wpCard.addView(divider(night));
         boolean ruUi = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
         boolean ukUi = "uk".equalsIgnoreCase(SBrowserXStrings.getAppLang());
+        final View onlineSourceDot = createTealDot();
+        onlineSourceDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ONLINE_WP_SOURCE_165)
+                ? View.VISIBLE : View.GONE);
         onlineSourceSummary = addRow(wpCard,
                 ruUi ? "Источник онлайн-обоев" : (ukUi ? "Джерело онлайн-шпалер" : "Online wallpaper source"),
                 onlineSourceLabel(SBrowserXPrefs.getStartPageOnlineWallpaperSource(this)),
-                textPrimary, textSecondary, v -> showOnlineSourceDialog(night));
+                textPrimary, textSecondary, onlineSourceDot, v -> showOnlineSourceDialog(night, onlineSourceDot));
         wpCard.addView(divider(night));
+        final View wallpaperIntervalDot = createTealDot();
+        wallpaperIntervalDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ONLINE_WP_INTERVAL_165)
+                ? View.VISIBLE : View.GONE);
         wallpaperIntervalSummary = addRow(wpCard,
                 ruUi ? "Частота смены" : (ukUi ? "Частота зміни" : "Rotation interval"),
                 wallpaperIntervalLabel(SBrowserXPrefs.getStartPageWallpaperInterval(this)),
-                textPrimary, textSecondary, v -> showWallpaperIntervalDialog(night));
+                textPrimary, textSecondary, wallpaperIntervalDot, v -> showWallpaperIntervalDialog(night, wallpaperIntervalDot));
         wpCard.addView(divider(night));
         final View onlineWpDot = createTealDot();
-        onlineWpDot.setVisibility(SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY)
+        onlineWpDot.setVisibility((SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY)
+                || SBrowserXPrefs.isFeatureNew(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY_165))
                 ? View.VISIBLE : View.GONE);
         addRow(wpCard,
                 SBrowserXStrings.get("sp_change_online_wp"),
@@ -122,6 +129,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                         : "Browse and pick Bing, Spotlight & NASA wallpapers"),
                 textPrimary, textSecondary, onlineWpDot, v -> {
                     SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY);
+                    SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY_165);
                     onlineWpDot.setVisibility(View.GONE);
                     openOnlineWallpaperGallery();
                 });
@@ -603,7 +611,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         return "Bing Daily";
     }
 
-    private void showOnlineSourceDialog(boolean night) {
+    private void showOnlineSourceDialog(boolean night, final View dot) {
         int theme = night ? android.R.style.Theme_DeviceDefault_Dialog_Alert
                 : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
         boolean ru = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
@@ -628,6 +636,8 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                 .setTitle(ru ? "Источник онлайн-обоев" : (uk ? "Джерело онлайн-шпалер" : "Online wallpaper source"))
                 .setSingleChoiceItems(labels, sel, (d, which) -> {
                     SBrowserXPrefs.setStartPageOnlineWallpaperSource(this, values[which]);
+                    SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_ONLINE_WP_SOURCE_165);
+                    if (dot != null) dot.setVisibility(View.GONE);
                     d.dismiss();
                     refreshState();
                 })
@@ -653,7 +663,7 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
         return ru ? "Раз в сутки" : (uk ? "Раз на добу" : "Once a day");
     }
 
-    private void showWallpaperIntervalDialog(boolean night) {
+    private void showWallpaperIntervalDialog(boolean night, final View dot) {
         int theme = night ? android.R.style.Theme_DeviceDefault_Dialog_Alert
                 : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
         boolean ru = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
@@ -679,6 +689,8 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                 .setTitle(ru ? "Частота смены" : (uk ? "Частота зміни" : "Rotation interval"))
                 .setSingleChoiceItems(labels, sel, (d, which) -> {
                     SBrowserXPrefs.setStartPageWallpaperInterval(this, values[which]);
+                    SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_ONLINE_WP_INTERVAL_165);
+                    if (dot != null) dot.setVisibility(View.GONE);
                     d.dismiss();
                     refreshState();
                 })

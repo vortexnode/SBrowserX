@@ -225,48 +225,6 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
         android:endColor="#FF222634" />
 </shape>
 """.trimIndent()
-                val lightShape = """<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="270"
-        android:startColor="#FFF4F7FD"
-        android:centerColor="#FFE2E8F2"
-        android:endColor="#FFCED7E6" />
-</shape>
-""".trimIndent()
-                val nightDirs = listOf(
-                    "drawable-night" to "xxxhdpi",
-                    "drawable-night-v26" to "xxxhdpi",
-                    "drawable-night-mdpi" to "mdpi",
-                    "drawable-night-hdpi" to "hdpi",
-                    "drawable-night-xhdpi" to "xhdpi",
-                    "drawable-night-xxhdpi" to "xxhdpi",
-                    "drawable-night-xxxhdpi" to "xxxhdpi",
-                )
-                var hasNightBg = false
-                for ((dirName, resDensity) in nightDirs) {
-                    val bgXml = get("res/$dirName/internet_background.xml")
-                    if (bgXml.exists()) {
-                        bgXml.writeText(graphiteShape, Charsets.UTF_8)
-                        hasNightBg = true
-                    }
-                    val bgWebp = get("res/$dirName/internet_background.webp")
-                    if (bgWebp.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
-                            bgWebp.outputStream().use { output -> input.copyTo(output) }
-                        }
-                        hasNightBg = true
-                    }
-                    val bgPng = get("res/$dirName/internet_background.png")
-                    if (bgPng.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
-                            bgPng.outputStream().use { output -> input.copyTo(output) }
-                        }
-                        hasNightBg = true
-                    }
-                }
-                val defaultBgVariant = if (hasNightBg) "bg_light.webp" else "bg_graphite.webp"
-                val defaultBgShape = if (hasNightBg) lightShape else graphiteShape
                 val bgDirs = listOf(
                     "drawable" to "xxxhdpi",
                     "drawable-v26" to "xxxhdpi",
@@ -279,17 +237,17 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                 for ((dirName, resDensity) in bgDirs) {
                     val bgXml = get("res/$dirName/internet_background.xml")
                     if (bgXml.exists()) {
-                        bgXml.writeText(defaultBgShape, Charsets.UTF_8)
+                        bgXml.writeText(graphiteShape, Charsets.UTF_8)
                     }
                     val bgWebp = get("res/$dirName/internet_background.webp")
                     if (bgWebp.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/$defaultBgVariant")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
                             bgWebp.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
                     val bgPng = get("res/$dirName/internet_background.png")
                     if (bgPng.exists()) {
-                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/$defaultBgVariant")?.use { input ->
+                        iconClassLoader.getResourceAsStream("$iconDir/drawable-$resDensity/bg_graphite.webp")?.use { input ->
                             bgPng.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
@@ -302,7 +260,7 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 @Suppress("unused")
 val changePackageAndAppNamePatch = bytecodePatch(
     name = "Change package and app name",
-    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo, original Samsung Internet, or OneGlass by Eatos) so SBrowserX runs cleanly alongside stock Samsung Internet.",
+    description = "Changes the package name, custom permissions, provider authorities, internal content:// URIs, UriMatcher rules, app display name, and launcher icon (SBrowserX X logo, original Samsung Internet, or OneGlass Graphite by Eatos) so SBrowserX runs cleanly alongside stock Samsung Internet.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SBROWSER)
@@ -343,10 +301,10 @@ val changePackageAndAppNamePatch = bytecodePatch(
         values = linkedMapOf(
             "SBrowserX (X logo)" to ICON_SBROWSERX,
             "Original Samsung Internet" to ICON_ORIGINAL,
-            "OneGlass (Eatos)" to ICON_ONEGLASS,
+            "OneGlass Graphite (Eatos)" to ICON_ONEGLASS,
         ),
         title = "App icon",
-        description = "Choose between the SBrowserX icon with the X logo (default), the original Samsung Internet icon, or the OneGlass icon by Eatos.",
+        description = "Choose between the SBrowserX icon with the X logo (default), the original Samsung Internet icon, or OneGlass Graphite (Eatos) adaptive icon with a dark grey glass background (for full wallpaper transparency, apply Eatos icon pack via Theme Park).",
         required = true,
     ) { value ->
         val trimmed = value?.trim()

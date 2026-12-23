@@ -35,7 +35,7 @@ import java.lang.reflect.Method;
  */
 public final class SBrowserXChangelogDialog {
     public static final String CURRENT_VERSION = "1.6.5";
-    private static final String ACK_KEY_VERSION = CURRENT_VERSION + "-rc1";
+    private static final String ACK_KEY_VERSION = CURRENT_VERSION + "-rc2";
     private static volatile boolean sShowing = false;
 
     private SBrowserXChangelogDialog() {}

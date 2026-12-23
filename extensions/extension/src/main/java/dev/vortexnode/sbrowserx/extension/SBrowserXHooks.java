@@ -4779,6 +4779,9 @@ public final class SBrowserXHooks {
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_SEARCH_ENGINE_CHC));
             try {
                 boolean spNew = SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY)
+                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_ONLINE_WP_SOURCE_165)
+                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_ONLINE_WP_INTERVAL_165)
+                        || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY_165)
                         || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_START_PAGE_ICONS_163)
                         || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TILE_FILL_STYLE_164);
                 Object mainScreen = fragment.getClass().getMethod("getPreferenceScreen").invoke(fragment);
@@ -7193,7 +7196,11 @@ public final class SBrowserXHooks {
                     boolean spOn = (hpCtx == null) || SBrowserXPrefs.isStartPageEnabled(hpCtx);
                     if (spOn && ("quick_access".equals(key) || (pinnedIdx >= 0 && i == pinnedIdx))) {
                         String spTitle = SBrowserXStrings.get(SBrowserXStrings.SP_TITLE);
-                        boolean showWpDot = hpCtx != null && SBrowserXPrefs.isFeatureNew(hpCtx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY);
+                        boolean showWpDot = hpCtx != null && (
+                                SBrowserXPrefs.isFeatureNew(hpCtx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY)
+                                || SBrowserXPrefs.isFeatureNew(hpCtx, SBrowserXPrefs.FEATURE_ONLINE_WP_SOURCE_165)
+                                || SBrowserXPrefs.isFeatureNew(hpCtx, SBrowserXPrefs.FEATURE_ONLINE_WP_INTERVAL_165)
+                                || SBrowserXPrefs.isFeatureNew(hpCtx, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY_165));
                         CharSequence spTitleDisplay = showWpDot ? titleWithTealDot(spTitle, true) : spTitle;
                         String spSummary = SBrowserXStrings.get(SBrowserXStrings.SP_SUMMARY);
                         try {
@@ -7234,6 +7241,18 @@ public final class SBrowserXHooks {
                             pref.getClass().getMethod("setVisibilityOfImageView", boolean.class).invoke(pref, true);
                             pref.getClass().getMethod("setTintOfImageView", boolean.class).invoke(pref, true);
                             pref.getClass().getMethod("setQuickAccessImageView", boolean.class).invoke(pref, true);
+                            if (hpCtx != null && isMaterialYouAccentEnabled(hpCtx)) {
+                                int accent = getUiAccentColor(hpCtx);
+                                try {
+                                    Field fImg = pref.getClass().getDeclaredField("mImageView");
+                                    fImg.setAccessible(true);
+                                    Object imgObj = fImg.get(pref);
+                                    if (imgObj instanceof android.widget.ImageView) {
+                                        ((android.widget.ImageView) imgObj).setImageTintList(
+                                                android.content.res.ColorStateList.valueOf(accent));
+                                    }
+                                } catch (Throwable ignored2) {}
+                            }
                         } catch (Throwable ignored) {}
                         try {
                             final Object fragRef = fragment;
