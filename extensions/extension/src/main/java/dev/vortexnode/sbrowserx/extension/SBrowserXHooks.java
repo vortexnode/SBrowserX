@@ -4044,7 +4044,9 @@ public final class SBrowserXHooks {
         }
     }
 
-    // --- Issue #81: CustomizeToolsMenuAdapter drag-save diagnostics & clearView fallback ---
+    // --- Issue #81: CustomizeToolsMenuAdapter & EditSearchEngineAdapter drag-save & layout-lock ---
+
+    private static volatile boolean sIsItemDragActive = false;
 
     public static void onCustomizeToolsMovedItem(Object adapter, int fromPos, int toPos) {
         try {
@@ -4056,10 +4058,24 @@ public final class SBrowserXHooks {
     public static void onCustomizeToolsSelectedChanged(Object adapter, int actionState) {
         if (adapter == null) return;
         try {
+            sIsItemDragActive = (actionState != 0);
             Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
             fMoved.setAccessible(true);
             boolean moved = fMoved.getBoolean(adapter);
-            Log.i(TAG, "[CustomizeTools:" + adapter.getClass().getSimpleName() + "] onSelectedChanged state=" + actionState + " moved=" + moved);
+            boolean layoutReq = false;
+            try {
+                Field fRv = adapter.getClass().getDeclaredField("mRecyclerView");
+                fRv.setAccessible(true);
+                Object rv = fRv.get(adapter);
+                if (rv instanceof View) {
+                    layoutReq = ((View) rv).isLayoutRequested();
+                }
+            } catch (Throwable ignored) {}
+            Log.i(TAG, "[CustomizeTools:" + adapter.getClass().getSimpleName()
+                    + "] onSelectedChanged state=" + actionState
+                    + " moved=" + moved
+                    + " dragActive=" + sIsItemDragActive
+                    + " layoutReq=" + layoutReq);
         } catch (Throwable t) {
             Log.w(TAG, "[CustomizeTools] onSelectedChanged log failed", t);
         }
@@ -4094,6 +4110,7 @@ public final class SBrowserXHooks {
     }
 
     public static void onCustomizeToolsClearView(Object adapter, Object viewHolder) {
+        sIsItemDragActive = false;
         if (adapter == null) return;
         try {
             String name = adapter.getClass().getSimpleName();
@@ -8672,6 +8689,7 @@ public final class SBrowserXHooks {
     }
 
     public static void syncSettingsMaterialYouNow(final Activity act) {
+        if (sIsItemDragActive) return;
         if (act == null || act.getWindow() == null || act.isFinishing() || act.isDestroyed()) return;
         try {
             final View decor = act.getWindow().getDecorView();
