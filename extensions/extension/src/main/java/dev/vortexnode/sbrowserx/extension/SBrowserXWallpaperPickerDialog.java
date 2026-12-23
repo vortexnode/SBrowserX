@@ -135,11 +135,11 @@ public final class SBrowserXWallpaperPickerDialog {
                 return insets;
             });
 
-            // Header bar
+            // Header bar (centered title)
             FrameLayout header = new FrameLayout(mContext);
             LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            headerLp.setMargins(dp(20), dp(14), dp(16), dp(8));
+            headerLp.setMargins(dp(20), dp(14), dp(20), dp(8));
             header.setLayoutParams(headerLp);
 
             TextView titleView = new TextView(mContext);
@@ -147,19 +147,13 @@ public final class SBrowserXWallpaperPickerDialog {
             titleView.setTextColor(Color.WHITE);
             titleView.setTextSize(20f);
             titleView.setTypeface(Typeface.DEFAULT_BOLD);
+            titleView.setGravity(Gravity.CENTER_HORIZONTAL);
             titleView.setSingleLine(true);
             titleView.setEllipsize(TextUtils.TruncateAt.END);
             FrameLayout.LayoutParams titleLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            titleLp.gravity = Gravity.CENTER_VERTICAL | Gravity.START;
-            titleLp.setMarginEnd(dp(48));
+            titleLp.gravity = Gravity.CENTER;
             header.addView(titleView, titleLp);
-
-            FrameLayout closeBtn = createIconCircleButton(dp(38), 0x26FFFFFF, 0, createCloseIcon());
-            closeBtn.setOnClickListener(v -> dismiss());
-            FrameLayout.LayoutParams closeLp = new FrameLayout.LayoutParams(dp(38), dp(38));
-            closeLp.gravity = Gravity.CENTER_VERTICAL | Gravity.END;
-            header.addView(closeBtn, closeLp);
 
             content.addView(header);
 
@@ -206,7 +200,7 @@ public final class SBrowserXWallpaperPickerDialog {
 
             content.addView(centerArea);
 
-            // Bottom action bar: Download + Apply (checkmark)
+            // Bottom action bar: Close (X) + Download + Apply (checkmark)
             FrameLayout bottomWrap = new FrameLayout(mContext);
             LinearLayout.LayoutParams bottomWrapLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -216,17 +210,24 @@ public final class SBrowserXWallpaperPickerDialog {
             LinearLayout actions = new LinearLayout(mContext);
             actions.setOrientation(LinearLayout.HORIZONTAL);
             actions.setGravity(Gravity.CENTER);
-            actions.setVisibility(View.INVISIBLE);
             mBottomBar = actions;
+
+            FrameLayout closeBtn = createIconCircleButton(dp(56), 0x26FFFFFF, 0x44FFFFFF, createCloseIcon());
+            closeBtn.setOnClickListener(v -> dismiss());
+            LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(56), dp(56));
+            closeLp.setMargins(0, 0, dp(22), 0);
+            actions.addView(closeBtn, closeLp);
 
             mDownloadBtn = createIconCircleButton(dp(56), 0x26FFFFFF, 0x44FFFFFF, createDownloadIcon());
             mDownloadBtn.setOnClickListener(v -> onDownloadClicked());
+            mDownloadBtn.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams dlLp = new LinearLayout.LayoutParams(dp(56), dp(56));
             dlLp.setMargins(0, 0, dp(22), 0);
             actions.addView(mDownloadBtn, dlLp);
 
             mApplyBtn = createIconCircleButton(dp(56), 0xFF0381FE, 0, createCheckIcon());
             mApplyBtn.setOnClickListener(v -> onApplyClicked());
+            mApplyBtn.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams applyLp = new LinearLayout.LayoutParams(dp(56), dp(56));
             actions.addView(mApplyBtn, applyLp);
 
@@ -349,7 +350,8 @@ public final class SBrowserXWallpaperPickerDialog {
             mCardViews.clear();
             mTrack.removeAllViews();
             mPreviewCache.clear();
-            mBottomBar.setVisibility(View.INVISIBLE);
+            mDownloadBtn.setVisibility(View.INVISIBLE);
+            mApplyBtn.setVisibility(View.INVISIBLE);
             mEmptyText.setVisibility(View.GONE);
             mLoadingSpinner.setVisibility(View.VISIBLE);
 
@@ -367,7 +369,8 @@ public final class SBrowserXWallpaperPickerDialog {
                     mEntries.clear();
                     mEntries.addAll(list);
                     buildCards();
-                    mBottomBar.setVisibility(View.VISIBLE);
+                    mDownloadBtn.setVisibility(View.VISIBLE);
+                    mApplyBtn.setVisibility(View.VISIBLE);
                 });
             });
         }

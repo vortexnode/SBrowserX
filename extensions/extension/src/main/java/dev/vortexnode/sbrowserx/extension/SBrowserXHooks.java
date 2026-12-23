@@ -160,11 +160,11 @@ public final class SBrowserXHooks {
             applyCompactSystemBarPolish(activity);
             consumePendingHomepageNavigation(activity);
             ensureTerraceAutofillEnabled(activity);
-            SBrowserXStartPageServer.onBrowserActivityResume(activity);
             View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (decor != null) {
                 SBrowserXLogManager.installCrashHandler(activity);
                 decor.postDelayed(() -> {
+                    SBrowserXStartPageServer.onBrowserActivityResume(activity);
                     SBrowserXChangelogDialog.showIfNeeded(activity);
                     SBrowserXUpdateDialog.checkAndShowIfNeeded(activity);
                     SBrowserXLogManager.showPendingCrashDialogIfNeeded(activity);
@@ -663,6 +663,9 @@ public final class SBrowserXHooks {
             android.view.Window win = act.getWindow();
             if (win != null) {
                 syncStatusBarIconAppearance(win, darkIcons);
+            }
+            if (sStartPageBackdropActive && isCompactLayoutActive()) {
+                applyStartPageSystemBarViews(act, true, darkIcons);
             }
         } catch (Throwable ignored) {}
     }
