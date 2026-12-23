@@ -81,10 +81,14 @@ public final class SBrowserXWallpaperPickerDialog {
         private int mSelectedIndex = 0;
         private volatile boolean mDismissed = false;
         private volatile boolean mBusy = false;
+        private volatile int mLoadGen = 0;
+        private String mActiveSource = SBrowserXStartPageServer.ONLINE_SRC_BING;
+        private final List<TextView> mTabViews = new ArrayList<>();
 
         PickerSession(Context context, Runnable onApplied) {
             mContext = context;
             mOnApplied = onApplied;
+            mActiveSource = SBrowserXPrefs.getStartPageOnlineWallpaperSource(context);
         }
 
         private int dp(int v) {
@@ -158,6 +162,9 @@ public final class SBrowserXWallpaperPickerDialog {
             header.addView(closeBtn, closeLp);
 
             content.addView(header);
+
+            // Source tabs: Bing | Spotlight | NASA | Mix
+            content.addView(buildSourceTabs());
 
             // Center carousel container
             FrameLayout centerArea = new FrameLayout(mContext);
@@ -261,13 +268,96 @@ public final class SBrowserXWallpaperPickerDialog {
             mCardViews.clear();
         }
 
+        private View buildSourceTabs() {
+            HorizontalScrollView hsv = new HorizontalScrollView(mContext);
+            hsv.setHorizontalScrollBarEnabled(false);
+            hsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            hsv.setClipToPadding(false);
+            hsv.setPadding(dp(16), dp(2), dp(16), dp(8));
+
+            LinearLayout row = new LinearLayout(mContext);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+
+            boolean ru = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
+            boolean uk = "uk".equalsIgnoreCase(SBrowserXStrings.getAppLang());
+            String[] keys = new String[] {
+                    SBrowserXStartPageServer.ONLINE_SRC_BING,
+                    SBrowserXStartPageServer.ONLINE_SRC_SPOTLIGHT,
+                    SBrowserXStartPageServer.ONLINE_SRC_NASA,
+                    SBrowserXStartPageServer.ONLINE_SRC_MIX
+            };
+            String[] labels = new String[] {
+                    "Bing",
+                    "Spotlight",
+                    "NASA",
+                    ru ? "Микс" : (uk ? "Мікс" : "Mix")
+            };
+
+            mTabViews.clear();
+            for (int i = 0; i < keys.length; i++) {
+                final String srcKey = keys[i];
+                TextView tv = new TextView(mContext);
+                tv.setTag(srcKey);
+                tv.setText(labels[i]);
+                tv.setTextSize(13f);
+                tv.setTypeface(Typeface.DEFAULT_BOLD);
+                tv.setSingleLine(true);
+                tv.setPadding(dp(16), dp(8), dp(16), dp(8));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (i < keys.length - 1) lp.setMargins(0, 0, dp(8), 0);
+                tv.setOnClickListener(v -> {
+                    if (srcKey.equals(mActiveSource)) return;
+                    mActiveSource = srcKey;
+                    SBrowserXPrefs.setStartPageOnlineWallpaperSource(mContext, srcKey);
+                    updateTabStyles();
+                    loadGallery();
+                });
+                row.addView(tv, lp);
+                mTabViews.add(tv);
+            }
+            updateTabStyles();
+            hsv.addView(row);
+            return hsv;
+        }
+
+        private void updateTabStyles() {
+            int accent = SBrowserXHooks.getUiAccentColor(mContext);
+            if (accent == 0) accent = 0xFF0381FE;
+            for (TextView tv : mTabViews) {
+                boolean active = mActiveSource.equals(tv.getTag());
+                GradientDrawable bg = new GradientDrawable();
+                bg.setCornerRadius(dp(18));
+                if (active) {
+                    bg.setColor(accent);
+                    tv.setTextColor(Color.WHITE);
+                } else {
+                    bg.setColor(0x22FFFFFF);
+                    bg.setStroke(dp(1), 0x33FFFFFF);
+                    tv.setTextColor(0xCCFFFFFF);
+                }
+                tv.setBackground(bg);
+            }
+        }
+
         private void loadGallery() {
+            final int gen = ++mLoadGen;
+            final String src = mActiveSource;
+            mEntries.clear();
+            mCardViews.clear();
+            mTrack.removeAllViews();
+            mPreviewCache.clear();
+            mBottomBar.setVisibility(View.INVISIBLE);
+            mEmptyText.setVisibility(View.GONE);
+            mLoadingSpinner.setVisibility(View.VISIBLE);
+
             mExecutor.execute(() -> {
                 List<SBrowserXStartPageServer.BingWallpaperEntry> list =
-                        SBrowserXStartPageServer.fetchBingWallpaperGallery(mContext, 16);
-                if (mDismissed) return;
+                        SBrowserXStartPageServer.fetchOnlineWallpaperGallery(mContext, src, 20);
+                if (mDismissed || gen != mLoadGen) return;
                 mMainHandler.post(() -> {
-                    if (mDismissed) return;
+                    if (mDismissed || gen != mLoadGen) return;
                     mLoadingSpinner.setVisibility(View.GONE);
                     if (list == null || list.isEmpty()) {
                         mEmptyText.setVisibility(View.VISIBLE);
