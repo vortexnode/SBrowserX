@@ -4048,7 +4048,8 @@ public final class SBrowserXHooks {
 
     public static void onCustomizeToolsMovedItem(Object adapter, int fromPos, int toPos) {
         try {
-            Log.i(TAG, "[CustomizeTools] onMovedItem from=" + fromPos + " to=" + toPos);
+            String name = adapter != null ? adapter.getClass().getSimpleName() : "null";
+            Log.i(TAG, "[CustomizeTools:" + name + "] onMovedItem from=" + fromPos + " to=" + toPos);
         } catch (Throwable ignored) {}
     }
 
@@ -4058,7 +4059,7 @@ public final class SBrowserXHooks {
             Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
             fMoved.setAccessible(true);
             boolean moved = fMoved.getBoolean(adapter);
-            Log.i(TAG, "[CustomizeTools] onSelectedChanged state=" + actionState + " moved=" + moved);
+            Log.i(TAG, "[CustomizeTools:" + adapter.getClass().getSimpleName() + "] onSelectedChanged state=" + actionState + " moved=" + moved);
         } catch (Throwable t) {
             Log.w(TAG, "[CustomizeTools] onSelectedChanged log failed", t);
         }
@@ -4095,16 +4096,18 @@ public final class SBrowserXHooks {
     public static void onCustomizeToolsClearView(Object adapter, Object viewHolder) {
         if (adapter == null) return;
         try {
+            String name = adapter.getClass().getSimpleName();
             Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
             fMoved.setAccessible(true);
             boolean moved = fMoved.getBoolean(adapter);
-            Log.i(TAG, "[CustomizeTools] clearView moved=" + moved);
+            Log.i(TAG, "[CustomizeTools:" + name + "] clearView moved=" + moved);
             if (moved) {
                 fMoved.setBoolean(adapter, false);
-                Method mSave = adapter.getClass().getDeclaredMethod("saveToolsMenu");
+                String saveMethod = name.contains("EditSearchEngine") ? "markDirty" : "saveToolsMenu";
+                Method mSave = adapter.getClass().getDeclaredMethod(saveMethod);
                 mSave.setAccessible(true);
                 mSave.invoke(adapter);
-                Log.i(TAG, "[CustomizeTools] clearView forced saveToolsMenu()");
+                Log.i(TAG, "[CustomizeTools:" + name + "] clearView forced " + saveMethod + "()");
             }
         } catch (Throwable t) {
             Log.w(TAG, "[CustomizeTools] clearView fallback save failed", t);
@@ -9127,8 +9130,23 @@ public final class SBrowserXHooks {
         return false;
     }
 
+    private static boolean isInsideScrollList(View v) {
+        if (v == null) return false;
+        android.view.ViewParent vp = v.getParent();
+        while (vp != null) {
+            if (vp instanceof android.widget.AbsListView
+                    || vp.getClass().getName().contains("RecyclerView")) {
+                return true;
+            }
+            vp = vp.getParent();
+        }
+        return false;
+    }
+
     private static boolean isToolbarNavOrSearchControl(View v) {
         if (v == null) return false;
+        // Never treat list rows, search engine icons, or drag handles inside RecyclerView/ListView as toolbar controls.
+        if (isSemanticColoredBarIcon(v, v.getContext()) || isInsideScrollList(v)) return false;
         String cls = v.getClass().getName();
         if (cls.contains("ActionMenuItemView")) return true;
         try {
@@ -9163,6 +9181,9 @@ public final class SBrowserXHooks {
         try {
             if (node instanceof android.widget.ImageView) {
                 android.widget.ImageView iv = (android.widget.ImageView) node;
+                if (isSemanticColoredBarIcon(iv, iv.getContext()) || isInsideScrollList(iv)) {
+                    return;
+                }
                 android.graphics.drawable.Drawable d = iv.getDrawable();
                 if (d != null && isMonochromeDrawable(d)) {
                     android.content.res.ColorStateList tl = iv.getImageTintList();

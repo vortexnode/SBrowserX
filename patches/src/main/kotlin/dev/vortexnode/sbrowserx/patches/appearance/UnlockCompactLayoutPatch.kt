@@ -504,5 +504,42 @@ val unlockCompactLayoutPatch = bytecodePatch(
                 invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsSave(Ljava/lang/Object;)V
             """.trimIndent(),
         )
+
+        // 20. EditSearchEngineAdapter diagnostic logging (same drag-snap-back symptom as #81)
+        val editSeAdapterClass =
+            "Lcom/sec/android/app/sbrowser/settings/edit_search_engine/EditSearchEngineAdapter;"
+        findMethodOrThrow(
+            classType = editSeAdapterClass,
+            methodName = "onMovedItem",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;", "I", "Landroidx/recyclerview/widget/p1;", "I"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p2, p4}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsMovedItem(Ljava/lang/Object;II)V
+            """.trimIndent(),
+        )
+        findMethodOrThrow(
+            classType = editSeAdapterClass,
+            methodName = "onSelectedChanged",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;", "I"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p2}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsSelectedChanged(Ljava/lang/Object;I)V
+            """.trimIndent(),
+        )
+        findMethodOrThrow(
+            classType = editSeAdapterClass,
+            methodName = "clearView",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsClearView(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
     }
 }
