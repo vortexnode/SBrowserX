@@ -755,9 +755,12 @@ public final class SBrowserXRestartManager {
         }
     }
 
+    private static final int TAG_BANNER_PAD_STATE = 0x53425814;
+
     private static void applyScrollBottomPadding(ViewGroup root, boolean bannerVisible, float d) {
         if (root == null) return;
         int extra = Math.round(88 * d);
+        Boolean wantState = Boolean.valueOf(bannerVisible);
         for (int i = 0; i < root.getChildCount(); i++) {
             View child = root.getChildAt(i);
             if (child == null) continue;
@@ -766,6 +769,12 @@ public final class SBrowserXRestartManager {
             if (child instanceof android.widget.ScrollView
                     || cn.contains("RecyclerView")
                     || cn.contains("NestedScrollView")) {
+                // Only apply once per (view, bannerVisible) transition so we never fight
+                // CustomizeToolsFragment/EditSearchEngineFragment.onOffsetChanged() and loop requestLayout().
+                if (wantState.equals(child.getTag(TAG_BANNER_PAD_STATE))) {
+                    continue;
+                }
+                child.setTag(TAG_BANNER_PAD_STATE, wantState);
                 Object saved = child.getTag(TAG_ORIG_BOTTOM_PAD);
                 int origPad;
                 if (saved instanceof Integer) {
@@ -776,7 +785,7 @@ public final class SBrowserXRestartManager {
                 }
                 int targetPad = bannerVisible ? Math.max(origPad, origPad + extra) : origPad;
                 if (child.getPaddingBottom() != targetPad) {
-                    if (child instanceof ViewGroup) {
+                    if (child instanceof ViewGroup && ((ViewGroup) child).getClipToPadding()) {
                         ((ViewGroup) child).setClipToPadding(false);
                     }
                     child.setPadding(child.getPaddingLeft(), child.getPaddingTop(), child.getPaddingRight(), targetPad);

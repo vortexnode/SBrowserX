@@ -4044,26 +4044,7 @@ public final class SBrowserXHooks {
         }
     }
 
-    // --- Issue #81: CustomizeToolsMenuAdapter & EditSearchEngineAdapter drag-save & layout-lock ---
-
-    private static volatile boolean sIsItemDragActive = false;
-    private static volatile int sDragReqLayoutLogs = 0;
-
-    public static void traceRecyclerViewRequestLayout(Object rv) {
-        if (!sIsItemDragActive || sDragReqLayoutLogs >= 6 || !(rv instanceof View)) return;
-        sDragReqLayoutLogs++;
-        try {
-            View v = (View) rv;
-            String idName = "";
-            if (v.getId() != View.NO_ID) {
-                try {
-                    idName = v.getResources().getResourceEntryName(v.getId());
-                } catch (Throwable ignored) {}
-            }
-            Log.w(TAG, "[CustomizeTools:RV] requestLayout() #" + sDragReqLayoutLogs
-                    + " id=" + idName + "\n" + Log.getStackTraceString(new Throwable("rv.requestLayout")));
-        } catch (Throwable ignored) {}
-    }
+    // --- Fix monochrome Translate icon inheriting More Menu Material You tint in CustomizeToolsMenuAdapter ---
 
     public static void fixCustomizeToolsExtensionIcon(Object viewHolder) {
         if (viewHolder == null) return;
@@ -4099,84 +4080,6 @@ public final class SBrowserXHooks {
             }
             iv.setColorFilter(targetColor, android.graphics.PorterDuff.Mode.SRC_IN);
         } catch (Throwable ignored) {}
-    }
-
-    public static void onCustomizeToolsMovedItem(Object adapter, int fromPos, int toPos) {
-        try {
-            String name = adapter != null ? adapter.getClass().getSimpleName() : "null";
-            Log.i(TAG, "[CustomizeTools:" + name + "] onMovedItem from=" + fromPos + " to=" + toPos);
-        } catch (Throwable ignored) {}
-    }
-
-    public static void onCustomizeToolsSelectedChanged(Object adapter, int actionState) {
-        if (adapter == null) return;
-        try {
-            sIsItemDragActive = (actionState != 0);
-            if (actionState != 0) {
-                sDragReqLayoutLogs = 0;
-            }
-            Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
-            fMoved.setAccessible(true);
-            boolean moved = fMoved.getBoolean(adapter);
-            boolean layoutReq = false;
-            try {
-                Field fRv = adapter.getClass().getDeclaredField("mRecyclerView");
-                fRv.setAccessible(true);
-                Object rv = fRv.get(adapter);
-                if (rv instanceof View) {
-                    layoutReq = ((View) rv).isLayoutRequested();
-                }
-            } catch (Throwable ignored) {}
-            Log.i(TAG, "[CustomizeTools:" + adapter.getClass().getSimpleName()
-                    + "] onSelectedChanged state=" + actionState
-                    + " moved=" + moved
-                    + " dragActive=" + sIsItemDragActive
-                    + " layoutReq=" + layoutReq);
-        } catch (Throwable t) {
-            Log.w(TAG, "[CustomizeTools] onSelectedChanged log failed", t);
-        }
-    }
-
-    public static void onCustomizeToolsSave(Object adapter) {
-        if (adapter == null) return;
-        try {
-            Field fList = adapter.getClass().getDeclaredField("mAvailableItems");
-            fList.setAccessible(true);
-            Object listObj = fList.get(adapter);
-            StringBuilder sb = new StringBuilder();
-            int size = 0;
-            if (listObj instanceof java.util.List) {
-                java.util.List<?> list = (java.util.List<?>) listObj;
-                size = list.size();
-                int lim = Math.min(size, 6);
-                for (int i = 0; i < lim; i++) {
-                    Object item = list.get(i);
-                    if (i > 0) sb.append(", ");
-                    if (item instanceof MenuItem) {
-                        sb.append(((MenuItem) item).getTitle());
-                    } else {
-                        sb.append(item);
-                    }
-                }
-            }
-            Log.i(TAG, "[CustomizeTools] saveToolsMenu size=" + size + " head=[" + sb + "]");
-        } catch (Throwable t) {
-            Log.w(TAG, "[CustomizeTools] saveToolsMenu log failed", t);
-        }
-    }
-
-    public static void onCustomizeToolsClearView(Object adapter, Object viewHolder) {
-        sIsItemDragActive = false;
-        if (adapter == null) return;
-        try {
-            String name = adapter.getClass().getSimpleName();
-            Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
-            fMoved.setAccessible(true);
-            boolean moved = fMoved.getBoolean(adapter);
-            Log.i(TAG, "[CustomizeTools:" + name + "] clearView moved=" + moved);
-        } catch (Throwable t) {
-            Log.w(TAG, "[CustomizeTools] clearView log failed", t);
-        }
     }
 
     // --- Fix #5: Crisp, High-Contrast Typography & Icons in Side More Menu ---
@@ -8739,7 +8642,6 @@ public final class SBrowserXHooks {
     }
 
     public static void syncSettingsMaterialYouNow(final Activity act) {
-        if (sIsItemDragActive) return;
         if (act == null || act.getWindow() == null || act.isFinishing() || act.isDestroyed()) return;
         try {
             final View decor = act.getWindow().getDecorView();
