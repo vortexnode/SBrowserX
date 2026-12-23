@@ -704,9 +704,23 @@ public final class SBrowserXRestartManager {
             banner.setVisibility(want);
         }
         if (show) {
-            banner.bringToFront();
+            bringOverlayToFrontIfNeeded(host, banner);
         }
         applyScrollBottomPadding(host, show, activity.getResources().getDisplayMetrics().density);
+    }
+
+    private static void bringOverlayToFrontIfNeeded(ViewGroup parent, View overlay) {
+        if (parent == null || overlay == null) return;
+        int count = parent.getChildCount();
+        int idx = parent.indexOfChild(overlay);
+        if (idx < 0 || idx == count - 1) return;
+        for (int i = idx + 1; i < count; i++) {
+            Object tag = parent.getChildAt(i).getTag();
+            if (!BANNER_TAG.equals(tag) && !SEARCH_BTN_TAG.equals(tag)) {
+                overlay.bringToFront();
+                return;
+            }
+        }
     }
 
     private static void refreshAllBanners() {
@@ -730,9 +744,12 @@ public final class SBrowserXRestartManager {
                     }
                 }
                 b.setVisibility(show ? View.VISIBLE : View.GONE);
-                if (show) b.bringToFront();
                 if (b.getParent() instanceof ViewGroup) {
-                    applyScrollBottomPadding((ViewGroup) b.getParent(), show, b.getResources().getDisplayMetrics().density);
+                    ViewGroup parent = (ViewGroup) b.getParent();
+                    if (show) {
+                        bringOverlayToFrontIfNeeded(parent, b);
+                    }
+                    applyScrollBottomPadding(parent, show, b.getResources().getDisplayMetrics().density);
                 }
             }
         }
@@ -887,7 +904,7 @@ public final class SBrowserXRestartManager {
             }
             searchBtn.setVisibility(View.VISIBLE);
             updateSearchButtonBackdrop(activity, host, searchBtn);
-            searchBtn.bringToFront();
+            bringOverlayToFrontIfNeeded(host, searchBtn);
         } catch (Throwable ignored) {}
     }
 

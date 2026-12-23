@@ -4565,8 +4565,10 @@ public final class SBrowserXHooks {
     public static int getExtensionToolbarIconColorOverride(Context ctx, boolean isBottombar, boolean isMoreMenu) {
         try {
             if (ctx == null) return 0;
-            int my = getMaterialYouAccentColor(ctx);
-            if (my != 0) return my;
+            if (isBottombar || isMoreMenu) {
+                int my = getMaterialYouAccentColor(ctx);
+                if (my != 0) return my;
+            }
             if (isBrowserNightMode(ctx)) {
                 return 0xFFE9E9EC;
             }
