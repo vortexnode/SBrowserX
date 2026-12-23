@@ -456,5 +456,53 @@ val unlockCompactLayoutPatch = bytecodePatch(
                 return v0
             """.trimIndent(),
         )
+
+        // 19. CustomizeToolsMenuAdapter diagnostic logging + clearView fallback save (issue #81)
+        val toolsAdapterClass =
+            "Lcom/sec/android/app/sbrowser/settings/customize_toolbar/ui/view/CustomizeToolsMenuAdapter;"
+        findMethodOrThrow(
+            classType = toolsAdapterClass,
+            methodName = "onMovedItem",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;", "I", "Landroidx/recyclerview/widget/p1;", "I"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p2, p4}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsMovedItem(Ljava/lang/Object;II)V
+            """.trimIndent(),
+        )
+        findMethodOrThrow(
+            classType = toolsAdapterClass,
+            methodName = "onSelectedChanged",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;", "I"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p2}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsSelectedChanged(Ljava/lang/Object;I)V
+            """.trimIndent(),
+        )
+        findMethodOrThrow(
+            classType = toolsAdapterClass,
+            methodName = "clearView",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;"),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsClearView(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+        findMethodOrThrow(
+            classType = toolsAdapterClass,
+            methodName = "saveToolsMenu",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsSave(Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
     }
 }

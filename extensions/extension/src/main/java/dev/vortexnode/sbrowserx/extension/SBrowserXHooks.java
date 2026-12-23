@@ -184,6 +184,47 @@ public final class SBrowserXHooks {
         }
     }
 
+    public static void handleMoreMenuExtensionsClick(Object appMenuMore) {
+        if (appMenuMore == null) return;
+        try {
+            if (tryShowExtensionsPopupFromMoreMenu(appMenuMore)) {
+                return;
+            }
+            appMenuMore.getClass().getMethod("launchExtensionsActivity").invoke(appMenuMore);
+        } catch (Throwable t) {
+            Log.w(TAG, "handleMoreMenuExtensionsClick failed", t);
+        }
+    }
+
+    private static boolean tryShowExtensionsPopupFromMoreMenu(Object appMenuMore) {
+        try {
+            Activity act = null;
+            Class<?> c = appMenuMore.getClass();
+            while (c != null && c != Object.class && act == null) {
+                try {
+                    Field f = c.getDeclaredField("mActivity");
+                    f.setAccessible(true);
+                    Object o = f.get(appMenuMore);
+                    if (o instanceof Activity) act = (Activity) o;
+                } catch (NoSuchFieldException ignored) {}
+                c = c.getSuperclass();
+            }
+            if (act == null || act.isFinishing() || act.isDestroyed()) return false;
+            int anchorId = act.getResources().getIdentifier("action_more", "id", act.getPackageName());
+            View anchor = anchorId != 0 ? act.findViewById(anchorId) : null;
+            if (anchor == null && act.getWindow() != null) {
+                anchor = act.getWindow().getDecorView();
+            }
+            Class<?> coord = Class.forName("com.sec.android.app.sbrowser.extensions.ExtensionsMenuCoordinator");
+            Method show = coord.getMethod("show", Activity.class, View.class);
+            Object res = show.invoke(null, act, anchor);
+            return Boolean.TRUE.equals(res);
+        } catch (Throwable t) {
+            Log.w(TAG, "tryShowExtensionsPopupFromMoreMenu failed", t);
+            return false;
+        }
+    }
+
     private static boolean isWindowOnQuickAccess(android.view.Window window) {
         try {
             Activity act = sMainActivityRef.get();
@@ -2747,6 +2788,33 @@ public final class SBrowserXHooks {
                 } catch (Throwable ignored) {}
             }
 
+            // Always apply Material You accent tinting on first open (even when More Menu blur is OFF)
+            try {
+                final View menuDecor = win.getDecorView();
+                final Context menuCtx = dialog.getContext();
+                if (menuDecor != null && menuCtx != null) {
+                    final Runnable applyTint = () -> {
+                        int cur = getMaterialYouAccentColor(menuCtx);
+                        if (cur != 0) {
+                            tintMoreMenuIconsSafely(menuDecor, menuCtx, cur);
+                        } else {
+                            revertMoreMenuIconsSafely(menuDecor);
+                        }
+                    };
+                    applyTint.run();
+                    menuDecor.post(applyTint);
+                    menuDecor.postDelayed(applyTint, 60L);
+                    menuDecor.postDelayed(applyTint, 150L);
+                    if (!Boolean.TRUE.equals(menuDecor.getTag(TAG_MY_MENU_WATCH))) {
+                        menuDecor.setTag(TAG_MY_MENU_WATCH, Boolean.TRUE);
+                        menuDecor.getViewTreeObserver().addOnPreDrawListener(() -> {
+                            applyTint.run();
+                            return true;
+                        });
+                    }
+                }
+            } catch (Throwable ignored) {}
+
             if (!enabled) {
                 return;
             }
@@ -2754,30 +2822,6 @@ public final class SBrowserXHooks {
             try {
                 win.setDimAmount(0f);
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
-            } catch (Throwable ignored) {}
-            try {
-                final View menuDecor = win.getDecorView();
-                final Context menuCtx = dialog.getContext();
-                final int myAcc = getMaterialYouAccentColor(menuCtx);
-                if (menuDecor != null && myAcc != 0) {
-                    tintMoreMenuIconsSafely(menuDecor, menuCtx, myAcc);
-                    menuDecor.post(() -> {
-                        int cur = getMaterialYouAccentColor(menuCtx);
-                        if (cur != 0) tintMoreMenuIconsSafely(menuDecor, menuCtx, cur);
-                    });
-                    if (!Boolean.TRUE.equals(menuDecor.getTag(TAG_MY_MENU_WATCH))) {
-                        menuDecor.setTag(TAG_MY_MENU_WATCH, Boolean.TRUE);
-                        menuDecor.getViewTreeObserver().addOnPreDrawListener(() -> {
-                            int cur = getMaterialYouAccentColor(menuCtx);
-                            if (cur != 0) {
-                                tintMoreMenuIconsSafely(menuDecor, menuCtx, cur);
-                            } else {
-                                revertMoreMenuIconsSafely(menuDecor);
-                            }
-                            return true;
-                        });
-                    }
-                }
             } catch (Throwable ignored) {}
         } catch (Throwable t) {
             Log.w(TAG, "applyMoreMenuGlassStyle failed", t);
@@ -3909,6 +3953,23 @@ public final class SBrowserXHooks {
         sCustomizeMenuModelTL.set(model);
     }
 
+    private static List<MenuItem> stripCompactExtensionButtons(List<MenuItem> items, android.content.res.Resources res, String pkg) {
+        if (items == null || items.isEmpty() || res == null || pkg == null) return items;
+        int extId = res.getIdentifier("action_extensions", "id", pkg);
+        int origExtId = res.getIdentifier("action_origin_toolbar_extensions", "id", pkg);
+        if (extId == 0 && origExtId == 0) return items;
+        java.util.Iterator<MenuItem> itClean = items.iterator();
+        while (itClean.hasNext()) {
+            MenuItem mi = itClean.next();
+            if (mi == null) { itClean.remove(); continue; }
+            int id = mi.getItemId();
+            if ((extId != 0 && id == extId) || (origExtId != 0 && id == origExtId)) {
+                itClean.remove();
+            }
+        }
+        return items;
+    }
+
     @SuppressWarnings("unchecked")
     public static List<MenuItem> replaceCompactAiButton(List<MenuItem> items) {
         Object model = sCustomizeMenuModelTL.get();
@@ -3920,23 +3981,27 @@ public final class SBrowserXHooks {
             String pkg = ctx.getPackageName();
             android.content.res.Resources res = ctx.getResources();
             int aiId = res.getIdentifier("action_browsing_assist", "id", pkg);
-            if (aiId == 0) return items;
 
             int aiIdx = -1;
-            for (int i = 0; i < items.size(); i++) {
-                MenuItem mi = items.get(i);
-                if (mi != null && mi.getItemId() == aiId) {
-                    aiIdx = i;
-                    break;
+            if (aiId != 0) {
+                for (int i = 0; i < items.size(); i++) {
+                    MenuItem mi = items.get(i);
+                    if (mi != null && mi.getItemId() == aiId) {
+                        aiIdx = i;
+                        break;
+                    }
                 }
             }
-            if (aiIdx < 0) return items;
+
+            List<MenuItem> copy = new ArrayList<>(items);
+            if (aiIdx < 0) {
+                return stripCompactExtensionButtons(copy, res, pkg);
+            }
 
             String choice = SBrowserXPrefs.getCompactAiButton(ctx);
-            List<MenuItem> copy = new ArrayList<>(items);
             if (SBrowserXPrefs.COMPACT_BTN_HIDE.equals(choice)) {
                 copy.remove(aiIdx);
-                return copy;
+                return stripCompactExtensionButtons(copy, res, pkg);
             }
 
             String targetResName;
@@ -3950,14 +4015,14 @@ public final class SBrowserXHooks {
             int targetId = res.getIdentifier(targetResName, "id", pkg);
             if (targetId == 0 || model == null) {
                 copy.remove(aiIdx);
-                return copy;
+                return stripCompactExtensionButtons(copy, res, pkg);
             }
 
             // Avoid duplicate if already present in toolbar
             for (MenuItem mi : copy) {
                 if (mi != null && mi.getItemId() == targetId) {
                     copy.remove(aiIdx);
-                    return copy;
+                    return stripCompactExtensionButtons(copy, res, pkg);
                 }
             }
 
@@ -3971,29 +4036,78 @@ public final class SBrowserXHooks {
             } else {
                 copy.remove(aiIdx);
             }
-            // Strip any dynamic extension / add-ons button from Compact bar so no 40dp phantom gap ever appears between Tabs and More
-            int extId = res.getIdentifier("action_extensions", "id", pkg);
-            int origExtId = res.getIdentifier("action_origin_toolbar_extensions", "id", pkg);
-            int tabsId = res.getIdentifier("action_tabs", "id", pkg);
-            int moreId = res.getIdentifier("action_more", "id", pkg);
-            java.util.Iterator<MenuItem> itClean = copy.iterator();
-            while (itClean.hasNext()) {
-                MenuItem mi = itClean.next();
-                if (mi == null) { itClean.remove(); continue; }
-                int id = mi.getItemId();
-                if ((extId != 0 && id == extId) || (origExtId != 0 && id == origExtId)) {
-                    itClean.remove();
-                } else if (id != tabsId && id != moreId && id != targetId && id != aiId) {
-                    // Only keep known native toolbar items on right side of Compact pill
-                    if (mi.getIntent() != null || mi.getGroupId() == 0) {
-                        itClean.remove();
-                    }
-                }
-            }
-            return copy;
+            // Only strip dynamic extension / add-ons buttons from Compact bar so user-chosen native toolbar buttons are preserved.
+            return stripCompactExtensionButtons(copy, res, pkg);
         } catch (Throwable t) {
             Log.w(TAG, "replaceCompactAiButton failed", t);
             return items;
+        }
+    }
+
+    // --- Issue #81: CustomizeToolsMenuAdapter drag-save diagnostics & clearView fallback ---
+
+    public static void onCustomizeToolsMovedItem(Object adapter, int fromPos, int toPos) {
+        try {
+            Log.i(TAG, "[CustomizeTools] onMovedItem from=" + fromPos + " to=" + toPos);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void onCustomizeToolsSelectedChanged(Object adapter, int actionState) {
+        if (adapter == null) return;
+        try {
+            Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
+            fMoved.setAccessible(true);
+            boolean moved = fMoved.getBoolean(adapter);
+            Log.i(TAG, "[CustomizeTools] onSelectedChanged state=" + actionState + " moved=" + moved);
+        } catch (Throwable t) {
+            Log.w(TAG, "[CustomizeTools] onSelectedChanged log failed", t);
+        }
+    }
+
+    public static void onCustomizeToolsSave(Object adapter) {
+        if (adapter == null) return;
+        try {
+            Field fList = adapter.getClass().getDeclaredField("mAvailableItems");
+            fList.setAccessible(true);
+            Object listObj = fList.get(adapter);
+            StringBuilder sb = new StringBuilder();
+            int size = 0;
+            if (listObj instanceof java.util.List) {
+                java.util.List<?> list = (java.util.List<?>) listObj;
+                size = list.size();
+                int lim = Math.min(size, 6);
+                for (int i = 0; i < lim; i++) {
+                    Object item = list.get(i);
+                    if (i > 0) sb.append(", ");
+                    if (item instanceof MenuItem) {
+                        sb.append(((MenuItem) item).getTitle());
+                    } else {
+                        sb.append(item);
+                    }
+                }
+            }
+            Log.i(TAG, "[CustomizeTools] saveToolsMenu size=" + size + " head=[" + sb + "]");
+        } catch (Throwable t) {
+            Log.w(TAG, "[CustomizeTools] saveToolsMenu log failed", t);
+        }
+    }
+
+    public static void onCustomizeToolsClearView(Object adapter, Object viewHolder) {
+        if (adapter == null) return;
+        try {
+            Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
+            fMoved.setAccessible(true);
+            boolean moved = fMoved.getBoolean(adapter);
+            Log.i(TAG, "[CustomizeTools] clearView moved=" + moved);
+            if (moved) {
+                fMoved.setBoolean(adapter, false);
+                Method mSave = adapter.getClass().getDeclaredMethod("saveToolsMenu");
+                mSave.setAccessible(true);
+                mSave.invoke(adapter);
+                Log.i(TAG, "[CustomizeTools] clearView forced saveToolsMenu()");
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "[CustomizeTools] clearView fallback save failed", t);
         }
     }
 
@@ -8151,7 +8265,9 @@ public final class SBrowserXHooks {
                     || low.contains("shield") || low.contains("protect") || low.contains("security")
                     || low.contains("privacy") || low.contains("favicon") || low.contains("badge")
                     || low.contains("logo") || low.contains("dot")
-                    || low.contains("extension_icon") || low.contains("extension_button");
+                    || low.contains("extension_icon") || low.contains("extension_button")
+                    || low.contains("search_icon") || low.contains("engine_icon")
+                    || low.contains("search_engine_icon") || low.contains("drag_grab_handle");
         } catch (Throwable ignored) {
             return false;
         }
@@ -9228,21 +9344,38 @@ public final class SBrowserXHooks {
                 android.widget.ImageView iv = (android.widget.ImageView) node;
                 Object applied = node.getTag(TAG_MY_TINT_KEY);
                 if (!tintKey.equals(applied)) {
+                    if (isSemanticColoredBarIcon(iv, iv.getContext())) {
+                        return;
+                    }
                     boolean shouldTint = false;
                     android.content.res.ColorStateList tl = iv.getImageTintList();
                     if (tl != null && isOneUiBlueColor(tl.getDefaultColor())) {
                         shouldTint = true;
-                    } else if (!isSemanticColoredBarIcon(iv, iv.getContext())) {
+                    } else {
                         // Top toolbar / floating search magnifying glass / back / info icons in top 110dp
+                        // Skip rows inside RecyclerView / AbsListView so scrolling never permanently tints list/favicon icons.
                         try {
-                            float d = iv.getResources().getDisplayMetrics().density;
-                            int w = iv.getWidth();
-                            int h = iv.getHeight();
-                            if (w > 0 && h > 0 && w <= Math.round(56f * d) && h <= Math.round(56f * d)) {
-                                int[] loc = new int[2];
-                                iv.getLocationInWindow(loc);
-                                if (loc[1] >= 0 && loc[1] <= Math.round(110f * d) && isMonochromeDrawable(iv.getDrawable())) {
-                                    shouldTint = true;
+                            boolean insideScrollList = false;
+                            android.view.ViewParent vp = iv.getParent();
+                            while (vp != null) {
+                                String pn = vp.getClass().getName();
+                                if (vp instanceof android.widget.AbsListView
+                                        || pn.contains("RecyclerView")) {
+                                    insideScrollList = true;
+                                    break;
+                                }
+                                vp = vp.getParent();
+                            }
+                            if (!insideScrollList) {
+                                float d = iv.getResources().getDisplayMetrics().density;
+                                int w = iv.getWidth();
+                                int h = iv.getHeight();
+                                if (w > 0 && h > 0 && w <= Math.round(56f * d) && h <= Math.round(56f * d)) {
+                                    int[] loc = new int[2];
+                                    iv.getLocationInWindow(loc);
+                                    if (loc[1] >= 0 && loc[1] <= Math.round(110f * d) && isMonochromeDrawable(iv.getDrawable())) {
+                                        shouldTint = true;
+                                    }
                                 }
                             }
                         } catch (Throwable ignored) {}
