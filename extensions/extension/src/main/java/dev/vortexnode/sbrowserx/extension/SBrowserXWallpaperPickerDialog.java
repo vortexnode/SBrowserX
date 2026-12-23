@@ -139,7 +139,7 @@ public final class SBrowserXWallpaperPickerDialog {
             FrameLayout header = new FrameLayout(mContext);
             LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            headerLp.setMargins(dp(20), dp(14), dp(20), dp(8));
+            headerLp.setMargins(dp(20), dp(2), dp(20), dp(2));
             header.setLayoutParams(headerLp);
 
             TextView titleView = new TextView(mContext);
@@ -225,7 +225,9 @@ public final class SBrowserXWallpaperPickerDialog {
             dlLp.setMargins(0, 0, dp(22), 0);
             actions.addView(mDownloadBtn, dlLp);
 
-            mApplyBtn = createIconCircleButton(dp(56), 0xFF0381FE, 0, createCheckIcon());
+            int applyAccent = SBrowserXHooks.getUiAccentColor(mContext);
+            if (applyAccent == 0) applyAccent = 0xFF0381FE;
+            mApplyBtn = createIconCircleButton(dp(56), applyAccent, 0, createCheckIcon());
             mApplyBtn.setOnClickListener(v -> onApplyClicked());
             mApplyBtn.setVisibility(View.INVISIBLE);
             LinearLayout.LayoutParams applyLp = new LinearLayout.LayoutParams(dp(56), dp(56));
@@ -275,7 +277,7 @@ public final class SBrowserXWallpaperPickerDialog {
             hsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             hsv.setFillViewport(true);
             hsv.setClipToPadding(false);
-            hsv.setPadding(dp(16), dp(2), dp(16), dp(8));
+            hsv.setPadding(dp(16), dp(2), dp(16), dp(4));
 
             LinearLayout row = new LinearLayout(mContext);
             row.setOrientation(LinearLayout.HORIZONTAL);

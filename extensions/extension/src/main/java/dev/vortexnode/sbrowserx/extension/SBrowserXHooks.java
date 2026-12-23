@@ -664,7 +664,7 @@ public final class SBrowserXHooks {
             if (win != null) {
                 syncStatusBarIconAppearance(win, darkIcons);
             }
-            if (sStartPageBackdropActive && isCompactLayoutActive()) {
+            if (sStartPageBackdropActive) {
                 applyStartPageSystemBarViews(act, true, darkIcons);
             }
         } catch (Throwable ignored) {}
