@@ -72,6 +72,7 @@ public final class SBrowserXStartPageServer {
 
     private static final int SEEN_STORIES_MAX = 500;
     private static volatile boolean sCheckedOnLaunch = false;
+    private static volatile int sLastLaunchActivityId = 0;
 
     private static volatile boolean sStarted = false;
     private static volatile boolean sExplicitlyStopped = false;
@@ -1728,6 +1729,7 @@ public final class SBrowserXStartPageServer {
             SBrowserXPrefs.setStartPageOnlineWallpaperDate(ctx, today);
             SBrowserXPrefs.setStartPageOnlineWallpaperLastTs(ctx, now);
             notifyStartPageWallpaperUpdated(ctx);
+            Log.i(TAG, "Online wallpaper updated: source=" + chosen.source + " key=" + chosen.storyKey);
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "fetchNextOnlineWallpaper failed", t);
@@ -2117,6 +2119,16 @@ public final class SBrowserXStartPageServer {
             Log.w(TAG, "saveBingWallpaperToGallery failed", t);
             return false;
         }
+    }
+
+    public static void onBrowserActivityResume(Context ctx) {
+        if (ctx == null) return;
+        int id = System.identityHashCode(ctx);
+        if (sLastLaunchActivityId != 0 && sLastLaunchActivityId != id) {
+            sCheckedOnLaunch = false;
+        }
+        sLastLaunchActivityId = id;
+        triggerOnlineWallpaperCheckAsync(ctx);
     }
 
     public static void triggerOnlineWallpaperCheckAsync(Context ctx) {

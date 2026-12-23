@@ -272,12 +272,13 @@ public final class SBrowserXWallpaperPickerDialog {
             HorizontalScrollView hsv = new HorizontalScrollView(mContext);
             hsv.setHorizontalScrollBarEnabled(false);
             hsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            hsv.setFillViewport(true);
             hsv.setClipToPadding(false);
             hsv.setPadding(dp(16), dp(2), dp(16), dp(8));
 
             LinearLayout row = new LinearLayout(mContext);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setGravity(Gravity.CENTER);
 
             boolean ru = "ru".equalsIgnoreCase(SBrowserXStrings.getAppLang());
             boolean uk = "uk".equalsIgnoreCase(SBrowserXStrings.getAppLang());

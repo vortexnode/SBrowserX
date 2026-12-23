@@ -117,7 +117,9 @@ public final class SBrowserXStartPageSettingsActivity extends Activity {
                 ? View.VISIBLE : View.GONE);
         addRow(wpCard,
                 SBrowserXStrings.get("sp_change_online_wp"),
-                SBrowserXStrings.get("sp_wp_gallery_sum"),
+                ruUi ? "Просмотр и выбор обоев Bing, Spotlight и NASA"
+                        : (ukUi ? "Перегляд і вибір шпалер Bing, Spotlight та NASA"
+                        : "Browse and pick Bing, Spotlight & NASA wallpapers"),
                 textPrimary, textSecondary, onlineWpDot, v -> {
                     SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_ONLINE_WP_GALLERY);
                     onlineWpDot.setVisibility(View.GONE);

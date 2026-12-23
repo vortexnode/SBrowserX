@@ -158,8 +158,9 @@ public final class SBrowserXHooks {
             SBrowserXStrings.updateUiContext(activity);
             syncDarkSplashAndWindowBackground(activity);
             applyCompactSystemBarPolish(activity);
-        consumePendingHomepageNavigation(activity);
+            consumePendingHomepageNavigation(activity);
             ensureTerraceAutofillEnabled(activity);
+            SBrowserXStartPageServer.onBrowserActivityResume(activity);
             View decor = activity.getWindow() != null ? activity.getWindow().getDecorView() : null;
             if (decor != null) {
                 SBrowserXLogManager.installCrashHandler(activity);
