@@ -7241,7 +7241,7 @@ public final class SBrowserXHooks {
                             pref.getClass().getMethod("setVisibilityOfImageView", boolean.class).invoke(pref, true);
                             pref.getClass().getMethod("setTintOfImageView", boolean.class).invoke(pref, true);
                             pref.getClass().getMethod("setQuickAccessImageView", boolean.class).invoke(pref, true);
-                            if (hpCtx != null && isMaterialYouAccentEnabled(hpCtx)) {
+                            if (hpCtx != null && SBrowserXPrefs.isMaterialYouAccentEnabled(hpCtx)) {
                                 int accent = getUiAccentColor(hpCtx);
                                 try {
                                     Field fImg = pref.getClass().getDeclaredField("mImageView");
