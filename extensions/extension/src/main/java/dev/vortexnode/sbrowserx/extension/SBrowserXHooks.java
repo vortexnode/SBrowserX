@@ -670,6 +670,20 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {}
     }
 
+    public static void refreshStartPageBackdropIfActive() {
+        try {
+            if (!sStartPageBackdropActive) return;
+            sCachedBackdropKey = null;
+            Activity act = sMainActivityRef.get();
+            if (act == null || act.isFinishing() || act.isDestroyed()) return;
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                syncStartPageWindowBackdrop(true);
+            } else {
+                act.runOnUiThread(() -> syncStartPageWindowBackdrop(true));
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static void ensureCompactStartPageNavBar() {
         try {
             if (!isCompactLayoutActive()) return;

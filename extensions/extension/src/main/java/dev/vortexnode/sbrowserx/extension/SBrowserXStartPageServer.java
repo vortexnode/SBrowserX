@@ -1662,6 +1662,7 @@ public final class SBrowserXStartPageServer {
         try {
             SBrowserXPrefs.bumpStartPageWallpaperVersion(ctx);
             SBrowserXNativeStartPageView.invalidateWallpaperBitmapCache();
+            SBrowserXHooks.refreshStartPageBackdropIfActive();
             SBrowserXNativeStartPageView.refreshAllAttachedViews();
         } catch (Throwable ignored) {}
     }
@@ -1698,17 +1699,39 @@ public final class SBrowserXStartPageServer {
             if (ONLINE_SRC_MIX.equals(source)) {
                 String[] order = new String[] { ONLINE_SRC_BING, ONLINE_SRC_SPOTLIGHT, ONLINE_SRC_NASA };
                 int cursor = SBrowserXPrefs.getStartPageOnlineWallpaperMixCursor(ctx) % order.length;
-                for (int step = 0; step < order.length; step++) {
-                    int idx = (cursor + step) % order.length;
-                    BingWallpaperEntry cand = pickFreshestUnseen(ctx, order[idx], lastStory, seenSet, advanceIndex);
-                    if (cand != null) {
-                        chosen = cand;
-                        SBrowserXPrefs.setStartPageOnlineWallpaperMixCursor(ctx, (idx + 1) % order.length);
-                        break;
+                String todayCompact = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+                // Cache fetched lists so Pass 1 and Pass 2 never hit the network twice
+                java.util.List<BingWallpaperEntry>[] cachedLists = new java.util.List[order.length];
+                // Pass 1: prioritize any unseen wallpaper published today (starting from mixCursor)
+                if (advanceIndex) {
+                    for (int step = 0; step < order.length; step++) {
+                        int idx = (cursor + step) % order.length;
+                        cachedLists[idx] = fetchCandidatesForSource(ctx, order[idx]);
+                        BingWallpaperEntry todayCand = pickFromList(cachedLists[idx], lastStory, seenSet, true, todayCompact);
+                        if (todayCand != null) {
+                            chosen = todayCand;
+                            SBrowserXPrefs.setStartPageOnlineWallpaperMixCursor(ctx, (idx + 1) % order.length);
+                            break;
+                        }
+                    }
+                }
+                // Pass 2: normal Mix cycle (Bing -> Spotlight -> NASA), picking freshest unseen
+                if (chosen == null) {
+                    for (int step = 0; step < order.length; step++) {
+                        int idx = (cursor + step) % order.length;
+                        if (cachedLists[idx] == null) {
+                            cachedLists[idx] = fetchCandidatesForSource(ctx, order[idx]);
+                        }
+                        BingWallpaperEntry cand = pickFromList(cachedLists[idx], lastStory, seenSet, advanceIndex, null);
+                        if (cand != null) {
+                            chosen = cand;
+                            SBrowserXPrefs.setStartPageOnlineWallpaperMixCursor(ctx, (idx + 1) % order.length);
+                            break;
+                        }
                     }
                 }
             } else {
-                chosen = pickFreshestUnseen(ctx, source, lastStory, seenSet, advanceIndex);
+                chosen = pickFromList(fetchCandidatesForSource(ctx, source), lastStory, seenSet, advanceIndex, null);
             }
 
             if (chosen == null) {
@@ -1737,21 +1760,26 @@ public final class SBrowserXStartPageServer {
         }
     }
 
-    private static BingWallpaperEntry pickFreshestUnseen(Context ctx, String source,
-                                                       String lastStory,
-                                                       java.util.LinkedHashSet<String> seenSet,
-                                                       boolean skipSeen) {
-        java.util.List<BingWallpaperEntry> candidates;
+    private static java.util.List<BingWallpaperEntry> fetchCandidatesForSource(Context ctx, String source) {
         if (ONLINE_SRC_SPOTLIGHT.equals(source)) {
-            candidates = fetchSpotlightEntries(20);
-        } else if (ONLINE_SRC_NASA.equals(source)) {
-            candidates = fetchNasaEntries(20);
-        } else {
-            // Fresh-first: idx=0 only, sorted newest startdate DESC
-            candidates = fetchBingEntriesSorted(ctx, 16, false);
+            return fetchSpotlightEntries(20);
         }
+        if (ONLINE_SRC_NASA.equals(source)) {
+            return fetchNasaEntries(20);
+        }
+        // Fresh-first: idx=0 only, sorted newest startdate DESC
+        return fetchBingEntriesSorted(ctx, 16, false);
+    }
+
+    private static BingWallpaperEntry pickFromList(java.util.List<BingWallpaperEntry> candidates,
+                                                   String lastStory,
+                                                   java.util.LinkedHashSet<String> seenSet,
+                                                   boolean skipSeen,
+                                                   String requireSortKey) {
+        if (candidates == null) return null;
         for (BingWallpaperEntry e : candidates) {
             if (e == null || e.storyKey == null || e.storyKey.isEmpty()) continue;
+            if (requireSortKey != null && !requireSortKey.equals(e.sortKey)) continue;
             if (!skipSeen) return e;
             if (!e.storyKey.equals(lastStory) && !seenSet.contains(e.storyKey)) {
                 return e;

@@ -277,7 +277,7 @@ public final class SBrowserXWallpaperPickerDialog {
             hsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             hsv.setFillViewport(true);
             hsv.setClipToPadding(false);
-            hsv.setPadding(dp(16), dp(2), dp(16), dp(4));
+            hsv.setPadding(dp(16), dp(12), dp(16), dp(4));
 
             LinearLayout row = new LinearLayout(mContext);
             row.setOrientation(LinearLayout.HORIZONTAL);
