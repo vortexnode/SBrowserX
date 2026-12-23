@@ -1842,7 +1842,12 @@ public final class SBrowserXHooks {
         return isCompactLayoutActive();
     }
 
+    private static volatile WeakReference<Object> sActiveNativePageBlur = new WeakReference<>(null);
+
     public static boolean isNativePageBlurAllowed(Object nativePageToolbarBlur) {
+        if (nativePageToolbarBlur != null) {
+            sActiveNativePageBlur = new WeakReference<>(nativePageToolbarBlur);
+        }
         if (isCompactLayoutActive()) return false;
         try {
             if (nativePageToolbarBlur != null) {
@@ -1856,6 +1861,15 @@ public final class SBrowserXHooks {
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    public static void requestNativePageBlurUpdate() {
+        try {
+            if (isCompactLayoutActive()) return;
+            Object blur = sActiveNativePageBlur.get();
+            if (blur == null) return;
+            blur.getClass().getMethod("updateBlurIfNeeded").invoke(blur);
+        } catch (Throwable ignored) {}
     }
 
     public static int adjustMaxTabCount(int stockMax) {
