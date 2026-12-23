@@ -100,27 +100,6 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
 
             setAndroidLabel(application, newAppName)
             rewriteAppLabels(root, newAppName)
-
-            if (SBrowserPackageRenameTarget.selectedIcon == ICON_ONEGLASS) {
-                application.setAttributeNS(ANDROID_NS, "android:icon", "@drawable/internet_foreground")
-                if (application.hasAttributeNS(ANDROID_NS, "roundIcon") || application.hasAttribute("android:roundIcon")) {
-                    application.setAttributeNS(ANDROID_NS, "android:roundIcon", "@drawable/internet_foreground")
-                }
-                for (tag in listOf("activity", "activity-alias")) {
-                    val nodes = application.getElementsByTagName(tag)
-                    for (i in 0 until nodes.length) {
-                        val el = nodes.item(i) as? Element ?: continue
-                        val ic = el.getAttributeNS(ANDROID_NS, "icon").ifEmpty { el.getAttribute("android:icon") }
-                        if (ic.contains("sbrowser_icon") || ic.contains("sbrowser_beta_icon")) {
-                            el.setAttributeNS(ANDROID_NS, "android:icon", "@drawable/internet_foreground")
-                        }
-                        val ric = el.getAttributeNS(ANDROID_NS, "roundIcon").ifEmpty { el.getAttribute("android:roundIcon") }
-                        if (ric.contains("sbrowser_icon") || ric.contains("sbrowser_beta_icon")) {
-                            el.setAttributeNS(ANDROID_NS, "android:roundIcon", "@drawable/internet_foreground")
-                        }
-                    }
-                }
-            }
         }
 
         // Also update app_name & app_name_internet in res/values*/strings.xml so Share sheet,
@@ -232,30 +211,6 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                     if (targetFile.exists()) {
                         iconClassLoader.getResourceAsStream("$iconDir/drawable-$density/$fileName")?.use { input ->
                             targetFile.outputStream().use { output -> input.copyTo(output) }
-                        }
-                    }
-                }
-            }
-            if (selectedIcon == ICON_ONEGLASS) {
-                // Convert <adaptive-icon> XMLs to plain <bitmap> referencing @drawable/internet_foreground
-                // without deleting any file from resources.arsc, so Android renders the transparent PNG/WebP
-                // directly over the wallpaper at 100% scale with no black adaptive mask.
-                for (mipmapXmlPath in listOf(
-                    "res/mipmap-anydpi-v26/sbrowser_icon.xml",
-                    "res/mipmap-anydpi/sbrowser_icon.xml",
-                    "res/mipmap-anydpi-v26/sbrowser_beta_icon.xml",
-                    "res/mipmap-anydpi/sbrowser_beta_icon.xml",
-                )) {
-                    val xmlFile = get(mipmapXmlPath)
-                    if (xmlFile.exists()) {
-                        document(mipmapXmlPath).use { doc ->
-                            val root = doc.documentElement
-                            if (root != null) {
-                                val bitmapEl = doc.createElement("bitmap")
-                                bitmapEl.setAttribute("xmlns:android", ANDROID_NS)
-                                bitmapEl.setAttributeNS(ANDROID_NS, "android:src", "@drawable/internet_foreground")
-                                doc.replaceChild(bitmapEl, root)
-                            }
                         }
                     }
                 }
