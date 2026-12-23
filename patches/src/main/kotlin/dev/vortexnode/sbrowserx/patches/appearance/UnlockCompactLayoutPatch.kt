@@ -541,5 +541,34 @@ val unlockCompactLayoutPatch = bytecodePatch(
                 invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onCustomizeToolsClearView(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent(),
         )
+
+        // 21. Temporary diagnostic: trace who calls RecyclerView.requestLayout() while ItemTouchHelper drag is active
+        findMethodOrThrow(
+            classType = "Landroidx/recyclerview/widget/RecyclerView;",
+            methodName = "requestLayout",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        ).addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->traceRecyclerViewRequestLayout(Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 22. Fix monochrome Translate icon inheriting More Menu Material You tint in CustomizeToolsMenuAdapter
+        val bindMethod = findMethodOrThrow(
+            classType = toolsAdapterClass,
+            methodName = "onBindViewHolder",
+            parameterTypes = listOf("Landroidx/recyclerview/widget/p1;", "I"),
+            returnType = "V",
+        )
+        val bindInsns = bindMethod.implementation?.instructions
+            ?: error("Missing instructions in CustomizeToolsMenuAdapter.onBindViewHolder")
+        bindMethod.addInstructions(
+            bindInsns.count() - 1,
+            """
+                invoke-static {p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->fixCustomizeToolsExtensionIcon(Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
     }
 }

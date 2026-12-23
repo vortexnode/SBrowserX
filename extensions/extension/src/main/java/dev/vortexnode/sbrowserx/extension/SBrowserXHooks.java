@@ -4047,6 +4047,59 @@ public final class SBrowserXHooks {
     // --- Issue #81: CustomizeToolsMenuAdapter & EditSearchEngineAdapter drag-save & layout-lock ---
 
     private static volatile boolean sIsItemDragActive = false;
+    private static volatile int sDragReqLayoutLogs = 0;
+
+    public static void traceRecyclerViewRequestLayout(Object rv) {
+        if (!sIsItemDragActive || sDragReqLayoutLogs >= 6 || !(rv instanceof View)) return;
+        sDragReqLayoutLogs++;
+        try {
+            View v = (View) rv;
+            String idName = "";
+            if (v.getId() != View.NO_ID) {
+                try {
+                    idName = v.getResources().getResourceEntryName(v.getId());
+                } catch (Throwable ignored) {}
+            }
+            Log.w(TAG, "[CustomizeTools:RV] requestLayout() #" + sDragReqLayoutLogs
+                    + " id=" + idName + "\n" + Log.getStackTraceString(new Throwable("rv.requestLayout")));
+        } catch (Throwable ignored) {}
+    }
+
+    public static void fixCustomizeToolsExtensionIcon(Object viewHolder) {
+        if (viewHolder == null) return;
+        try {
+            Field fIcon = viewHolder.getClass().getDeclaredField("mIcon");
+            fIcon.setAccessible(true);
+            Object iconObj = fIcon.get(viewHolder);
+            if (!(iconObj instanceof ImageView)) return;
+            ImageView iv = (ImageView) iconObj;
+            android.graphics.drawable.Drawable d = iv.getDrawable();
+            if (d == null || !isMonochromeDrawable(d)) return;
+            Context ctx = iv.getContext();
+            int targetColor;
+            int resId = ctx.getResources().getIdentifier(
+                    "customize_toolbar_tools_item_icon_color", "color", ctx.getPackageName());
+            if (resId != 0) {
+                targetColor = ctx.getColor(resId);
+            } else {
+                targetColor = isBrowserNightMode(ctx) ? 0xFFE9E9EC : 0xFF252528;
+            }
+            // Clear any ColorFilter/TintList inherited from More Menu without mutating shared Drawable state.
+            iv.setImageTintList(null);
+            iv.clearColorFilter();
+            if (d instanceof android.graphics.drawable.BitmapDrawable) {
+                android.graphics.Bitmap bmp = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
+                if (bmp != null && !bmp.isRecycled()) {
+                    android.graphics.drawable.BitmapDrawable copy =
+                            new android.graphics.drawable.BitmapDrawable(ctx.getResources(), bmp);
+                    copy.setColorFilter(targetColor, android.graphics.PorterDuff.Mode.SRC_IN);
+                    iv.setImageDrawable(copy);
+                    return;
+                }
+            }
+            iv.setColorFilter(targetColor, android.graphics.PorterDuff.Mode.SRC_IN);
+        } catch (Throwable ignored) {}
+    }
 
     public static void onCustomizeToolsMovedItem(Object adapter, int fromPos, int toPos) {
         try {
@@ -4059,6 +4112,9 @@ public final class SBrowserXHooks {
         if (adapter == null) return;
         try {
             sIsItemDragActive = (actionState != 0);
+            if (actionState != 0) {
+                sDragReqLayoutLogs = 0;
+            }
             Field fMoved = adapter.getClass().getDeclaredField("mIsItemMoved");
             fMoved.setAccessible(true);
             boolean moved = fMoved.getBoolean(adapter);
@@ -4118,16 +4174,8 @@ public final class SBrowserXHooks {
             fMoved.setAccessible(true);
             boolean moved = fMoved.getBoolean(adapter);
             Log.i(TAG, "[CustomizeTools:" + name + "] clearView moved=" + moved);
-            if (moved) {
-                fMoved.setBoolean(adapter, false);
-                String saveMethod = name.contains("EditSearchEngine") ? "markDirty" : "saveToolsMenu";
-                Method mSave = adapter.getClass().getDeclaredMethod(saveMethod);
-                mSave.setAccessible(true);
-                mSave.invoke(adapter);
-                Log.i(TAG, "[CustomizeTools:" + name + "] clearView forced " + saveMethod + "()");
-            }
         } catch (Throwable t) {
-            Log.w(TAG, "[CustomizeTools] clearView fallback save failed", t);
+            Log.w(TAG, "[CustomizeTools] clearView log failed", t);
         }
     }
 
