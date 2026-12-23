@@ -215,43 +215,52 @@ internal val changePackageAndAppNameResourcePatch = resourcePatch(
                     }
                 }
             }
-            if (selectedIcon == ICON_ONEGLASS && resDir.exists() && resDir.isDirectory) {
+            if (selectedIcon == ICON_ONEGLASS) {
+                // Directly point <adaptive-icon><background> to @android:color/transparent via Morphe's
+                // document() API so the stock blue/purple internet_background never shows through the
+                // translucent OneGlass foreground (even if internet_background was not yet extracted or
+                // uses a different filename / AAPT2 shortened path).
+                for (mipmapXmlPath in listOf(
+                    "res/mipmap-anydpi-v26/sbrowser_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_icon.xml",
+                    "res/mipmap-anydpi-v26/sbrowser_beta_icon.xml",
+                    "res/mipmap-anydpi/sbrowser_beta_icon.xml",
+                )) {
+                    val xmlFile = get(mipmapXmlPath)
+                    if (xmlFile.exists()) {
+                        document(mipmapXmlPath).use { doc ->
+                            val bgNodes = doc.getElementsByTagName("background")
+                            for (i in 0 until bgNodes.length) {
+                                val bgEl = bgNodes.item(i) as? Element ?: continue
+                                while (bgEl.hasChildNodes()) {
+                                    bgEl.removeChild(bgEl.firstChild)
+                                }
+                                bgEl.setAttributeNS(ANDROID_NS, "android:drawable", "@android:color/transparent")
+                            }
+                        }
+                    }
+                }
                 val transparentShape = """<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="#00000000" />
 </shape>
 """.trimIndent()
-                resDir.listFiles()?.forEach { dir ->
-                    if (dir.isDirectory && (dir.name.startsWith("drawable") || dir.name.startsWith("mipmap"))) {
-                        val bgXml = java.io.File(dir, "internet_background.xml")
-                        if (bgXml.exists()) {
-                            bgXml.writeText(transparentShape, Charsets.UTF_8)
-                        }
-                        val bgWebp = java.io.File(dir, "internet_background.webp")
-                        if (bgWebp.exists()) {
-                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.webp")?.use { input ->
-                                bgWebp.outputStream().use { output -> input.copyTo(output) }
-                            }
-                        }
-                        val bgPng = java.io.File(dir, "internet_background.png")
-                        if (bgPng.exists()) {
-                            iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.png")?.use { input ->
-                                bgPng.outputStream().use { output -> input.copyTo(output) }
-                            }
+                val bgDirs = listOf("drawable", "drawable-mdpi", "drawable-hdpi", "drawable-xhdpi", "drawable-xxhdpi", "drawable-xxxhdpi")
+                for (dirName in bgDirs) {
+                    val bgXml = get("res/$dirName/internet_background.xml")
+                    if (bgXml.exists()) {
+                        bgXml.writeText(transparentShape, Charsets.UTF_8)
+                    }
+                    val bgWebp = get("res/$dirName/internet_background.webp")
+                    if (bgWebp.exists()) {
+                        iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.webp")?.use { input ->
+                            bgWebp.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
-                    if (dir.isDirectory && (dir.name == "values" || dir.name.startsWith("values-"))) {
-                        val colorsFile = java.io.File(dir, "colors.xml")
-                        if (colorsFile.exists() && colorsFile.isFile) {
-                            val content = colorsFile.readText(Charsets.UTF_8)
-                            if (content.contains("internet_background") || content.contains("ic_launcher_background")) {
-                                val updated = content
-                                    .replace(Regex("""(<color\s+name="internet_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
-                                    .replace(Regex("""(<color\s+name="ic_launcher_background[^"]*"[^>]*>)[^<]*(</color>)""")) { m -> m.groupValues[1] + "#00000000" + m.groupValues[2] }
-                                if (updated != content) {
-                                    colorsFile.writeText(updated, Charsets.UTF_8)
-                                }
-                            }
+                    val bgPng = get("res/$dirName/internet_background.png")
+                    if (bgPng.exists()) {
+                        iconClassLoader.getResourceAsStream("$iconDir/transparent_bg.png")?.use { input ->
+                            bgPng.outputStream().use { output -> input.copyTo(output) }
                         }
                     }
                 }
