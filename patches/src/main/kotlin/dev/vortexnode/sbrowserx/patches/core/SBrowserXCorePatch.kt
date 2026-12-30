@@ -41,6 +41,8 @@ private const val CUSTOM_SEARCH_ACTIVITY_CLASS =
     "dev.vortexnode.sbrowserx.extension.settings.SBrowserXCustomSearchActivity"
 private const val ABOUT_ACTIVITY_CLASS =
     "dev.vortexnode.sbrowserx.extension.settings.SBrowserXAboutActivity"
+private const val DOWNLOAD_OPEN_ACTIVITY_CLASS =
+    "dev.vortexnode.sbrowserx.extension.SBrowserXDownloadOpenActivity"
 private const val EXT_DL_DIALOG_ACTIVITY_CLASS =
     "dev.vortexnode.sbrowserx.extension.settings.SBrowserXExternalDownloaderDialogActivity"
 private const val TRANSPARENCY_DIALOG_ACTIVITY_CLASS =
@@ -155,6 +157,7 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
             ensureActivity(manifest, application, BOOKMARKS_BRIDGE_ACTIVITY_CLASS, "@android:style/Theme.Translucent.NoTitleBar")
             ensureActivity(manifest, application, CUSTOM_SEARCH_ACTIVITY_CLASS, "@android:style/Theme.DeviceDefault.NoActionBar")
             ensureActivity(manifest, application, ABOUT_ACTIVITY_CLASS, "@android:style/Theme.DeviceDefault.NoActionBar")
+            ensureTrampolineActivity(manifest, application, DOWNLOAD_OPEN_ACTIVITY_CLASS, "@android:style/Theme.Translucent.NoTitleBar")
         }
 
         val targetPkg = SBrowserPackageRenameTarget.packageName ?: manifestPkg
@@ -501,6 +504,27 @@ private fun ensureActivity(
     el.setAttributeNS(ANDROID_NS, "android:name", className)
     el.setAttributeNS(ANDROID_NS, "android:exported", "false")
     el.setAttributeNS(ANDROID_NS, "android:theme", theme)
+    application.appendChild(el)
+}
+
+private fun ensureTrampolineActivity(
+    manifest: org.w3c.dom.Document,
+    application: Element,
+    className: String,
+    theme: String,
+) {
+    val activities = application.getElementsByTagName("activity")
+    for (i in 0 until activities.length) {
+        val el = activities.item(i) as? Element ?: continue
+        if (el.getAttributeNS(ANDROID_NS, "name") == className) return
+    }
+    val el = manifest.createElement("activity")
+    el.setAttributeNS(ANDROID_NS, "android:name", className)
+    el.setAttributeNS(ANDROID_NS, "android:exported", "false")
+    el.setAttributeNS(ANDROID_NS, "android:theme", theme)
+    el.setAttributeNS(ANDROID_NS, "android:excludeFromRecents", "true")
+    el.setAttributeNS(ANDROID_NS, "android:noHistory", "true")
+    el.setAttributeNS(ANDROID_NS, "android:taskAffinity", "")
     application.appendChild(el)
 }
 
@@ -2679,6 +2703,51 @@ val sbrowserXCorePatch = bytecodePatch(
                 nop
             """.trimIndent(),
         )
+
+        // Fix Android 17 (SDK 37) BAL / notification trampoline block on completed download notification tap:
+        // Replace PendingIntent.getBroadcast(...) with PendingIntent.getActivity(...) via SBrowserXDownloadOpenActivity.
+        val buildSuccessNotif = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/download/DownloadNotificationBuilder;",
+            methodName = "buildSuccessNotification",
+            returnType = "I",
+        )
+        val dlNotifInsns = buildSuccessNotif.implementation!!.instructions.toList()
+        var dlNotifPatched = false
+        for (i in dlNotifInsns.indices) {
+            val insn = dlNotifInsns[i]
+            val mRef = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+            if (mRef.definingClass == "Landroid/app/PendingIntent;" && mRef.name == "getBroadcast") {
+                when (insn.opcode) {
+                    Opcode.INVOKE_STATIC -> {
+                        val reg = insn as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+                        buildSuccessNotif.replaceInstruction(
+                            i,
+                            "invoke-static {v${reg.registerC}, v${reg.registerD}, v${reg.registerE}, v${reg.registerF}}, " +
+                                "Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->buildDownloadSuccessPendingIntent(" +
+                                "Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;",
+                        )
+                        dlNotifPatched = true
+                        break
+                    }
+                    Opcode.INVOKE_STATIC_RANGE -> {
+                        val reg = insn as com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+                        val endReg = reg.startRegister + reg.registerCount - 1
+                        buildSuccessNotif.replaceInstruction(
+                            i,
+                            "invoke-static/range {v${reg.startRegister} .. v$endReg}, " +
+                                "Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->buildDownloadSuccessPendingIntent(" +
+                                "Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;",
+                        )
+                        dlNotifPatched = true
+                        break
+                    }
+                    else -> Unit
+                }
+            }
+        }
+        check(dlNotifPatched) {
+            "Failed to locate PendingIntent.getBroadcast in DownloadNotificationBuilder.buildSuccessNotification"
+        }
 
     }
 }

@@ -10538,6 +10538,32 @@ public final class SBrowserXHooks {
         return o == null ? null : o.toString();
     }
 
+    public static android.app.PendingIntent buildDownloadSuccessPendingIntent(
+            Context context, int requestCode, Intent originalIntent, int flags) {
+        if (context != null && originalIntent != null) {
+            try {
+                Intent activityIntent = new Intent(originalIntent);
+                activityIntent.setClassName(
+                        context.getPackageName(),
+                        "dev.vortexnode.sbrowserx.extension.SBrowserXDownloadOpenActivity");
+                activityIntent.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                android.util.Log.i(
+                        "SBrowserXDownloadOpen",
+                        "Built direct Activity PendingIntent for download notifId=" + requestCode);
+                return android.app.PendingIntent.getActivity(
+                        context, requestCode, activityIntent, flags);
+            } catch (Throwable t) {
+                android.util.Log.w(
+                        "SBrowserXDownloadOpen",
+                        "Fallback to getBroadcast for download notifId=" + requestCode, t);
+            }
+        }
+        return android.app.PendingIntent.getBroadcast(context, requestCode, originalIntent, flags);
+    }
+
     private static String loc20(String langRaw,
                                 String en, String ru, String uk, String de, String fr,
                                 String es, String it, String pt, String pl, String tr,
