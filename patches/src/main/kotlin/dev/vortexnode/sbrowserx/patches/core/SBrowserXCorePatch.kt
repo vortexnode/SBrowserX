@@ -2749,6 +2749,66 @@ val sbrowserXCorePatch = bytecodePatch(
             "Failed to locate PendingIntent.getBroadcast in DownloadNotificationBuilder.buildSuccessNotification"
         }
 
+        // Fix #83: Crash on Android 11-13 (API 30-33): NoSuchMethodError Stream.toList()
+        // Replace every invoke-interface java.util.stream.Stream.toList()Ljava/util/List;
+        // with SBrowserXHooks.streamToList(Stream) (Collectors.toList() backport, API 24+).
+        val streamToListTargets = mutableListOf<String>()
+        classDefForEach { classDef ->
+            if (classDef.type == "Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;") return@classDefForEach
+            val hasStreamToList = classDef.methods.any { m ->
+                m.implementation?.instructions?.any { insn ->
+                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+                    ref != null &&
+                        ref.definingClass == "Ljava/util/stream/Stream;" &&
+                        ref.name == "toList" &&
+                        ref.returnType == "Ljava/util/List;" &&
+                        ref.parameterTypes.isEmpty()
+                } == true
+            }
+            if (hasStreamToList) {
+                streamToListTargets.add(classDef.type)
+            }
+        }
+        var patchedStreamToList = 0
+        streamToListTargets.forEach { clsType ->
+            mutableClassDefBy(clsType).methods.forEach { method ->
+                val impl = method.implementation ?: return@forEach
+                val insns = impl.instructions.toList()
+                for (idx in insns.indices) {
+                    val insn = insns[idx]
+                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference ?: continue
+                    if (ref.definingClass == "Ljava/util/stream/Stream;" &&
+                        ref.name == "toList" &&
+                        ref.returnType == "Ljava/util/List;" &&
+                        ref.parameterTypes.isEmpty()
+                    ) {
+                        when (insn.opcode) {
+                            Opcode.INVOKE_INTERFACE -> {
+                                val reg = (insn as com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction).registerC
+                                method.replaceInstruction(
+                                    idx,
+                                    "invoke-static {v$reg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->streamToList(Ljava/util/stream/Stream;)Ljava/util/List;",
+                                )
+                                patchedStreamToList++
+                            }
+                            Opcode.INVOKE_INTERFACE_RANGE -> {
+                                val reg = (insn as com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction).startRegister
+                                method.replaceInstruction(
+                                    idx,
+                                    "invoke-static/range {v$reg .. v$reg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->streamToList(Ljava/util/stream/Stream;)Ljava/util/List;",
+                                )
+                                patchedStreamToList++
+                            }
+                            else -> Unit
+                        }
+                    }
+                }
+            }
+        }
+        check(patchedStreamToList > 0) {
+            "Failed to locate any Stream.toList() call for Android 11-13 compatibility fix (#83)"
+        }
+
     }
 }
 

@@ -2111,19 +2111,22 @@ public final class SBrowserXHooks {
                             || "save_recent_searches".equals(k)) {
                         continue;
                     }
-                    if ("empty_category_for_bottom_space".equals(k) || k.startsWith("empty_") || k.startsWith("filler")) {
-                        tailPrefs.add(p);
-                    } else if (p.getClass().getName().contains("PreferenceCategory")) {
+                    if (p.getClass().getName().contains("PreferenceCategory")) {
                         CharSequence ct = null;
                         try { ct = (CharSequence) prefCls.getMethod("getTitle").invoke(p); } catch (Throwable ignored) {}
-                        if (ct != null && ct.length() > 0 && enginePrefs.isEmpty()) {
-                            enginePrefs.add(p);
-                        } else if (ct != null && ct.length() > 0) {
+                        if (ct != null && ct.length() > 0) {
                             // Keep the main "Search engine" category header at index 0 above Google
-                            enginePrefs.add(0, p);
+                            // even though stock Samsung Internet sets its key to "empty_category_for_bottom_space" (#79)
+                            if (enginePrefs.isEmpty()) {
+                                enginePrefs.add(p);
+                            } else {
+                                enginePrefs.add(0, p);
+                            }
                         } else {
                             tailPrefs.add(p);
                         }
+                    } else if ("empty_category_for_bottom_space".equals(k) || k.startsWith("empty_") || k.startsWith("filler")) {
+                        tailPrefs.add(p);
                     } else {
                         enginePrefs.add(p);
                     }
@@ -10536,6 +10539,12 @@ public final class SBrowserXHooks {
 
     public static String coerceToString(Object o) {
         return o == null ? null : o.toString();
+    }
+
+    public static <T> java.util.List<T> streamToList(java.util.stream.Stream<T> stream) {
+        if (stream == null) return java.util.Collections.emptyList();
+        return java.util.Collections.unmodifiableList(
+                stream.collect(java.util.stream.Collectors.toList()));
     }
 
     public static android.app.PendingIntent buildDownloadSuccessPendingIntent(
