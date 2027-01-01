@@ -1843,6 +1843,19 @@ public final class SBrowserXHooks {
     }
 
     private static volatile WeakReference<Object> sActiveNativePageBlur = new WeakReference<>(null);
+    private static volatile WeakReference<Object> sActiveToolbarCompact = new WeakReference<>(null);
+
+    public static boolean shouldAllowCompactNativeBlur(Object toolbarCompact) {
+        if (toolbarCompact != null) {
+            sActiveToolbarCompact = new WeakReference<>(toolbarCompact);
+        }
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            return ctx == null || SBrowserXPrefs.isCompactBarBlurEnabled(ctx);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
 
     public static boolean isNativePageBlurAllowed(Object nativePageToolbarBlur) {
         if (nativePageToolbarBlur != null) {
@@ -1865,7 +1878,15 @@ public final class SBrowserXHooks {
 
     public static void requestNativePageBlurUpdate() {
         try {
-            if (isCompactLayoutActive()) return;
+            if (isCompactLayoutActive()) {
+                Object tc = sActiveToolbarCompact.get();
+                if (tc != null) {
+                    Method m = tc.getClass().getDeclaredMethod("applyBlurEffect");
+                    m.setAccessible(true);
+                    m.invoke(tc);
+                }
+                return;
+            }
             Object blur = sActiveNativePageBlur.get();
             if (blur == null) return;
             blur.getClass().getMethod("updateBlurIfNeeded").invoke(blur);
@@ -2801,33 +2822,6 @@ public final class SBrowserXHooks {
     public static void applyFloatingToolbarLayoutAndBackground(View toolbar) {
         if (toolbar == null) return;
         Context ctx = toolbar.getContext();
-        if (isCompactLayoutActive()) {
-            try {
-                if (ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx) && SBrowserXPrefs.isCompactBarBlurEnabled(ctx)) {
-                    boolean isEditCompact = false;
-                    try {
-                        Object loc = toolbar.getClass().getMethod("getLocationBar").invoke(toolbar);
-                        if (loc != null) isEditCompact = Boolean.TRUE.equals(loc.getClass().getMethod("isEditMode").invoke(loc));
-                    } catch (Throwable ignored) {}
-                    Object o = toolbar.getClass().getMethod("getOuterLayout").invoke(toolbar);
-                    if (o instanceof View) {
-                        View outerC = (View) o;
-                        if (isEditCompact) {
-                            clearSemBlurEffect(outerC);
-                        } else if (isOneUiWindowBlurHardwareSupported()) {
-                            boolean night = isBrowserNightMode(ctx);
-                            int pct = SBrowserXPrefs.getCompactBarTransparency(ctx);
-                            int alpha = clampByte(Math.round((100 - pct) * 2.55f * (night ? 0.68f : 0.78f)));
-                            int rgb = night ? (isAmoledBlackEnabled() ? 0x050608 : 0x1A1D26) : 0xF4F6FA;
-                            float cornerPx = floatingDp(ctx, 26f);
-                            applySemBlurInfo(outerC, 120, withAlpha(rgb, alpha), cornerPx);
-                            outerC.setClipToOutline(true);
-                        }
-                    }
-                }
-            } catch (Throwable ignored) {}
-            return;
-        }
         if (!isFloatingNavBarActive(ctx)) return;
         try {
             boolean isEdit = false;
@@ -3133,31 +3127,41 @@ public final class SBrowserXHooks {
                 win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 win.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                win.setDimAmount(night ? 0.58f : 0.38f);
+                win.setDimAmount(night ? 0.72f : 0.48f);
             } catch (Throwable ignored) {}
         }
         int pct = SBrowserXPrefs.isMoreMenuBlurEnabled(ctx)
                 ? SBrowserXPrefs.getMoreMenuTransparency(ctx)
                 : 50;
         int alpha = clampByte(Math.round((100 - pct) * 2.55f));
-        alpha = Math.max(night ? 105 : 135, Math.min(night ? 210 : 225, alpha));
-        int baseRgb = night ? (isAmoledBlackEnabled() ? 0x050608 : 0x1A1D26) : 0xF4F6FA;
+        alpha = Math.max(night ? 130 : 155, Math.min(night ? 215 : 232, alpha));
+        int baseRgb = night ? 0x1E2330 : 0xF4F6FA;
         boolean semBlurApplied = false;
         if (isOneUiWindowBlurHardwareSupported()) {
             semBlurApplied = applySemBlurInfo(card, 120, withAlpha(baseRgb, alpha), cornerPx);
         } else {
             clearSemBlurEffect(card);
         }
-        int strokePx = Math.max(1, Math.round(d * 0.9f));
-        int strokeColor = night ? 0x44FFFFFF : 0x55FFFFFF;
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setCornerRadius(cornerPx);
-        gd.setColor(semBlurApplied ? 0x00000000 : withAlpha(baseRgb, Math.max(220, alpha)));
-        gd.setStroke(strokePx, strokeColor);
-        card.setBackground(gd);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(cornerPx);
+        bg.setColor(semBlurApplied ? 0x00000000 : withAlpha(baseRgb, Math.max(225, alpha)));
+        card.setBackground(bg);
+
+        int strokePx = Math.max(1, Math.round(d * 1.2f));
+        int strokeColor = night ? 0x55FFFFFF : 0x70FFFFFF;
+        GradientDrawable rim = new GradientDrawable();
+        rim.setShape(GradientDrawable.RECTANGLE);
+        rim.setCornerRadius(cornerPx);
+        rim.setColor(0x00000000);
+        rim.setStroke(strokePx, strokeColor);
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            card.setForeground(rim);
+        } else {
+            bg.setStroke(strokePx, strokeColor);
+        }
         card.setClipToOutline(true);
-        card.setElevation(18 * d);
+        card.setElevation(20 * d);
     }
 
     public static boolean applySemBlurInfoPublic(View target, int blurRadius, int tintColor, float cornerPx) {

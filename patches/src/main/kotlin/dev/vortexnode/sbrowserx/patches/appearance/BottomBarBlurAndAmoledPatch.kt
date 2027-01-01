@@ -459,12 +459,17 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
         )
         val nativeBlurUpdateInsns = nativeBlurUpdate.implementation?.instructions
             ?: error("Missing instructions in NativePageToolbarBlur.updateBlur")
-        nativeBlurUpdate.addInstructions(
-            nativeBlurUpdateInsns.size - 1,
-            """
-                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingNativePageBlur(Ljava/lang/Object;)V
-            """.trimIndent(),
-        )
+        val nativeBlurUpdateReturnIndices = nativeBlurUpdateInsns.mapIndexedNotNull { idx, insn ->
+            if (insn.opcode.name == "RETURN_VOID") idx else null
+        }.reversed()
+        for (retIdx in nativeBlurUpdateReturnIndices) {
+            nativeBlurUpdate.addInstructions(
+                retIdx,
+                """
+                    invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingNativePageBlur(Ljava/lang/Object;)V
+                """.trimIndent(),
+            )
+        }
 
         // 19b. NativePageToolbarBlur.lambda$new$1()Z (OnPreDrawListener: calls setCombinedBluredBackground / setBluredBitmapToToolbar / ToBottombar; p0 intact before return v1)
         val nativeBlurPreDraw = findMethodOrThrow(

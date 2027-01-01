@@ -253,18 +253,23 @@ val unlockCompactLayoutPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 10. ToolbarCompact.shouldApplyBlurEffect()Z (.locals 1)
-        // Disables Samsung's QuickAccess full-width blur strip behind the Compact pill.
+        // 10. ToolbarCompact.shouldApplyBlurEffect()Z (.locals 1, .registers 2 -> v0, p0)
+        // Re-enables Samsung's native rounded Compact frosted-glass blur (clipped to ToolbarBackgroundDrawable.mRoundedClipPath) when Compact blur is ON.
         findMethodOrThrow(
             classType = TOOLBAR_COMPACT_CLASS,
             methodName = "shouldApplyBlurEffect",
             parameterTypes = emptyList(),
             returnType = "Z",
-        ).addInstructions(
+        ).addInstructionsWithLabels(
             0,
             """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->shouldAllowCompactNativeBlur(Ljava/lang/Object;)Z
+                move-result v0
+                if-nez v0, :sbrowserx_stock_compact_blur
                 const/4 v0, 0x0
                 return v0
+                :sbrowserx_stock_compact_blur
+                nop
             """.trimIndent(),
         )
 
