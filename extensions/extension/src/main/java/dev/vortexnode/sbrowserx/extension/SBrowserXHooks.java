@@ -2875,7 +2875,14 @@ public final class SBrowserXHooks {
                 Field fSh = toolbar.getClass().getDeclaredField("mToolbarShadow");
                 fSh.setAccessible(true);
                 Object sh = fSh.get(toolbar);
-                if (sh instanceof View) ((View) sh).setAlpha(0f);
+                if (sh instanceof View) {
+                    ((View) sh).setAlpha(0f);
+                } else if (sh != null) {
+                    Field fMs = sh.getClass().getDeclaredField("mShadow");
+                    fMs.setAccessible(true);
+                    Object ms = fMs.get(sh);
+                    if (ms instanceof View) ((View) ms).setAlpha(0f);
+                }
             } catch (Throwable ignored) {}
             try {
                 Field fBl = toolbar.getClass().getDeclaredField("mBaseLayout");
@@ -3127,7 +3134,7 @@ public final class SBrowserXHooks {
                 win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 win.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                win.setDimAmount(night ? 0.72f : 0.48f);
+                win.setDimAmount(night ? 0.84f : 0.58f);
             } catch (Throwable ignored) {}
         }
         int pct = SBrowserXPrefs.isMoreMenuBlurEnabled(ctx)

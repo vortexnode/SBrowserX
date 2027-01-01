@@ -421,8 +421,9 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
         val tbSetBgInsns = tbSetBg.implementation?.instructions
             ?: error("Missing instructions in Toolbar.setBackground")
         val tbSetBgReturnIndices = tbSetBgInsns.mapIndexedNotNull { idx, insn ->
-            if (insn.opcode.name == "RETURN") idx else null
+            if (insn.opcode.name == "return") idx else null
         }.reversed()
+        check(tbSetBgReturnIndices.isNotEmpty()) { "No return instructions found in Toolbar.setBackground" }
         for (retIdx in tbSetBgReturnIndices) {
             tbSetBg.addInstructions(
                 retIdx,
@@ -460,8 +461,9 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
         val nativeBlurUpdateInsns = nativeBlurUpdate.implementation?.instructions
             ?: error("Missing instructions in NativePageToolbarBlur.updateBlur")
         val nativeBlurUpdateReturnIndices = nativeBlurUpdateInsns.mapIndexedNotNull { idx, insn ->
-            if (insn.opcode.name == "RETURN_VOID") idx else null
+            if (insn.opcode.name == "return-void") idx else null
         }.reversed()
+        check(nativeBlurUpdateReturnIndices.isNotEmpty()) { "No return-void instructions found in NativePageToolbarBlur.updateBlur" }
         for (retIdx in nativeBlurUpdateReturnIndices) {
             nativeBlurUpdate.addInstructions(
                 retIdx,
