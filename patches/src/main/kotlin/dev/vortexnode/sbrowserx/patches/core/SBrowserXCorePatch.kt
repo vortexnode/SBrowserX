@@ -348,6 +348,10 @@ internal val sbrowserXCoreResourcePatch = resourcePatch(
             screen.appendChild(createCategory(xml, "sbrowserx_layout_cat_material_you", "SBrowserX"))
             screen.appendChild(createSwitchPref(xml, "sbrowserx_material_you_accent", "Material You accent colors", "Use system wallpaper palette (Android 12+)", false))
 
+            // Standalone Card: Floating navigation bar (One UI floating glass layout for Standard & Bottom)
+            screen.appendChild(createCategory(xml, "sbrowserx_layout_cat_floating_nav", ""))
+            screen.appendChild(createSwitchPref(xml, "sbrowserx_floating_nav_bar", "Floating navigation bar", " ", false))
+
             // Card 1: Bottom bar translucency + slider
             screen.appendChild(createCategory(xml, "sbrowserx_layout_category", ""))
             screen.appendChild(createSwitchPref(xml, "sbrowserx_blur_bottom_sw", "Translucent bottom bar", " ", false))

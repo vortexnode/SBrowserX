@@ -179,6 +179,7 @@ public final class SBrowserXRestartManager {
             case SBrowserXPrefs.KEY_FINGERPRINT_PROTECTION:
             case SBrowserXPrefs.KEY_AMOLED_BLACK:
             case SBrowserXPrefs.KEY_BOTTOM_BAR_BLUR:
+            case SBrowserXPrefs.KEY_FLOATING_NAV_BAR:
             case SBrowserXPrefs.KEY_URL_BAR_BLUR:
             case SBrowserXPrefs.KEY_COMPACT_BAR_BLUR:
             case SBrowserXPrefs.KEY_MORE_MENU_BLUR:

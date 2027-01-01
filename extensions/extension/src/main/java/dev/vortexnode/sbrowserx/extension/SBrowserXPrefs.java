@@ -20,6 +20,7 @@ public final class SBrowserXPrefs {
     public static final String KEY_FINGERPRINT_PROTECTION = "fingerprint_protection_enabled";
     public static final String KEY_HIDE_SAMSUNG_ADBLOCKERS = "hide_samsung_adblockers_enabled";
     public static final String KEY_BOTTOM_BAR_BLUR = "bottom_bar_blur_enabled";
+    public static final String KEY_FLOATING_NAV_BAR = "floating_nav_bar_enabled";
     public static final String KEY_BOTTOM_BAR_TRANSPARENCY = "bottom_bar_transparency_percent";
     public static final String KEY_URL_BAR_BLUR = "url_bar_blur_enabled";
     public static final String KEY_URL_BAR_TRANSPARENCY = "url_bar_transparency_percent";
@@ -165,6 +166,7 @@ public final class SBrowserXPrefs {
     public static final String FEATURE_ONLINE_WP_SOURCE_165 = "feat_online_wp_source_165";
     public static final String FEATURE_ONLINE_WP_INTERVAL_165 = "feat_online_wp_interval_165";
     public static final String FEATURE_ONLINE_WP_GALLERY_165 = "feat_online_wp_gallery_165";
+    public static final String FEATURE_FLOATING_NAV_BAR_166 = "feat_floating_nav_bar_166";
 
     private static final String[] ALL_FEATURES = new String[] {
             FEATURE_WEBRTC,
@@ -209,7 +211,8 @@ public final class SBrowserXPrefs {
             FEATURE_TRANSLATE_164,
             FEATURE_ONLINE_WP_SOURCE_165,
             FEATURE_ONLINE_WP_INTERVAL_165,
-            FEATURE_ONLINE_WP_GALLERY_165
+            FEATURE_ONLINE_WP_GALLERY_165,
+            FEATURE_FLOATING_NAV_BAR_166
     };
 
     private static final String[] HUB_FEATURES = new String[] {
@@ -299,6 +302,15 @@ public final class SBrowserXPrefs {
     public static void setBottomBarBlurEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(KEY_BOTTOM_BAR_BLUR, enabled).apply();
         markFeatureViewed(context, FEATURE_BOTTOM_BLUR);
+    }
+
+    public static boolean isFloatingNavBarEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_FLOATING_NAV_BAR, false);
+    }
+
+    public static void setFloatingNavBarEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_FLOATING_NAV_BAR, enabled).apply();
+        markFeatureViewed(context, FEATURE_FLOATING_NAV_BAR_166);
     }
 
     public static int getBottomBarTransparency(Context context) {

@@ -203,6 +203,25 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
         nativeBlurMethod.addInstructions(
             0,
             """
+                invoke-static/range {p1 .. p6}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustFloatingBlurRect(Ljava/lang/Object;IIIII)[I
+                move-result-object v0
+                if-eqz v0, :sbrowserx_no_float_blur
+                const/4 v1, 0x0
+                aget v2, v0, v1
+                move/from16 p2, v2
+                const/4 v1, 0x1
+                aget v2, v0, v1
+                move/from16 p3, v2
+                const/4 v1, 0x2
+                aget v2, v0, v1
+                move/from16 p4, v2
+                const/4 v1, 0x3
+                aget v2, v0, v1
+                move/from16 p5, v2
+                const/4 v1, 0x4
+                aget v2, v0, v1
+                move/from16 p6, v2
+                :sbrowserx_no_float_blur
                 invoke-static/range {p7 .. p7}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustToolbarBlurRadius(F)F
                 move-result p7
                 invoke-static/range {p8 .. p8}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustToolbarBlurTintColor(I)I
@@ -337,6 +356,74 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
                 :sbx_not_dark
                 const/4 $darkModeReg, 0x0
                 return $darkModeReg
+            """.trimIndent(),
+        )
+
+        // 15. Bottombar.updateHeight()V (.registers 2; p0 intact before return-void)
+        // Applies optional Floating Navigation Bar margins and inner height without altering Golden Blur when OFF.
+        val bbUpdateHeight = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "updateHeight",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        )
+        val bbUpdateHeightInsns = bbUpdateHeight.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.updateHeight")
+        bbUpdateHeight.addInstructions(
+            bbUpdateHeightInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingBottombarLayout(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
+        // 16. Bottombar.setBackground(ThemeParam, Z, Z)V (.registers 5; p0 intact before return-void)
+        // Moves rounded glass background onto inner mBottombarMainLayout when Floating Navigation Bar is ON.
+        val bbSetBg = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "setBackground",
+            parameterTypes = listOf("Lcom/sec/android/app/sbrowser/common/toolbar/ThemeParam;", "Z", "Z"),
+            returnType = "V",
+        )
+        val bbSetBgInsns = bbSetBg.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.setBackground")
+        bbSetBg.addInstructions(
+            bbSetBgInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingBottombarBackground(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
+        // 17. Toolbar.setGradientBackground(I)V (.registers 3; p0 intact before return-void)
+        // Moves rounded glass background onto inner mOuterLayout when Floating Navigation Bar is ON.
+        val tbSetGradBg = findMethodOrThrow(
+            classType = TOOLBAR_CLASS,
+            methodName = "setGradientBackground",
+            parameterTypes = listOf("I"),
+            returnType = "V",
+        )
+        val tbSetGradBgInsns = tbSetGradBg.implementation?.instructions
+            ?: error("Missing instructions in Toolbar.setGradientBackground")
+        tbSetGradBg.addInstructions(
+            tbSetGradBgInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingToolbarLayoutAndBackground(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
+        // 18. Toolbar.updateToolbarLayout()V (.registers 2; p0 intact before return-void)
+        // Keeps floating margins synchronized on layout/orientation/mode changes.
+        val tbUpdateLayout = findMethodOrThrow(
+            classType = TOOLBAR_CLASS,
+            methodName = "updateToolbarLayout",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        )
+        val tbUpdateLayoutInsns = tbUpdateLayout.implementation?.instructions
+            ?: error("Missing instructions in Toolbar.updateToolbarLayout")
+        tbUpdateLayout.addInstructions(
+            tbUpdateLayoutInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingToolbarLayoutAndBackground(Landroid/view/View;)V
             """.trimIndent(),
         )
     }

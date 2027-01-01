@@ -879,7 +879,7 @@ public final class SBrowserXHooks {
             } else {
                 boolean night = isBrowserNightMode(act);
                 int c = night ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF141418) : 0xFFFFFFFF;
-                boolean transparentForBlur = !isCompactLayoutActive() && isBottomBarBlurEnabled();
+                boolean transparentForBlur = !isCompactLayoutActive() && (isBottomBarBlurEnabled() || SBrowserXPrefs.isFloatingNavBarEnabled(act));
                 int stBg = transparentForBlur ? 0x00000000 : c;
                 int navBg = transparentForBlur ? 0x00000000 : c;
                 win.setStatusBarColor(stBg);
@@ -2554,6 +2554,245 @@ public final class SBrowserXHooks {
             return withAlpha(rgb, tintAlpha);
         } catch (Throwable t) {
             return stockColor;
+        }
+    }
+
+    // --- Opt-in Floating Navigation Bar (Standard & Bottom layouts; Golden Blur 100% untouched when OFF) ---
+
+    private static volatile int sFloatingNavBarHeightPx = 0;
+    private static volatile int sFloatingTopBarOffsetPx = 0;
+    private static volatile Field sBottombarMainLayoutField = null;
+    private static volatile Method sDeviceLayoutIsLandOrTab = null;
+    private static volatile Method sDeviceLayoutGetNavBarH = null;
+
+    private static boolean isFloatingNavBarActive(Context ctx) {
+        try {
+            Context c = ctx != null ? ctx : SBrowserXPrefs.getAppContext();
+            if (c == null || !SBrowserXPrefs.isFloatingNavBarEnabled(c)) return false;
+            if (isCompactLayoutActive()) return false;
+            if (sDeviceLayoutIsLandOrTab == null) {
+                Class<?> dlu = Class.forName("com.sec.android.app.sbrowser.common.device.DeviceLayoutUtil");
+                sDeviceLayoutIsLandOrTab = dlu.getMethod("isLandscapeOrTabletStyle", Context.class);
+                sDeviceLayoutGetNavBarH = dlu.getMethod("getNavigationBarHeight", View.class);
+            }
+            Object land = sDeviceLayoutIsLandOrTab.invoke(null, c);
+            return !Boolean.TRUE.equals(land);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static int floatingDp(Context ctx, float dp) {
+        float d = ctx != null ? ctx.getResources().getDisplayMetrics().density : 3.0f;
+        return Math.round(dp * d);
+    }
+
+    private static View getBottombarMainLayout(View bottombar) {
+        if (bottombar == null) return null;
+        try {
+            if (sBottombarMainLayoutField == null) {
+                Field f = bottombar.getClass().getDeclaredField("mBottombarMainLayout");
+                f.setAccessible(true);
+                sBottombarMainLayoutField = f;
+            }
+            Object v = sBottombarMainLayoutField.get(bottombar);
+            return v instanceof View ? (View) v : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    public static void applyFloatingBottombarLayout(View bottombar) {
+        if (bottombar == null) return;
+        Context ctx = bottombar.getContext();
+        if (!isFloatingNavBarActive(ctx)) return;
+        try {
+            View inner = getBottombarMainLayout(bottombar);
+            if (inner == null) return;
+            int navH = 0;
+            try {
+                if (sDeviceLayoutGetNavBarH != null) {
+                    Object res = sDeviceLayoutGetNavBarH.invoke(null, bottombar);
+                    if (res instanceof Integer) navH = (Integer) res;
+                }
+            } catch (Throwable ignored) {}
+            if (navH > 0) sFloatingNavBarHeightPx = navH;
+
+            int barH = floatingDp(ctx, 48f);
+            int resId = ctx.getResources().getIdentifier("bottombar_height", "dimen", ctx.getPackageName());
+            if (resId != 0) {
+                int dim = ctx.getResources().getDimensionPixelSize(resId);
+                if (dim > 0) barH = dim;
+            }
+            int marginH = floatingDp(ctx, 14f);
+
+            ViewGroup.LayoutParams lp = inner.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
+                mlp.height = barH;
+                mlp.leftMargin = marginH;
+                mlp.rightMargin = marginH;
+                mlp.topMargin = 0;
+                mlp.bottomMargin = navH;
+                inner.setLayoutParams(mlp);
+            }
+            inner.setPadding(0, 0, 0, 0);
+            inner.setClipToOutline(true);
+            inner.setElevation(floatingDp(ctx, 6f));
+            if (bottombar instanceof ViewGroup) {
+                ((ViewGroup) bottombar).setClipChildren(false);
+                ((ViewGroup) bottombar).setClipToPadding(false);
+            }
+            applyFloatingBottombarBackground(bottombar);
+        } catch (Throwable t) {
+            Log.w(TAG, "applyFloatingBottombarLayout failed", t);
+        }
+    }
+
+    public static void applyFloatingBottombarBackground(View bottombar) {
+        if (bottombar == null) return;
+        Context ctx = bottombar.getContext();
+        if (!isFloatingNavBarActive(ctx)) return;
+        try {
+            View inner = getBottombarMainLayout(bottombar);
+            if (inner == null) return;
+            Drawable outerBg = bottombar.getBackground();
+            GradientDrawable cardBg;
+            if (outerBg instanceof GradientDrawable) {
+                cardBg = (GradientDrawable) outerBg.mutate();
+            } else {
+                int fallbackColor = isBrowserNightMode(ctx)
+                        ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF1C1C22)
+                        : 0xFFF5F5F7;
+                cardBg = createBottombarGlassDrawable(ctx, fallbackColor);
+            }
+            boolean focus = isFocusLayout(ctx);
+            float r = floatingDp(ctx, focus ? 26f : 24f);
+            if (focus) {
+                cardBg.setCornerRadii(new float[] { 0f, 0f, 0f, 0f, r, r, r, r });
+            } else {
+                cardBg.setCornerRadius(r);
+            }
+            boolean night = isBrowserNightMode(ctx);
+            int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density * 0.75f));
+            int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
+            cardBg.setStroke(strokePx, strokeColor);
+
+            bottombar.setBackground(null);
+            inner.setBackground(cardBg);
+            inner.setClipToOutline(true);
+        } catch (Throwable t) {
+            Log.w(TAG, "applyFloatingBottombarBackground failed", t);
+        }
+    }
+
+    public static void applyFloatingToolbarLayoutAndBackground(View toolbar) {
+        if (toolbar == null) return;
+        Context ctx = toolbar.getContext();
+        if (!isFloatingNavBarActive(ctx)) return;
+        try {
+            boolean isEdit = false;
+            try {
+                Object loc = toolbar.getClass().getMethod("getLocationBar").invoke(toolbar);
+                if (loc != null) {
+                    Object res = loc.getClass().getMethod("isEditMode").invoke(loc);
+                    isEdit = Boolean.TRUE.equals(res);
+                }
+            } catch (Throwable ignored) {}
+
+            View outer = null;
+            try {
+                Object o = toolbar.getClass().getMethod("getOuterLayout").invoke(toolbar);
+                if (o instanceof View) outer = (View) o;
+            } catch (Throwable ignored) {}
+            if (outer == null) return;
+
+            ViewGroup.LayoutParams lp = outer.getLayoutParams();
+            int marginH = isEdit ? 0 : floatingDp(ctx, 14f);
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
+                if (mlp.leftMargin != marginH || mlp.rightMargin != marginH) {
+                    mlp.leftMargin = marginH;
+                    mlp.rightMargin = marginH;
+                    outer.setLayoutParams(mlp);
+                }
+            }
+            if (isEdit) {
+                outer.setClipToOutline(false);
+                outer.setElevation(0f);
+                return;
+            }
+
+            if (toolbar instanceof ViewGroup) {
+                ((ViewGroup) toolbar).setClipChildren(false);
+                ((ViewGroup) toolbar).setClipToPadding(false);
+            }
+            boolean focus = isFocusLayout(ctx);
+            if (!focus && outer.getTop() > 0) {
+                sFloatingTopBarOffsetPx = outer.getTop();
+            }
+
+            Drawable outerBg = toolbar.getBackground();
+            if (outerBg instanceof GradientDrawable) {
+                GradientDrawable cardBg = (GradientDrawable) outerBg.mutate();
+                float r = floatingDp(ctx, focus ? 26f : 24f);
+                if (focus) {
+                    cardBg.setCornerRadii(new float[] { r, r, r, r, 0f, 0f, 0f, 0f });
+                } else {
+                    cardBg.setCornerRadius(r);
+                }
+                boolean night = isBrowserNightMode(ctx);
+                int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density * 0.75f));
+                int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
+                cardBg.setStroke(strokePx, strokeColor);
+
+                toolbar.setBackground(null);
+                outer.setBackground(cardBg);
+                outer.setClipToOutline(true);
+                outer.setElevation(floatingDp(ctx, 6f));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "applyFloatingToolbarLayoutAndBackground failed", t);
+        }
+    }
+
+    public static int[] adjustFloatingBlurRect(Object bitmapLayer, int left, int top, int width, int height, int cornerRadius) {
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx)) return null;
+            if (width <= 0 || height <= 0 || bitmapLayer == null) return null;
+            String layerName = bitmapLayer.toString();
+            int marginH = floatingDp(ctx, 14f);
+            int floatingW = Math.max(1, width - (marginH * 2));
+            boolean focus = isFocusLayout(ctx);
+
+            if ("BITMAP_LAYER_BOTTOMBAR".equals(layerName)) {
+                int navH = sFloatingNavBarHeightPx;
+                if (navH <= 0) {
+                    int resId = ctx.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+                    if (resId != 0) navH = ctx.getResources().getDimensionPixelSize(resId);
+                }
+                int minCardH = floatingDp(ctx, 48f);
+                int cardH = (navH > 0 && height > navH + floatingDp(ctx, 32f))
+                        ? (height - navH)
+                        : Math.max(minCardH, height);
+                int radius = focus ? floatingDp(ctx, 26f) : Math.max(1, cardH / 2);
+                return new int[] { marginH, 0, floatingW, cardH, radius };
+            } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
+                if (focus) return null;
+                int topOff = sFloatingTopBarOffsetPx;
+                if (topOff <= 0 && height > floatingDp(ctx, 64f)) {
+                    int resId = ctx.getResources().getIdentifier("status_bar_height", "dimen", "android");
+                    if (resId != 0) topOff = ctx.getResources().getDimensionPixelSize(resId);
+                }
+                if (topOff < 0 || topOff >= height - floatingDp(ctx, 32f)) topOff = 0;
+                int cardH = Math.max(floatingDp(ctx, 44f), height - topOff);
+                int radius = Math.max(1, cardH / 2);
+                return new int[] { marginH, topOff, floatingW, cardH, radius };
+            }
+            return null;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -4757,7 +4996,8 @@ public final class SBrowserXHooks {
             applyTealDotToKey(findPref, fragment, "pref_auto_close_unused_tabs",
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AUTO_CLOSE_1DAY));
             applyTealDotToKey(findPref, fragment, "layout_and_menu",
-                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
+                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_FLOATING_NAV_BAR_166)
+                    || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MORE_MENU_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_TABS_LONG_PRESS)
@@ -5071,6 +5311,20 @@ public final class SBrowserXHooks {
             syncDarkBrightnessExclusion(fragment);
 
             boolean isCompact = isCompactLayoutActive();
+            bindNativeSwitch(findPref, fragment, "sbrowserx_floating_nav_bar",
+                    SBrowserXStrings.get(SBrowserXStrings.FLOATING_NAV_TITLE),
+                    isCompact ? SBrowserXStrings.get(SBrowserXStrings.LAYOUT_ONLY_STANDARD)
+                            : SBrowserXStrings.get(SBrowserXStrings.FLOATING_NAV_SUMMARY),
+                    SBrowserXPrefs.isFloatingNavBarEnabled(ctx),
+                    checked -> SBrowserXPrefs.setFloatingNavBarEnabled(ctx, checked));
+            try {
+                Object _floatPref = findPref.invoke(fragment, "sbrowserx_floating_nav_bar");
+                if (_floatPref != null) {
+                    _floatPref.getClass().getMethod("setEnabled", boolean.class).invoke(_floatPref, !isCompact);
+                }
+            } catch (Throwable ignored) {}
+            applyTealDotToKey(findPref, fragment, "sbrowserx_floating_nav_bar",
+                    SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_FLOATING_NAV_BAR_166));
             bindInlineBlurRow(findPref, fragment, ctx,
                     "sbrowserx_blur_bottom_sw", "sbrowserx_blur_bottom_seek",
                     SBrowserXStrings.get(SBrowserXStrings.BOTTOM_BLUR_TITLE),
@@ -5204,7 +5458,8 @@ public final class SBrowserXHooks {
                     SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_AMOLED_164));
             applyTealDotToKey(findPref, fragment, "sbrowserx_layout_transparency",
-                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
+                    (SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_FLOATING_NAV_BAR_166)
+                    || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BOTTOM_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_MORE_MENU_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_EXT_POPUP_BLUR)
                             || SBrowserXPrefs.isFeatureNew(ctx, SBrowserXPrefs.FEATURE_BLUR_SLIDERS_163)));
