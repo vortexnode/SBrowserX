@@ -227,8 +227,7 @@ public final class SBrowserXLogManager {
                 f.renameTo(old);
             }
             try (FileOutputStream fos = new FileOutputStream(f, true)) {
-                fos.write((line + "
-").getBytes(StandardCharsets.UTF_8));
+                fos.write((line + "\n").getBytes(StandardCharsets.UTF_8));
             }
         } catch (Throwable ignored) {}
     }
@@ -362,27 +361,21 @@ public final class SBrowserXLogManager {
         StringBuilder sb = new StringBuilder();
         try {
             SessionSnapshot snap = captureSessionSnapshot(ctx);
-            sb.append("=== Telemetry Summary ===
-");
+            sb.append("=== Telemetry Summary ===\n");
             sb.append(String.format(Locale.US,
-                    "Session: %ds | CPU avg=%.1f%% peak=%.1f%% | GPU fps=%.0f jank=%.1f%%(freeze=%d) | RAM avg=%dMB peak=%dMB | Bat delta=%d%% (~%dmAh, %.1fC) | Data rx=%dKB tx=%dKB | Anomalies=%d
-",
+                    "Session: %ds | CPU avg=%.1f%% peak=%.1f%% | GPU fps=%.0f jank=%.1f%%(freeze=%d) | RAM avg=%dMB peak=%dMB | Bat delta=%d%% (~%dmAh, %.1fC) | Data rx=%dKB tx=%dKB | Anomalies=%d\n",
                     snap.durationSec, snap.cpuAvgPct, snap.cpuPeakPct, snap.fpsAvg, snap.jankPct, sFreezeFrames,
                     snap.ramAvgMb, snap.ramPeakMb, snap.batteryDeltaPct, snap.batteryMahEst, snap.batteryTempC,
                     snap.rxBytes / 1024L, snap.txBytes / 1024L, sAnomalyCount));
             synchronized (TELEMETRY_LOCK) {
                 if (!sEventRing.isEmpty()) {
-                    sb.append("
-=== Telemetry Events (").append(sEventRing.size()).append(") ===
-");
+                    sb.append("\n=== Telemetry Events (").append(sEventRing.size()).append(") ===\n");
                     for (String ev : sEventRing) {
-                        sb.append(ev).append('
-');
+                        sb.append(ev).append('\n');
                     }
                 }
             }
-            sb.append('
-');
+            sb.append('\n');
         } catch (Throwable ignored) {}
         return sb.toString();
     }
