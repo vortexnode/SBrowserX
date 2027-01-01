@@ -2633,38 +2633,38 @@ public final class SBrowserXHooks {
         }
     }
 
-    public static boolean interceptAskExit(Object appMenuMore) {
-        if (appMenuMore == null) return false;
+    public static boolean interceptDoFinish(Object appMenuHidden, boolean closeAllTabs) {
+        if (appMenuHidden == null) return false;
         if (sBypassExitSummaryOnce) {
             sBypassExitSummaryOnce = false;
             return false;
         }
         try {
-            Context ctx = SBrowserXPrefs.getAppContext();
-            if (ctx == null || !SBrowserXPrefs.isExitSummaryEnabled(ctx)) return false;
-
             Activity act = null;
-            Class<?> cls = appMenuMore.getClass();
+            Class<?> cls = appMenuHidden.getClass();
             while (cls != null && act == null) {
                 try {
                     Field fAct = cls.getDeclaredField("mActivity");
                     fAct.setAccessible(true);
-                    Object o = fAct.get(appMenuMore);
+                    Object o = fAct.get(appMenuHidden);
                     if (o instanceof Activity) act = (Activity) o;
                 } catch (Throwable ignored) {}
                 cls = cls.getSuperclass();
             }
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx == null && act != null) ctx = act.getApplicationContext();
+            if (ctx == null || !SBrowserXPrefs.isExitSummaryEnabled(ctx)) return false;
             if (act == null || act.isFinishing() || act.isDestroyed()) return false;
 
             SBrowserXLogManager.attachFrameMetrics(act);
-            SBrowserXLogManager.logEvent("EXIT_SUMMARY", "shown");
+            SBrowserXLogManager.logEvent("EXIT_SUMMARY", "shown closeAllTabs=" + closeAllTabs);
             final Activity finalAct = act;
             SBrowserXExitSummaryDialog.show(finalAct, () -> {
                 sBypassExitSummaryOnce = true;
                 try {
-                    appMenuMore.getClass().getMethod("doExit").invoke(appMenuMore);
+                    appMenuHidden.getClass().getMethod("doFinish", boolean.class).invoke(appMenuHidden, closeAllTabs);
                 } catch (Throwable t) {
-                    try { finalAct.finish(); } catch (Throwable ignored) {}
+                    try { finalAct.finishAndRemoveTask(); } catch (Throwable ignored) {}
                 }
             });
             return true;
@@ -2748,9 +2748,14 @@ public final class SBrowserXHooks {
             inner.setPadding(0, 0, 0, 0);
             inner.setClipToOutline(true);
             inner.setElevation(floatingDp(ctx, 6f));
+            inner.setTranslationY(-floatingDp(ctx, 8f));
             if (bottombar instanceof ViewGroup) {
                 ((ViewGroup) bottombar).setClipChildren(false);
                 ((ViewGroup) bottombar).setClipToPadding(false);
+            }
+            if (bottombar.getParent() instanceof ViewGroup) {
+                ((ViewGroup) bottombar.getParent()).setClipChildren(false);
+                ((ViewGroup) bottombar.getParent()).setClipToPadding(false);
             }
             applyFloatingBottombarBackground(bottombar);
         } catch (Throwable t) {
@@ -2827,6 +2832,7 @@ public final class SBrowserXHooks {
             if (isEdit) {
                 outer.setClipToOutline(false);
                 outer.setElevation(0f);
+                outer.setTranslationY(0f);
                 return;
             }
 
@@ -2834,7 +2840,12 @@ public final class SBrowserXHooks {
                 ((ViewGroup) toolbar).setClipChildren(false);
                 ((ViewGroup) toolbar).setClipToPadding(false);
             }
+            if (toolbar.getParent() instanceof ViewGroup) {
+                ((ViewGroup) toolbar.getParent()).setClipChildren(false);
+                ((ViewGroup) toolbar.getParent()).setClipToPadding(false);
+            }
             boolean focus = isFocusLayout(ctx);
+            outer.setTranslationY(focus ? -floatingDp(ctx, 8f) : 0f);
             if (!focus && outer.getTop() > 0) {
                 sFloatingTopBarOffsetPx = outer.getTop();
             }
@@ -2850,6 +2861,7 @@ public final class SBrowserXHooks {
                 outer.setElevation(floatingDp(ctx, 6f));
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "toolbar focus=" + focus + " r=" + rPx + " topOff=" + sFloatingTopBarOffsetPx);
             } else if (outer.getBackground() != null) {
+                toolbar.setBackground(null);
                 applyFloatingOutline(outer, mode, rPx);
             }
         } catch (Throwable t) {

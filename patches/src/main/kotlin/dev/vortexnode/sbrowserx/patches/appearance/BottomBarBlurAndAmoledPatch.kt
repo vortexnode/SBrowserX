@@ -444,18 +444,34 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 20. AppMenuMore.doExit()V (.registers 3; v0 free at entry)
-        // Unified exit entry point (Bottombar exit icon + More menu Exit), works even when stock "Prompt to exit" is OFF.
-        val askExitMethod = findMethodOrThrow(
-            classType = "Lcom/sec/android/app/sbrowser/main_view/menu/AppMenuMore;",
-            methodName = "doExit",
+        // 19b. NativePageToolbarBlur.lambda$new$1()Z (OnPreDrawListener: calls setCombinedBluredBackground / setBluredBitmapToToolbar / ToBottombar; p0 intact before return v1)
+        val nativeBlurPreDraw = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/toolbar/blur/NativePageToolbarBlur;",
+            methodName = "lambda\$new\$1",
             parameterTypes = emptyList(),
+            returnType = "Z",
+        )
+        val nativeBlurPreDrawInsns = nativeBlurPreDraw.implementation?.instructions
+            ?: error("Missing instructions in NativePageToolbarBlur.lambda\$new\$1")
+        nativeBlurPreDraw.addInstructions(
+            nativeBlurPreDrawInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingNativePageBlur(Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 20. AppMenuHidden.doFinish(Z)V (.registers 4; v0 free at entry)
+        // True universal exit bottleneck: called by onCloseInternetClicked (Bottombar exit icon), doExit, askExit, and CloseAllDialog.
+        val doFinishMethod = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/main_view/menu/AppMenuHidden;",
+            methodName = "doFinish",
+            parameterTypes = listOf("Z"),
             returnType = "V",
         )
-        askExitMethod.addInstructions(
+        doFinishMethod.addInstructions(
             0,
             """
-                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->interceptAskExit(Ljava/lang/Object;)Z
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->interceptDoFinish(Ljava/lang/Object;Z)Z
                 move-result v0
                 if-eqz v0, :sbrowserx_stock_exit
                 return-void
