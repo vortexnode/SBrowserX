@@ -22,6 +22,8 @@ public final class SBrowserXPrefs {
     public static final String KEY_BOTTOM_BAR_BLUR = "bottom_bar_blur_enabled";
     public static final String KEY_FLOATING_NAV_BAR = "floating_nav_bar_enabled";
     public static final String KEY_EXIT_SUMMARY = "exit_summary_widget_enabled";
+    public static final String KEY_LOG_FOLDER_URI = "log_save_folder_uri";
+    public static final String KEY_LOG_FOLDER_LABEL = "log_save_folder_label";
     public static final String KEY_BOTTOM_BAR_TRANSPARENCY = "bottom_bar_transparency_percent";
     public static final String KEY_URL_BAR_BLUR = "url_bar_blur_enabled";
     public static final String KEY_URL_BAR_TRANSPARENCY = "url_bar_transparency_percent";
@@ -169,6 +171,7 @@ public final class SBrowserXPrefs {
     public static final String FEATURE_ONLINE_WP_GALLERY_165 = "feat_online_wp_gallery_165";
     public static final String FEATURE_FLOATING_NAV_BAR_166 = "feat_floating_nav_bar_166";
     public static final String FEATURE_EXIT_SUMMARY_166 = "feat_exit_summary_166";
+    public static final String FEATURE_LOG_FOLDER_166 = "feat_log_folder_166";
 
     private static final String[] ALL_FEATURES = new String[] {
             FEATURE_WEBRTC,
@@ -215,7 +218,8 @@ public final class SBrowserXPrefs {
             FEATURE_ONLINE_WP_INTERVAL_165,
             FEATURE_ONLINE_WP_GALLERY_165,
             FEATURE_FLOATING_NAV_BAR_166,
-            FEATURE_EXIT_SUMMARY_166
+            FEATURE_EXIT_SUMMARY_166,
+            FEATURE_LOG_FOLDER_166
     };
 
     private static final String[] HUB_FEATURES = new String[] {
@@ -237,7 +241,8 @@ public final class SBrowserXPrefs {
             FEATURE_ONLINE_WP_GALLERY,
             FEATURE_DEBUG_LOGS,
             FEATURE_TABS_LONG_PRESS,
-            FEATURE_EXIT_SUMMARY_166
+            FEATURE_EXIT_SUMMARY_166,
+            FEATURE_LOG_FOLDER_166
     };
 
     private static volatile Context sAppContext;
@@ -324,6 +329,27 @@ public final class SBrowserXPrefs {
     public static void setExitSummaryEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(KEY_EXIT_SUMMARY, enabled).apply();
         markFeatureViewed(context, FEATURE_EXIT_SUMMARY_166);
+    }
+
+    public static String getLogFolderUri(Context context) {
+        return prefs(context).getString(KEY_LOG_FOLDER_URI, null);
+    }
+
+    public static String getLogFolderLabel(Context context) {
+        return prefs(context).getString(KEY_LOG_FOLDER_LABEL, null);
+    }
+
+    public static void setLogFolder(Context context, String uriStr, String label) {
+        SharedPreferences.Editor ed = prefs(context).edit();
+        if (uriStr == null || uriStr.isEmpty()) {
+            ed.remove(KEY_LOG_FOLDER_URI);
+            ed.remove(KEY_LOG_FOLDER_LABEL);
+        } else {
+            ed.putString(KEY_LOG_FOLDER_URI, uriStr);
+            ed.putString(KEY_LOG_FOLDER_LABEL, label != null ? label : uriStr);
+        }
+        ed.apply();
+        markFeatureViewed(context, FEATURE_LOG_FOLDER_166);
     }
 
     public static int getBottomBarTransparency(Context context) {

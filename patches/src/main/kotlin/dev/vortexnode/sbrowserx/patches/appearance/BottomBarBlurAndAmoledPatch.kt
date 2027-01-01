@@ -410,6 +410,28 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // 17b. Toolbar.setBackground(ThemeParam, Z, Z)Z (p0 intact before every return p2)
+        // Catches setBackgroundColor(I) path that bypasses setGradientBackground(I) in Focus (Bottom) mode.
+        val tbSetBg = findMethodOrThrow(
+            classType = TOOLBAR_CLASS,
+            methodName = "setBackground",
+            parameterTypes = listOf("Lcom/sec/android/app/sbrowser/common/toolbar/ThemeParam;", "Z", "Z"),
+            returnType = "Z",
+        )
+        val tbSetBgInsns = tbSetBg.implementation?.instructions
+            ?: error("Missing instructions in Toolbar.setBackground")
+        val tbSetBgReturnIndices = tbSetBgInsns.mapIndexedNotNull { idx, insn ->
+            if (insn.opcode.name == "RETURN") idx else null
+        }.reversed()
+        for (retIdx in tbSetBgReturnIndices) {
+            tbSetBg.addInstructions(
+                retIdx,
+                """
+                    invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingToolbarLayoutAndBackground(Landroid/view/View;)V
+                """.trimIndent(),
+            )
+        }
+
         // 18. Toolbar.updateToolbarLayout()V (.registers 2; p0 intact before return-void)
         // Keeps floating margins synchronized on layout/orientation/mode changes.
         val tbUpdateLayout = findMethodOrThrow(

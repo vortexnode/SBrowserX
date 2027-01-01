@@ -2850,11 +2850,36 @@ public final class SBrowserXHooks {
                 sFloatingTopBarOffsetPx = outer.getTop();
             }
 
+            try {
+                Field fSh = toolbar.getClass().getDeclaredField("mToolbarShadow");
+                fSh.setAccessible(true);
+                Object sh = fSh.get(toolbar);
+                if (sh instanceof View) ((View) sh).setAlpha(0f);
+            } catch (Throwable ignored) {}
+            try {
+                Field fBl = toolbar.getClass().getDeclaredField("mBaseLayout");
+                fBl.setAccessible(true);
+                Object bl = fBl.get(toolbar);
+                if (bl instanceof View && bl != outer) ((View) bl).setBackground(null);
+            } catch (Throwable ignored) {}
+            try {
+                Field fOm = toolbar.getClass().getDeclaredField("mOuterMarginLayout");
+                fOm.setAccessible(true);
+                Object om = fOm.get(toolbar);
+                if (om instanceof View && om != outer) ((View) om).setBackground(null);
+            } catch (Throwable ignored) {}
+
             int mode = focus ? 1 : 0;
             int rPx = floatingDp(ctx, focus ? 26f : 24f);
             Drawable outerBg = toolbar.getBackground();
             if (outerBg != null) {
-                Drawable baseBg = outerBg.mutate();
+                Drawable baseBg;
+                if (outerBg instanceof android.graphics.drawable.ColorDrawable) {
+                    int col = ((android.graphics.drawable.ColorDrawable) outerBg).getColor();
+                    baseBg = createBottombarGlassDrawable(ctx, col);
+                } else {
+                    baseBg = outerBg.mutate();
+                }
                 toolbar.setBackground(null);
                 outer.setBackground(wrapWithFloatingStroke(ctx, baseBg, mode, rPx));
                 applyFloatingOutline(outer, mode, rPx);
@@ -3062,6 +3087,46 @@ public final class SBrowserXHooks {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    public static int getExitAccentColorPublic(Context ctx) {
+        int my = getMaterialYouAccentColor(ctx);
+        return my != 0 ? my : 0xFF3E82F7;
+    }
+
+    public static void applyExitCardGlass(View card, android.view.Window win, Context ctx, boolean night, float cornerPx) {
+        if (card == null || ctx == null) return;
+        float d = ctx.getResources().getDisplayMetrics().density;
+        if (win != null) {
+            try {
+                win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
+                win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+                win.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                win.setDimAmount(night ? 0.22f : 0.16f);
+            } catch (Throwable ignored) {}
+        }
+        int pct = SBrowserXPrefs.isMoreMenuBlurEnabled(ctx)
+                ? SBrowserXPrefs.getMoreMenuTransparency(ctx)
+                : 50;
+        int alpha = clampByte(Math.round((100 - pct) * 2.55f));
+        alpha = Math.max(night ? 105 : 135, Math.min(night ? 210 : 225, alpha));
+        int baseRgb = night ? (isAmoledBlackEnabled() ? 0x050608 : 0x1A1D26) : 0xF4F6FA;
+        boolean semBlurApplied = false;
+        if (isOneUiWindowBlurHardwareSupported()) {
+            semBlurApplied = applySemBlurInfo(card, 120, withAlpha(baseRgb, alpha), cornerPx);
+        } else {
+            clearSemBlurEffect(card);
+        }
+        int strokePx = Math.max(1, Math.round(d * 0.9f));
+        int strokeColor = night ? 0x38FFFFFF : 0x55FFFFFF;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setShape(GradientDrawable.RECTANGLE);
+        gd.setCornerRadius(cornerPx);
+        gd.setColor(semBlurApplied ? 0x00000000 : withAlpha(baseRgb, Math.max(220, alpha)));
+        gd.setStroke(strokePx, strokeColor);
+        card.setBackground(gd);
+        card.setClipToOutline(true);
+        card.setElevation(18 * d);
     }
 
     public static boolean applySemBlurInfoPublic(View target, int blurRadius, int tintColor, float cornerPx) {

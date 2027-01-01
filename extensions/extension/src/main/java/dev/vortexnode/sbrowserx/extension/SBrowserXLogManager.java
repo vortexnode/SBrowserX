@@ -19,6 +19,7 @@ import android.os.BatteryManager;
 import android.os.Debug;
 import android.os.Process;
 import android.os.SystemClock;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.view.FrameMetrics;
 import android.view.Window;
@@ -93,6 +94,8 @@ public final class SBrowserXLogManager {
         public int batteryDeltaPct;
         public int batteryMahEst;
         public float batteryTempC;
+        public boolean isCharging;
+        public double browserMahEst;
         public long rxBytes;
         public long txBytes;
         public int statusLevel; // 0 = optimal, 1 = elevated, 2 = anomaly
@@ -335,7 +338,7 @@ public final class SBrowserXLogManager {
                 if (bm != null) {
                     int nowPct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
                     if (sStartBatteryPct >= 0 && nowPct >= 0) {
-                        s.batteryDeltaPct = sStartBatteryPct - nowPct;
+                        s.batteryDeltaPct = Math.max(0, sStartBatteryPct - nowPct);
                     }
                     int nowChg = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
                     if (sStartChargeUah > 0 && nowChg > 0 && sStartChargeUah >= nowChg) {
@@ -345,7 +348,15 @@ public final class SBrowserXLogManager {
                 Intent bi = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
                 if (bi != null) {
                     s.batteryTempC = bi.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+                    int plugged = bi.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                    int status = bi.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                    s.isCharging = (plugged != 0) || (status == BatteryManager.BATTERY_STATUS_CHARGING);
                 }
+                long cpuMsTotal = Math.max(0L, Process.getElapsedCpuTime() - sSessionStartCpuMs);
+                double cpuMah = (cpuMsTotal / 3600000.0) * 260.0;
+                double activeMah = (s.durationSec / 3600.0) * 32.0;
+                double netMah = ((s.rxBytes + s.txBytes) / (1024.0 * 1024.0)) * 0.45;
+                s.browserMahEst = Math.max(0.1, cpuMah + activeMah + netMah);
             } catch (Throwable ignored) {}
 
             if (sAnomalyCount > 0 || s.cpuPeakPct > 45.0 || s.jankPct > 12.0) {
@@ -584,6 +595,28 @@ public final class SBrowserXLogManager {
         String fileName = prefix + "-" + timestamp() + ".txt";
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
         try {
+            String customUriStr = SBrowserXPrefs.getLogFolderUri(ctx);
+            if (customUriStr != null && !customUriStr.isEmpty()) {
+                try {
+                    Uri treeUri = Uri.parse(customUriStr);
+                    String treeDocId = DocumentsContract.getTreeDocumentId(treeUri);
+                    Uri parentDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDocId);
+                    ContentResolver cr = ctx.getContentResolver();
+                    Uri created = DocumentsContract.createDocument(cr, parentDocUri, "text/plain", fileName);
+                    if (created != null) {
+                        try (OutputStream os = cr.openOutputStream(created)) {
+                            if (os != null) {
+                                os.write(bytes);
+                                os.flush();
+                            }
+                        }
+                        String lbl = SBrowserXPrefs.getLogFolderLabel(ctx);
+                        return (lbl != null && !lbl.isEmpty() ? lbl : "SAF") + "/" + fileName;
+                    }
+                } catch (Throwable safErr) {
+                    Log.w(TAG, "SAF log save failed, falling back to Downloads", safErr);
+                }
+            }
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentResolver cr = ctx.getContentResolver();
                 ContentValues cv = new ContentValues();

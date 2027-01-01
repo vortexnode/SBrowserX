@@ -52,17 +52,6 @@ public final class SBrowserXExitSummaryDialog {
             dialog.setCanceledOnTouchOutside(true);
 
             Window win = dialog.getWindow();
-            if (win != null) {
-                win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-                win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                win.setDimAmount(night ? 0.56f : 0.36f);
-                if (Build.VERSION.SDK_INT >= 31) {
-                    try {
-                        win.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-                        win.getAttributes().setBlurBehindRadius(Math.round(28 * d));
-                    } catch (Throwable ignored) {}
-                }
-            }
 
             // Outer wrapper so margins and scale/blur animation never clip
             FrameLayout rootWrap = new FrameLayout(activity);
@@ -74,14 +63,7 @@ public final class SBrowserXExitSummaryDialog {
             int cardPadH = Math.round(20 * d);
             int cardPadV = Math.round(20 * d);
             card.setPadding(cardPadH, cardPadV, cardPadH, cardPadV);
-
-            GradientDrawable cardBg = new GradientDrawable();
-            cardBg.setCornerRadius(28 * d);
-            cardBg.setColor(night ? 0xE61A1D26 : 0xF0F7F9FC);
-            cardBg.setStroke(Math.max(1, Math.round(1.0f * d)), night ? 0x33FFFFFF : 0x22000000);
-            card.setBackground(cardBg);
-            card.setElevation(18 * d);
-            card.setClipToOutline(true);
+            SBrowserXHooks.applyExitCardGlass(card, win, activity, night, 28 * d);
 
             int textPrimary = night ? 0xFFF5F7FA : 0xFF12141A;
             int textSecondary = night ? 0xFF9EA6B8 : 0xFF5A6270;
@@ -205,11 +187,19 @@ public final class SBrowserXExitSummaryDialog {
             left2Lp.rightMargin = gap / 2;
             row2.addView(ramTile, left2Lp);
 
-            String batMain = snap.batteryDeltaPct > 0
-                    ? ("-" + snap.batteryDeltaPct + "%")
-                    : (snap.batteryDeltaPct < 0 ? ("+" + (-snap.batteryDeltaPct) + "%") : "0%");
-            String batSub = (snap.batteryMahEst > 0 ? ("~" + snap.batteryMahEst + " mAh • ") : "")
-                    + String.format(java.util.Locale.US, "%.1f°C", snap.batteryTempC);
+            String mahStr = snap.browserMahEst >= 10.0
+                    ? ("~" + Math.round(snap.browserMahEst) + " mAh")
+                    : String.format(java.util.Locale.US, "~%.1f mAh", snap.browserMahEst);
+            String batMain;
+            String batSub;
+            if (!snap.isCharging && snap.batteryDeltaPct > 0) {
+                batMain = "-" + snap.batteryDeltaPct + "%";
+                batSub = mahStr + (snap.batteryTempC > 0f ? String.format(java.util.Locale.US, " • %.1f°C", snap.batteryTempC) : "");
+            } else {
+                batMain = mahStr;
+                String tempPart = snap.batteryTempC > 0f ? String.format(java.util.Locale.US, "%.1f°C", snap.batteryTempC) : "";
+                batSub = snap.isCharging ? (tempPart.isEmpty() ? "⚡" : ("⚡ " + tempPart)) : tempPart;
+            }
             View batTile = buildMetricTile(activity, d, night, 0xFFFBBF24, ICON_BATTERY,
                     SBrowserXStrings.get(SBrowserXStrings.EXIT_METRIC_BATTERY), batMain, batSub);
             LinearLayout.LayoutParams right2Lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -235,7 +225,7 @@ public final class SBrowserXExitSummaryDialog {
             btnOk.setTextColor(Color.WHITE);
             GradientDrawable btnBg = new GradientDrawable();
             btnBg.setCornerRadius(24 * d);
-            btnBg.setColor(0xFF2575FC);
+            btnBg.setColor(SBrowserXHooks.getExitAccentColorPublic(activity));
             btnOk.setBackground(btnBg);
             LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, Math.round(48 * d));

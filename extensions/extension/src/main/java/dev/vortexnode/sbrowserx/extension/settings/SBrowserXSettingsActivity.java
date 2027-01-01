@@ -38,6 +38,7 @@ import dev.vortexnode.sbrowserx.extension.SBrowserXWebRtcManager;
 public final class SBrowserXSettingsActivity extends Activity {
     private static final int TEAL_DOT_COLOR = 0xFF00BFA5;
     private static final int ONEUI_BLUE = 0xFF387AFF;
+    private static final int REQ_PICK_LOG_FOLDER = 9102;
     private static final int REQ_PICK_EXTENSION = 4101;
 
     private TextView webrtcSummaryView;
@@ -58,7 +59,9 @@ public final class SBrowserXSettingsActivity extends Activity {
     private LinearLayout moreMenuBlurLevelRow;
     private TextView extPopupBlurLevelValueView;
     private LinearLayout extPopupBlurLevelRow;
-    private View extInstallDot, extPackDot, webrtcDot, fingerprintDot, hideAdsDot, gtransDot, extDlDot, startPageDot, amoledDot, forceDarkDot, blurDot, moreMenuBlurDot, extPopupBlurDot, forceReaderDot, closeLastTabDot, perSiteZoomDot, tabsLongPressDot, debugLogsDot, exitSummaryDot;
+    private View extInstallDot, extPackDot, webrtcDot, fingerprintDot, hideAdsDot, gtransDot, extDlDot, startPageDot, amoledDot, forceDarkDot, blurDot, moreMenuBlurDot, extPopupBlurDot, forceReaderDot, closeLastTabDot, perSiteZoomDot, tabsLongPressDot, debugLogsDot, exitSummaryDot, logFolderDot;
+    private TextView logFolderSummaryView;
+    private TextView saveLogSummaryView;
     private ScrollView mainScrollView;
     private final java.util.Map<String, View> mSearchTargetViews = new java.util.HashMap<>();
 
@@ -147,11 +150,26 @@ public final class SBrowserXSettingsActivity extends Activity {
                 });
         tagLastChildForSearch(debugCard, "sbx_srch_exit_summary");
         debugCard.addView(divider(night));
-        addActionRow(debugCard,
-                isRuLang ? "Сохранить лог в Загрузки" : "Save log to Downloads",
-                isRuLang ? "Выгрузит logcat процесса и логи патчей в Download/SBrowserX-logs" : "Exports process logcat and patch logs to Download/SBrowserX-logs",
+        logFolderDot = createTealDot();
+        logFolderSummaryView = addActionRowReturnSummary(debugCard,
+                SBrowserXStrings.get(SBrowserXStrings.LOG_FOLDER_TITLE),
+                formatLogFolderSummary(),
+                textPrimary, accentBlue, logFolderDot,
+                v -> launchLogFolderPicker(),
+                v -> {
+                    SBrowserXPrefs.setLogFolder(this, null, null);
+                    refreshDynamicViews();
+                    Toast.makeText(this, SBrowserXStrings.get(SBrowserXStrings.LOG_FOLDER_RESET), Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+        tagLastChildForSearch(debugCard, "sbx_srch_log_folder");
+        debugCard.addView(divider(night));
+        saveLogSummaryView = addActionRowReturnSummary(debugCard,
+                isRuLang ? "Сохранить лог" : "Save log",
+                formatSaveLogSummary(isRuLang),
                 textPrimary, accentBlue, null,
-                v -> SBrowserXLogManager.saveLiveLogAsync(this));
+                v -> SBrowserXLogManager.saveLiveLogAsync(this),
+                null);
         debugCard.addView(divider(night));
         addActionRow(debugCard,
                 isRuLang ? "Поделиться логом" : "Share log",
@@ -305,6 +323,54 @@ public final class SBrowserXSettingsActivity extends Activity {
         return state + " • " + lang;
     }
 
+    private String formatLogFolderSummary() {
+        String lbl = SBrowserXPrefs.getLogFolderLabel(this);
+        return (lbl != null && !lbl.isEmpty()) ? lbl : "Download/SBrowserX-logs";
+    }
+
+    private String formatSaveLogSummary(boolean ru) {
+        String folder = formatLogFolderSummary();
+        return ru ? ("Выгрузит logcat и телеметрию в " + folder) : ("Exports logcat and telemetry to " + folder);
+    }
+
+    private void launchLogFolderPicker() {
+        SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_LOG_FOLDER_166);
+        refreshDynamicViews();
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+            startActivityForResult(intent, REQ_PICK_LOG_FOLDER);
+        } catch (Throwable t) {
+            Toast.makeText(this, "SAF error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private TextView addActionRowReturnSummary(LinearLayout parent, String title, String summary,
+                                               int titleColor, int summaryColor, View dot,
+                                               View.OnClickListener onClick, View.OnLongClickListener onLongClick) {
+        addActionRow(parent, title, summary, titleColor, summaryColor, dot, onClick);
+        View row = parent.getChildAt(parent.getChildCount() - 1);
+        if (row != null && onLongClick != null) {
+            row.setOnLongClickListener(onLongClick);
+        }
+        return findLastTextView(row);
+    }
+
+    private TextView findLastTextView(View v) {
+        if (v instanceof TextView) return (TextView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = vg.getChildCount() - 1; i >= 0; i--) {
+                TextView tv = findLastTextView(vg.getChildAt(i));
+                if (tv != null) return tv;
+            }
+        }
+        return null;
+    }
+
     private void launchFilePicker() {
         SBrowserXPrefs.markFeatureViewed(this, SBrowserXPrefs.FEATURE_EXT_INSTALLER);
         refreshDynamicViews();
@@ -321,6 +387,23 @@ public final class SBrowserXSettingsActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_LOG_FOLDER && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            android.net.Uri treeUri = data.getData();
+            try {
+                int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                if (flags == 0) flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+                getContentResolver().takePersistableUriPermission(treeUri, flags);
+            } catch (Throwable ignored) {}
+            String label = treeUri.getLastPathSegment();
+            if (label != null && label.contains(":")) {
+                label = label.substring(label.indexOf(':') + 1);
+            }
+            if (label == null || label.isEmpty()) label = treeUri.toString();
+            SBrowserXPrefs.setLogFolder(this, treeUri.toString(), label);
+            refreshDynamicViews();
+            Toast.makeText(this, SBrowserXStrings.get(SBrowserXStrings.LOG_FOLDER_PICKED) + label, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (requestCode == REQ_PICK_EXTENSION && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Toast.makeText(this, SBrowserXStrings.get(SBrowserXStrings.EXT_INSTALLING), Toast.LENGTH_SHORT).show();
             SBrowserXCrxInstaller.installFromUri(this, data.getData(), (ok, msg) -> {
@@ -470,6 +553,13 @@ public final class SBrowserXSettingsActivity extends Activity {
         setDot(tabsLongPressDot, SBrowserXPrefs.FEATURE_TABS_LONG_PRESS);
         setDot(debugLogsDot, SBrowserXPrefs.FEATURE_DEBUG_LOGS);
         setDot(exitSummaryDot, SBrowserXPrefs.FEATURE_EXIT_SUMMARY_166);
+        setDot(logFolderDot, SBrowserXPrefs.FEATURE_LOG_FOLDER_166);
+        if (logFolderSummaryView != null) {
+            logFolderSummaryView.setText(formatLogFolderSummary());
+        }
+        if (saveLogSummaryView != null) {
+            saveLogSummaryView.setText(formatSaveLogSummary(SBrowserXStrings.getLang().equals("ru")));
+        }
         if (blurLevelValueView != null) {
             boolean blurOn = SBrowserXPrefs.isBottomBarBlurEnabled(this);
             int pct = SBrowserXPrefs.getBottomBarTransparency(this);

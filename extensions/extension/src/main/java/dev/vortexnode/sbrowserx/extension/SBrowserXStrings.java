@@ -54,6 +54,9 @@ public final class SBrowserXStrings {
     public static final String EXIT_METRIC_BATTERY = "exit_metric_battery";
     public static final String EXIT_METRIC_DATA = "exit_metric_data";
     public static final String EXIT_BTN_OK = "exit_btn_ok";
+    public static final String LOG_FOLDER_TITLE = "log_folder_title";
+    public static final String LOG_FOLDER_PICKED = "log_folder_picked";
+    public static final String LOG_FOLDER_RESET = "log_folder_reset";
     public static final String BOTTOM_BLUR_SUMMARY = "bottom_blur_summary";
     public static final String HIGHLIGHT_DAYS_TITLE = "highlight_days_title";
     public static final String HIGHLIGHT_DAYS_OFF = "highlight_days_off";
@@ -590,6 +593,9 @@ public final class SBrowserXStrings {
         putOne("en", EXIT_METRIC_BATTERY, "Battery");
         putOne("en", EXIT_METRIC_DATA, "Data");
         putOne("en", EXIT_BTN_OK, "OK");
+        putOne("en", LOG_FOLDER_TITLE, "Log save folder");
+        putOne("en", LOG_FOLDER_PICKED, "Log folder updated: ");
+        putOne("en", LOG_FOLDER_RESET, "Log folder reset to Download/SBrowserX-logs");
         putOne("ru", EXIT_SUMMARY_TITLE, "Итоги сессии при выходе");
         putOne("ru", EXIT_SUMMARY_SUMMARY, "Показывать виджет ЦПУ, ГПУ, ОЗУ, батареи и трафика перед закрытием");
         putOne("ru", EXIT_CARD_TITLE, "Итоги сессии");
@@ -603,6 +609,9 @@ public final class SBrowserXStrings {
         putOne("ru", EXIT_METRIC_BATTERY, "Аккумулятор");
         putOne("ru", EXIT_METRIC_DATA, "Данные");
         putOne("ru", EXIT_BTN_OK, "ОК");
+        putOne("ru", LOG_FOLDER_TITLE, "Папка сохранения логов");
+        putOne("ru", LOG_FOLDER_PICKED, "Папка логов выбрана: ");
+        putOne("ru", LOG_FOLDER_RESET, "Папка логов сброшена на Download/SBrowserX-logs");
         putOne("uk", EXIT_SUMMARY_TITLE, "Підсумки сесії при виході");
         putOne("uk", EXIT_SUMMARY_SUMMARY, "Показувати віджет ЦП, ГП, ОЗП, батареї та трафіку перед закриттям");
         putOne("uk", EXIT_CARD_TITLE, "Підсумки сесії");
@@ -616,6 +625,9 @@ public final class SBrowserXStrings {
         putOne("uk", EXIT_METRIC_BATTERY, "Батарея");
         putOne("uk", EXIT_METRIC_DATA, "Дані");
         putOne("uk", EXIT_BTN_OK, "ОК");
+        putOne("uk", LOG_FOLDER_TITLE, "Папка збереження логів");
+        putOne("uk", LOG_FOLDER_PICKED, "Папку логів вибрано: ");
+        putOne("uk", LOG_FOLDER_RESET, "Папку логів скинуто на Download/SBrowserX-logs");
         putOne("es", EXIT_SUMMARY_TITLE, "Resumen de sesión al salir");
         putOne("es", EXIT_SUMMARY_SUMMARY, "Mostrar tarjeta de CPU, GPU, RAM, batería y datos antes de cerrar");
         putOne("es", EXIT_CARD_TITLE, "Resumen de sesión");
@@ -629,6 +641,9 @@ public final class SBrowserXStrings {
         putOne("es", EXIT_METRIC_BATTERY, "Batería");
         putOne("es", EXIT_METRIC_DATA, "Datos");
         putOne("es", EXIT_BTN_OK, "OK");
+        putOne("es", LOG_FOLDER_TITLE, "Carpeta de guardado de registros");
+        putOne("es", LOG_FOLDER_PICKED, "Carpeta de registros: ");
+        putOne("es", LOG_FOLDER_RESET, "Carpeta restablecida a Download/SBrowserX-logs");
         putOne("pt", EXIT_SUMMARY_TITLE, "Resumo da sessão ao sair");
         putOne("pt", EXIT_SUMMARY_SUMMARY, "Mostrar cartão de CPU, GPU, RAM, bateria e dados antes de fechar");
         putOne("pt", EXIT_CARD_TITLE, "Resumo da sessão");
@@ -642,6 +657,9 @@ public final class SBrowserXStrings {
         putOne("pt", EXIT_METRIC_BATTERY, "Bateria");
         putOne("pt", EXIT_METRIC_DATA, "Dados");
         putOne("pt", EXIT_BTN_OK, "OK");
+        putOne("pt", LOG_FOLDER_TITLE, "Pasta para salvar logs");
+        putOne("pt", LOG_FOLDER_PICKED, "Pasta de logs: ");
+        putOne("pt", LOG_FOLDER_RESET, "Pasta redefinida para Download/SBrowserX-logs");
         putOne("de", EXIT_SUMMARY_TITLE, "Sitzungsübersicht beim Beenden");
         putOne("de", EXIT_SUMMARY_SUMMARY, "CPU-, GPU-, RAM-, Akku- und Datenkarte vor dem Schließen anzeigen");
         putOne("de", EXIT_CARD_TITLE, "Sitzungsübersicht");
@@ -655,6 +673,9 @@ public final class SBrowserXStrings {
         putOne("de", EXIT_METRIC_BATTERY, "Akku");
         putOne("de", EXIT_METRIC_DATA, "Daten");
         putOne("de", EXIT_BTN_OK, "OK");
+        putOne("de", LOG_FOLDER_TITLE, "Speicherordner für Protokolle");
+        putOne("de", LOG_FOLDER_PICKED, "Protokollordner: ");
+        putOne("de", LOG_FOLDER_RESET, "Ordner auf Download/SBrowserX-logs zurückgesetzt");
         putOne("fr", EXIT_SUMMARY_TITLE, "Résumé de session à la sortie");
         putOne("fr", EXIT_SUMMARY_SUMMARY, "Afficher la carte CPU, GPU, RAM, batterie et données avant de quitter");
         putOne("fr", EXIT_CARD_TITLE, "Résumé de session");
@@ -668,6 +689,9 @@ public final class SBrowserXStrings {
         putOne("fr", EXIT_METRIC_BATTERY, "Batterie");
         putOne("fr", EXIT_METRIC_DATA, "Données");
         putOne("fr", EXIT_BTN_OK, "OK");
+        putOne("fr", LOG_FOLDER_TITLE, "Dossier des journaux");
+        putOne("fr", LOG_FOLDER_PICKED, "Dossier des journaux : ");
+        putOne("fr", LOG_FOLDER_RESET, "Dossier réinitialisé sur Download/SBrowserX-logs");
         putOne("it", EXIT_SUMMARY_TITLE, "Riepilogo sessione all'uscita");
         putOne("it", EXIT_SUMMARY_SUMMARY, "Mostra scheda CPU, GPU, RAM, batteria e dati prima di chiudere");
         putOne("it", EXIT_CARD_TITLE, "Riepilogo sessione");
@@ -681,6 +705,9 @@ public final class SBrowserXStrings {
         putOne("it", EXIT_METRIC_BATTERY, "Batteria");
         putOne("it", EXIT_METRIC_DATA, "Dati");
         putOne("it", EXIT_BTN_OK, "OK");
+        putOne("it", LOG_FOLDER_TITLE, "Cartella salvataggio log");
+        putOne("it", LOG_FOLDER_PICKED, "Cartella log: ");
+        putOne("it", LOG_FOLDER_RESET, "Cartella ripristinata su Download/SBrowserX-logs");
         putOne("pl", EXIT_SUMMARY_TITLE, "Podsumowanie sesji przy wyjściu");
         putOne("pl", EXIT_SUMMARY_SUMMARY, "Pokaż kartę CPU, GPU, RAM, baterii i danych przed zamknięciem");
         putOne("pl", EXIT_CARD_TITLE, "Podsumowanie sesji");
@@ -694,6 +721,9 @@ public final class SBrowserXStrings {
         putOne("pl", EXIT_METRIC_BATTERY, "Bateria");
         putOne("pl", EXIT_METRIC_DATA, "Dane");
         putOne("pl", EXIT_BTN_OK, "OK");
+        putOne("pl", LOG_FOLDER_TITLE, "Folder zapisu logów");
+        putOne("pl", LOG_FOLDER_PICKED, "Folder logów: ");
+        putOne("pl", LOG_FOLDER_RESET, "Folder przywrócono do Download/SBrowserX-logs");
         putOne("tr", EXIT_SUMMARY_TITLE, "Çıkışta oturum özeti");
         putOne("tr", EXIT_SUMMARY_SUMMARY, "Kapatmadan önce CPU, GPU, RAM, pil ve veri kartını göster");
         putOne("tr", EXIT_CARD_TITLE, "Oturum özeti");
@@ -707,6 +737,9 @@ public final class SBrowserXStrings {
         putOne("tr", EXIT_METRIC_BATTERY, "Pil");
         putOne("tr", EXIT_METRIC_DATA, "Veri");
         putOne("tr", EXIT_BTN_OK, "Tamam");
+        putOne("tr", LOG_FOLDER_TITLE, "Günlük kayıt klasörü");
+        putOne("tr", LOG_FOLDER_PICKED, "Günlük klasörü: ");
+        putOne("tr", LOG_FOLDER_RESET, "Klasör Download/SBrowserX-logs olarak sıfırlandı");
         putOne("ar", EXIT_SUMMARY_TITLE, "ملخص الجلسة عند الخروج");
         putOne("ar", EXIT_SUMMARY_SUMMARY, "عرض بطاقة المعالج والرسوميات والذاكرة والبطارية والبيانات قبل الإغلاق");
         putOne("ar", EXIT_CARD_TITLE, "ملخص الجلسة");
@@ -720,6 +753,9 @@ public final class SBrowserXStrings {
         putOne("ar", EXIT_METRIC_BATTERY, "البطارية");
         putOne("ar", EXIT_METRIC_DATA, "البيانات");
         putOne("ar", EXIT_BTN_OK, "موافق");
+        putOne("ar", LOG_FOLDER_TITLE, "مجلد حفظ السجلات");
+        putOne("ar", LOG_FOLDER_PICKED, "مجلد السجلات: ");
+        putOne("ar", LOG_FOLDER_RESET, "تمت إعادة المجلد إلى Download/SBrowserX-logs");
         putOne("fa", EXIT_SUMMARY_TITLE, "خلاصه نشست هنگام خروج");
         putOne("fa", EXIT_SUMMARY_SUMMARY, "نمایش کارت پردازنده، گرافیک، رم، باتری و داده پیش از بستن");
         putOne("fa", EXIT_CARD_TITLE, "خلاصه نشست");
@@ -733,6 +769,9 @@ public final class SBrowserXStrings {
         putOne("fa", EXIT_METRIC_BATTERY, "باتری");
         putOne("fa", EXIT_METRIC_DATA, "داده");
         putOne("fa", EXIT_BTN_OK, "تأیید");
+        putOne("fa", LOG_FOLDER_TITLE, "پوشه ذخیره گزارش‌ها");
+        putOne("fa", LOG_FOLDER_PICKED, "پوشه گزارش‌ها: ");
+        putOne("fa", LOG_FOLDER_RESET, "پوشه به Download/SBrowserX-logs بازنشانی شد");
         putOne("hi", EXIT_SUMMARY_TITLE, "बाहर निकलते समय सत्र सारांश");
         putOne("hi", EXIT_SUMMARY_SUMMARY, "बंद करने से पहले CPU, GPU, RAM, बैटरी और डेटा कार्ड दिखाएं");
         putOne("hi", EXIT_CARD_TITLE, "सत्र सारांश");
@@ -746,6 +785,9 @@ public final class SBrowserXStrings {
         putOne("hi", EXIT_METRIC_BATTERY, "बैटरी");
         putOne("hi", EXIT_METRIC_DATA, "डेटा");
         putOne("hi", EXIT_BTN_OK, "ठीक है");
+        putOne("hi", LOG_FOLDER_TITLE, "लॉग सेव फ़ोल्डर");
+        putOne("hi", LOG_FOLDER_PICKED, "लॉग फ़ोल्डर चुना गया: ");
+        putOne("hi", LOG_FOLDER_RESET, "फ़ोल्डर Download/SBrowserX-logs पर रीसेट किया गया");
         putOne("zh", EXIT_SUMMARY_TITLE, "退出时显示会话摘要");
         putOne("zh", EXIT_SUMMARY_SUMMARY, "关闭前显示 CPU、GPU、内存、电池和流量卡片");
         putOne("zh", EXIT_CARD_TITLE, "会话摘要");
@@ -759,6 +801,9 @@ public final class SBrowserXStrings {
         putOne("zh", EXIT_METRIC_BATTERY, "电池");
         putOne("zh", EXIT_METRIC_DATA, "流量");
         putOne("zh", EXIT_BTN_OK, "确定");
+        putOne("zh", LOG_FOLDER_TITLE, "日志保存文件夹");
+        putOne("zh", LOG_FOLDER_PICKED, "日志文件夹已选: ");
+        putOne("zh", LOG_FOLDER_RESET, "已重置为 Download/SBrowserX-logs");
         putOne("ja", EXIT_SUMMARY_TITLE, "終了時にセッション概要を表示");
         putOne("ja", EXIT_SUMMARY_SUMMARY, "終了前にCPU・GPU・RAM・バッテリー・通信量カードを表示");
         putOne("ja", EXIT_CARD_TITLE, "セッション概要");
@@ -772,6 +817,9 @@ public final class SBrowserXStrings {
         putOne("ja", EXIT_METRIC_BATTERY, "バッテリー");
         putOne("ja", EXIT_METRIC_DATA, "データ");
         putOne("ja", EXIT_BTN_OK, "OK");
+        putOne("ja", LOG_FOLDER_TITLE, "ログ保存フォルダ");
+        putOne("ja", LOG_FOLDER_PICKED, "ログフォルダ: ");
+        putOne("ja", LOG_FOLDER_RESET, "Download/SBrowserX-logs にリセットしました");
         putOne("ko", EXIT_SUMMARY_TITLE, "종료 시 세션 요약 표시");
         putOne("ko", EXIT_SUMMARY_SUMMARY, "종료 전 CPU, GPU, RAM, 배터리 및 데이터 카드 표시");
         putOne("ko", EXIT_CARD_TITLE, "세션 요약");
@@ -785,6 +833,9 @@ public final class SBrowserXStrings {
         putOne("ko", EXIT_METRIC_BATTERY, "배터리");
         putOne("ko", EXIT_METRIC_DATA, "데이터");
         putOne("ko", EXIT_BTN_OK, "확인");
+        putOne("ko", LOG_FOLDER_TITLE, "로그 저장 폴더");
+        putOne("ko", LOG_FOLDER_PICKED, "로그 폴더: ");
+        putOne("ko", LOG_FOLDER_RESET, "Download/SBrowserX-logs로 초기화됨");
         putOne("id", EXIT_SUMMARY_TITLE, "Ringkasan sesi saat keluar");
         putOne("id", EXIT_SUMMARY_SUMMARY, "Tampilkan kartu CPU, GPU, RAM, baterai, dan data sebelum menutup");
         putOne("id", EXIT_CARD_TITLE, "Ringkasan sesi");
@@ -798,6 +849,9 @@ public final class SBrowserXStrings {
         putOne("id", EXIT_METRIC_BATTERY, "Baterai");
         putOne("id", EXIT_METRIC_DATA, "Data");
         putOne("id", EXIT_BTN_OK, "OK");
+        putOne("id", LOG_FOLDER_TITLE, "Folder penyimpanan log");
+        putOne("id", LOG_FOLDER_PICKED, "Folder log: ");
+        putOne("id", LOG_FOLDER_RESET, "Folder diatur ulang ke Download/SBrowserX-logs");
         putOne("vi", EXIT_SUMMARY_TITLE, "Tóm tắt phiên khi thoát");
         putOne("vi", EXIT_SUMMARY_SUMMARY, "Hiển thị thẻ CPU, GPU, RAM, pin và dữ liệu trước khi đóng");
         putOne("vi", EXIT_CARD_TITLE, "Tóm tắt phiên");
@@ -811,6 +865,9 @@ public final class SBrowserXStrings {
         putOne("vi", EXIT_METRIC_BATTERY, "Pin");
         putOne("vi", EXIT_METRIC_DATA, "Dữ liệu");
         putOne("vi", EXIT_BTN_OK, "OK");
+        putOne("vi", LOG_FOLDER_TITLE, "Thư mục lưu nhật ký");
+        putOne("vi", LOG_FOLDER_PICKED, "Thư mục nhật ký: ");
+        putOne("vi", LOG_FOLDER_RESET, "Đã đặt lại về Download/SBrowserX-logs");
         putOne("nl", EXIT_SUMMARY_TITLE, "Sessieoverzicht bij afsluiten");
         putOne("nl", EXIT_SUMMARY_SUMMARY, "Toon CPU-, GPU-, RAM-, batterij- en datakaart voor het sluiten");
         putOne("nl", EXIT_CARD_TITLE, "Sessieoverzicht");
@@ -824,6 +881,9 @@ public final class SBrowserXStrings {
         putOne("nl", EXIT_METRIC_BATTERY, "Batterij");
         putOne("nl", EXIT_METRIC_DATA, "Gegevens");
         putOne("nl", EXIT_BTN_OK, "OK");
+        putOne("nl", LOG_FOLDER_TITLE, "Map voor logbestanden");
+        putOne("nl", LOG_FOLDER_PICKED, "Logmap: ");
+        putOne("nl", LOG_FOLDER_RESET, "Map hersteld naar Download/SBrowserX-logs");
         putOne("sw", EXIT_SUMMARY_TITLE, "Muhtasari wa kipindi ukiondoka");
         putOne("sw", EXIT_SUMMARY_SUMMARY, "Onyesha kadi ya CPU, GPU, RAM, betri na data kabla ya kufunga");
         putOne("sw", EXIT_CARD_TITLE, "Muhtasari wa kipindi");
@@ -837,6 +897,9 @@ public final class SBrowserXStrings {
         putOne("sw", EXIT_METRIC_BATTERY, "Betri");
         putOne("sw", EXIT_METRIC_DATA, "Data");
         putOne("sw", EXIT_BTN_OK, "Sawa");
+        putOne("sw", LOG_FOLDER_TITLE, "Folda ya kuhifadhi kumbukumbu");
+        putOne("sw", LOG_FOLDER_PICKED, "Folda ya kumbukumbu: ");
+        putOne("sw", LOG_FOLDER_RESET, "Folda imerejeshwa kuwa Download/SBrowserX-logs");
         putOne("en", COMPACT_BAR_BLUR_TITLE, "Semi-transparent compact bar");
         putOne("en", COMPACT_BAR_BLUR_SUMMARY, "Independent translucency & blur for the Compact floating bar");
         putOne("en", COMPACT_BAR_BLUR_LEVEL_TITLE, "Compact bar transparency");
