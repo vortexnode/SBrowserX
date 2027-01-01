@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -558,7 +559,7 @@ public final class SBrowserXSettingsActivity extends Activity {
             logFolderSummaryView.setText(formatLogFolderSummary());
         }
         if (saveLogSummaryView != null) {
-            saveLogSummaryView.setText(formatSaveLogSummary(SBrowserXStrings.getLang().equals("ru")));
+            saveLogSummaryView.setText(formatSaveLogSummary("ru".equalsIgnoreCase(java.util.Locale.getDefault().getLanguage())));
         }
         if (blurLevelValueView != null) {
             boolean blurOn = SBrowserXPrefs.isBottomBarBlurEnabled(this);
