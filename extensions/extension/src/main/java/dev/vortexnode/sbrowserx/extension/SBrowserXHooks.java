@@ -2748,7 +2748,7 @@ public final class SBrowserXHooks {
             inner.setPadding(0, 0, 0, 0);
             inner.setClipToOutline(true);
             inner.setElevation(floatingDp(ctx, 6f));
-            inner.setTranslationY(-floatingDp(ctx, 8f));
+            inner.setTranslationY(isFocusLayout(ctx) ? 0f : -floatingDp(ctx, 8f));
             if (bottombar instanceof ViewGroup) {
                 ((ViewGroup) bottombar).setClipChildren(false);
                 ((ViewGroup) bottombar).setClipToPadding(false);
@@ -2801,6 +2801,33 @@ public final class SBrowserXHooks {
     public static void applyFloatingToolbarLayoutAndBackground(View toolbar) {
         if (toolbar == null) return;
         Context ctx = toolbar.getContext();
+        if (isCompactLayoutActive()) {
+            try {
+                if (ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx) && SBrowserXPrefs.isCompactBarBlurEnabled(ctx)) {
+                    boolean isEditCompact = false;
+                    try {
+                        Object loc = toolbar.getClass().getMethod("getLocationBar").invoke(toolbar);
+                        if (loc != null) isEditCompact = Boolean.TRUE.equals(loc.getClass().getMethod("isEditMode").invoke(loc));
+                    } catch (Throwable ignored) {}
+                    Object o = toolbar.getClass().getMethod("getOuterLayout").invoke(toolbar);
+                    if (o instanceof View) {
+                        View outerC = (View) o;
+                        if (isEditCompact) {
+                            clearSemBlurEffect(outerC);
+                        } else if (isOneUiWindowBlurHardwareSupported()) {
+                            boolean night = isBrowserNightMode(ctx);
+                            int pct = SBrowserXPrefs.getCompactBarTransparency(ctx);
+                            int alpha = clampByte(Math.round((100 - pct) * 2.55f * (night ? 0.68f : 0.78f)));
+                            int rgb = night ? (isAmoledBlackEnabled() ? 0x050608 : 0x1A1D26) : 0xF4F6FA;
+                            float cornerPx = floatingDp(ctx, 26f);
+                            applySemBlurInfo(outerC, 120, withAlpha(rgb, alpha), cornerPx);
+                            outerC.setClipToOutline(true);
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+            return;
+        }
         if (!isFloatingNavBarActive(ctx)) return;
         try {
             boolean isEdit = false;
@@ -2845,7 +2872,7 @@ public final class SBrowserXHooks {
                 ((ViewGroup) toolbar.getParent()).setClipToPadding(false);
             }
             boolean focus = isFocusLayout(ctx);
-            outer.setTranslationY(focus ? -floatingDp(ctx, 8f) : 0f);
+            outer.setTranslationY(0f);
             if (!focus && outer.getTop() > 0) {
                 sFloatingTopBarOffsetPx = outer.getTop();
             }
@@ -2918,7 +2945,11 @@ public final class SBrowserXHooks {
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM rect=[" + marginH + ",0," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus);
                 return new int[] { marginH, 0, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
-                if (focus) return null;
+                if (focus) {
+                    int radius = floatingDp(ctx, 22f);
+                    SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur TOP_FOCUS rect=[" + marginH + ",0," + floatingW + "," + height + "] r=" + radius);
+                    return new int[] { marginH, 0, floatingW, height, radius };
+                }
                 int topOff = sFloatingTopBarOffsetPx;
                 if (topOff <= 0 && height > floatingDp(ctx, 64f)) {
                     int resId = ctx.getResources().getIdentifier("status_bar_height", "dimen", "android");
@@ -3102,7 +3133,7 @@ public final class SBrowserXHooks {
                 win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 win.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                win.setDimAmount(night ? 0.22f : 0.16f);
+                win.setDimAmount(night ? 0.58f : 0.38f);
             } catch (Throwable ignored) {}
         }
         int pct = SBrowserXPrefs.isMoreMenuBlurEnabled(ctx)
@@ -3118,7 +3149,7 @@ public final class SBrowserXHooks {
             clearSemBlurEffect(card);
         }
         int strokePx = Math.max(1, Math.round(d * 0.9f));
-        int strokeColor = night ? 0x38FFFFFF : 0x55FFFFFF;
+        int strokeColor = night ? 0x44FFFFFF : 0x55FFFFFF;
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setCornerRadius(cornerPx);
