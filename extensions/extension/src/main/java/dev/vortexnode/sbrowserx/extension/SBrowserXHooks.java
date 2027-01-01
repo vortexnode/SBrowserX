@@ -2564,6 +2564,114 @@ public final class SBrowserXHooks {
     private static volatile Field sBottombarMainLayoutField = null;
     private static volatile Method sDeviceLayoutIsLandOrTab = null;
     private static volatile Method sDeviceLayoutGetNavBarH = null;
+    private static volatile boolean sBypassExitSummaryOnce = false;
+
+    // mode: 0 = all 4 corners, 1 = top corners only, 2 = bottom corners only
+    private static void applyFloatingOutline(View v, final int mode, final int radiusPx) {
+        if (v == null || radiusPx <= 0) return;
+        v.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                int w = view.getWidth();
+                int h = view.getHeight();
+                if (w <= 0 || h <= 0) return;
+                if (mode == 1) {
+                    outline.setRoundRect(0, 0, w, h + radiusPx, radiusPx);
+                } else if (mode == 2) {
+                    outline.setRoundRect(0, -radiusPx, w, h, radiusPx);
+                } else {
+                    outline.setRoundRect(0, 0, w, h, radiusPx);
+                }
+            }
+        });
+        v.setClipToOutline(true);
+    }
+
+    private static Drawable wrapWithFloatingStroke(Context ctx, Drawable base, int mode, float radiusPx) {
+        boolean night = isBrowserNightMode(ctx);
+        int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density * 0.75f));
+        int strokeColor = night ? 0x29FFFFFF : 0x1D000000;
+        GradientDrawable border = new GradientDrawable();
+        border.setColor(0x00000000);
+        if (mode == 1) {
+            border.setCornerRadii(new float[] { radiusPx, radiusPx, radiusPx, radiusPx, 0f, 0f, 0f, 0f });
+        } else if (mode == 2) {
+            border.setCornerRadii(new float[] { 0f, 0f, 0f, 0f, radiusPx, radiusPx, radiusPx, radiusPx });
+        } else {
+            border.setCornerRadius(radiusPx);
+        }
+        border.setStroke(strokePx, strokeColor);
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new Drawable[] { base, border });
+        if (mode == 1) {
+            ld.setLayerInset(1, 0, 0, 0, -strokePx - 1);
+        } else if (mode == 2) {
+            ld.setLayerInset(1, 0, -strokePx - 1, 0, 0);
+        }
+        return ld;
+    }
+
+    public static void applyFloatingNativePageBlur(Object nativePageToolbarBlur) {
+        if (nativePageToolbarBlur == null) return;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx)) return;
+            Field fTb = nativePageToolbarBlur.getClass().getDeclaredField("mToolbar");
+            fTb.setAccessible(true);
+            Object tb = fTb.get(nativePageToolbarBlur);
+            if (tb instanceof View) {
+                applyFloatingToolbarLayoutAndBackground((View) tb);
+            }
+            Field fBb = nativePageToolbarBlur.getClass().getDeclaredField("mBottombar");
+            fBb.setAccessible(true);
+            Object bb = fBb.get(nativePageToolbarBlur);
+            if (bb instanceof View) {
+                applyFloatingBottombarLayout((View) bb);
+            }
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "nativePageBlur synced (focus=" + isFocusLayout(ctx) + ")");
+        } catch (Throwable t) {
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "nativePageBlur err: " + t.getClass().getSimpleName());
+        }
+    }
+
+    public static boolean interceptAskExit(Object appMenuMore) {
+        if (appMenuMore == null) return false;
+        if (sBypassExitSummaryOnce) {
+            sBypassExitSummaryOnce = false;
+            return false;
+        }
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (ctx == null || !SBrowserXPrefs.isExitSummaryEnabled(ctx)) return false;
+
+            Activity act = null;
+            Class<?> cls = appMenuMore.getClass();
+            while (cls != null && act == null) {
+                try {
+                    Field fAct = cls.getDeclaredField("mActivity");
+                    fAct.setAccessible(true);
+                    Object o = fAct.get(appMenuMore);
+                    if (o instanceof Activity) act = (Activity) o;
+                } catch (Throwable ignored) {}
+                cls = cls.getSuperclass();
+            }
+            if (act == null || act.isFinishing() || act.isDestroyed()) return false;
+
+            SBrowserXLogManager.attachFrameMetrics(act);
+            final Activity finalAct = act;
+            SBrowserXExitSummaryDialog.show(finalAct, () -> {
+                sBypassExitSummaryOnce = true;
+                try {
+                    appMenuMore.getClass().getMethod("askExit").invoke(appMenuMore);
+                } catch (Throwable t) {
+                    try { finalAct.finish(); } catch (Throwable ignored) {}
+                }
+            });
+            return true;
+        } catch (Throwable t) {
+            SBrowserXLogManager.logEvent("EXIT_SUMMARY", "intercept err: " + t.getClass().getSimpleName());
+            return false;
+        }
+    }
 
     private static boolean isFloatingNavBarActive(Context ctx) {
         try {
@@ -2654,34 +2762,32 @@ public final class SBrowserXHooks {
         Context ctx = bottombar.getContext();
         if (!isFloatingNavBarActive(ctx)) return;
         try {
+            if (ctx instanceof Activity) SBrowserXLogManager.attachFrameMetrics((Activity) ctx);
             View inner = getBottombarMainLayout(bottombar);
             if (inner == null) return;
+            boolean focus = isFocusLayout(ctx);
+            int mode = focus ? 2 : 0;
+            int rPx = floatingDp(ctx, focus ? 26f : 24f);
+
             Drawable outerBg = bottombar.getBackground();
-            GradientDrawable cardBg;
-            if (outerBg instanceof GradientDrawable) {
-                cardBg = (GradientDrawable) outerBg.mutate();
+            Drawable baseBg;
+            if (outerBg != null) {
+                baseBg = outerBg.mutate();
+                bottombar.setBackground(null);
+            } else if (inner.getBackground() != null) {
+                applyFloatingOutline(inner, mode, rPx);
+                return;
             } else {
                 int fallbackColor = isBrowserNightMode(ctx)
                         ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF1C1C22)
                         : 0xFFF5F5F7;
-                cardBg = createBottombarGlassDrawable(ctx, fallbackColor);
+                baseBg = createBottombarGlassDrawable(ctx, fallbackColor);
             }
-            boolean focus = isFocusLayout(ctx);
-            float r = floatingDp(ctx, focus ? 26f : 24f);
-            if (focus) {
-                cardBg.setCornerRadii(new float[] { 0f, 0f, 0f, 0f, r, r, r, r });
-            } else {
-                cardBg.setCornerRadius(r);
-            }
-            boolean night = isBrowserNightMode(ctx);
-            int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density * 0.75f));
-            int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
-            cardBg.setStroke(strokePx, strokeColor);
-
-            bottombar.setBackground(null);
-            inner.setBackground(cardBg);
-            inner.setClipToOutline(true);
+            inner.setBackground(wrapWithFloatingStroke(ctx, baseBg, mode, rPx));
+            applyFloatingOutline(inner, mode, rPx);
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "bottombar focus=" + focus + " r=" + rPx + " navH=" + sFloatingNavBarHeightPx);
         } catch (Throwable t) {
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "bottombarBg err: " + t.getClass().getSimpleName());
             Log.w(TAG, "applyFloatingBottombarBackground failed", t);
         }
     }
@@ -2732,24 +2838,18 @@ public final class SBrowserXHooks {
                 sFloatingTopBarOffsetPx = outer.getTop();
             }
 
+            int mode = focus ? 1 : 0;
+            int rPx = floatingDp(ctx, focus ? 26f : 24f);
             Drawable outerBg = toolbar.getBackground();
-            if (outerBg instanceof GradientDrawable) {
-                GradientDrawable cardBg = (GradientDrawable) outerBg.mutate();
-                float r = floatingDp(ctx, focus ? 26f : 24f);
-                if (focus) {
-                    cardBg.setCornerRadii(new float[] { r, r, r, r, 0f, 0f, 0f, 0f });
-                } else {
-                    cardBg.setCornerRadius(r);
-                }
-                boolean night = isBrowserNightMode(ctx);
-                int strokePx = Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density * 0.75f));
-                int strokeColor = night ? 0x26FFFFFF : 0x1A000000;
-                cardBg.setStroke(strokePx, strokeColor);
-
+            if (outerBg != null) {
+                Drawable baseBg = outerBg.mutate();
                 toolbar.setBackground(null);
-                outer.setBackground(cardBg);
-                outer.setClipToOutline(true);
+                outer.setBackground(wrapWithFloatingStroke(ctx, baseBg, mode, rPx));
+                applyFloatingOutline(outer, mode, rPx);
                 outer.setElevation(floatingDp(ctx, 6f));
+                SBrowserXLogManager.logEvent("FLOAT_NAV", "toolbar focus=" + focus + " r=" + rPx + " topOff=" + sFloatingTopBarOffsetPx);
+            } else if (outer.getBackground() != null) {
+                applyFloatingOutline(outer, mode, rPx);
             }
         } catch (Throwable t) {
             Log.w(TAG, "applyFloatingToolbarLayoutAndBackground failed", t);
@@ -2777,6 +2877,7 @@ public final class SBrowserXHooks {
                         ? (height - navH)
                         : Math.max(minCardH, height);
                 int radius = focus ? floatingDp(ctx, 26f) : Math.max(1, cardH / 2);
+                SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM rect=[" + marginH + ",0," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus);
                 return new int[] { marginH, 0, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
                 if (focus) return null;
@@ -2788,6 +2889,7 @@ public final class SBrowserXHooks {
                 if (topOff < 0 || topOff >= height - floatingDp(ctx, 32f)) topOff = 0;
                 int cardH = Math.max(floatingDp(ctx, 44f), height - topOff);
                 int radius = Math.max(1, cardH / 2);
+                SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur TOP rect=[" + marginH + "," + topOff + "," + floatingW + "," + cardH + "] r=" + radius);
                 return new int[] { marginH, topOff, floatingW, cardH, radius };
             }
             return null;

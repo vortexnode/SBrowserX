@@ -426,5 +426,42 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
                 invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingToolbarLayoutAndBackground(Landroid/view/View;)V
             """.trimIndent(),
         )
+
+        // 19. NativePageToolbarBlur.updateBlur()V (p0 intact before return-void)
+        // Applies rounded floating outlines & moves Start Page blurred LayerDrawable onto inner bar layouts.
+        val nativeBlurUpdate = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/toolbar/blur/NativePageToolbarBlur;",
+            methodName = "updateBlur",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        )
+        val nativeBlurUpdateInsns = nativeBlurUpdate.implementation?.instructions
+            ?: error("Missing instructions in NativePageToolbarBlur.updateBlur")
+        nativeBlurUpdate.addInstructions(
+            nativeBlurUpdateInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingNativePageBlur(Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 20. AppMenuMore.askExit()V (.registers 5; v0 free at entry)
+        // Shows optional One UI 8.5 Session Summary Exit Widget before terminating the browser.
+        val askExitMethod = findMethodOrThrow(
+            classType = "Lcom/sec/android/app/sbrowser/main_view/menu/AppMenuMore;",
+            methodName = "askExit",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        )
+        askExitMethod.addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->interceptAskExit(Ljava/lang/Object;)Z
+                move-result v0
+                if-eqz v0, :sbrowserx_stock_exit
+                return-void
+                :sbrowserx_stock_exit
+                nop
+            """.trimIndent(),
+        )
     }
 }

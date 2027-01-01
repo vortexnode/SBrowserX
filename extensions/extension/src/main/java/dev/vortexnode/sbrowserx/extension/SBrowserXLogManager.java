@@ -1,6 +1,7 @@
 package dev.vortexnode.sbrowserx.extension;
 
 import android.app.Activity;
+import android.app.Application;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -8,11 +9,19 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.IntentFilter;
+import android.net.TrafficStats;
+import android.os.BatteryManager;
+import android.os.Debug;
 import android.os.Process;
+import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.view.FrameMetrics;
+import android.view.Window;
 import android.util.Log;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -33,9 +42,61 @@ import java.util.Locale;
 public final class SBrowserXLogManager {
     private static final String TAG = "SBrowserXLog";
     private static final String LAST_CRASH_FILE = "sbrowserx_last_crash.txt";
+    private static final String TELEMETRY_FILE = "sbrowserx_telemetry.log";
     private static final String DOWNLOAD_SUBDIR = "SBrowserX-logs";
+    private static final int MAX_RING_EVENTS = 500;
+    private static final long MAX_TELEMETRY_BYTES = 512L * 1024L;
+    private static final long SAMPLE_INTERVAL_MS = 60_000L;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static volatile boolean sCrashHandlerInstalled = false;
+
+    // --- Lightweight Telemetry State ---
+    private static volatile boolean sTelemetryInited = false;
+    private static volatile Context sAppCtx = null;
+    private static volatile long sSessionStartWallMs = 0L;
+    private static volatile long sSessionStartCpuMs = 0L;
+    private static volatile long sLastSampleWallMs = 0L;
+    private static volatile long sLastSampleCpuMs = 0L;
+    private static volatile long sStartRxBytes = -1L;
+    private static volatile long sStartTxBytes = -1L;
+    private static volatile int sStartBatteryPct = -1;
+    private static volatile int sStartChargeUah = -1;
+
+    private static final Object TELEMETRY_LOCK = new Object();
+    private static final java.util.ArrayDeque<String> sEventRing = new java.util.ArrayDeque<>(MAX_RING_EVENTS);
+    private static final java.util.HashMap<String, String> sLastDedupByTag = new java.util.HashMap<>();
+    private static double sCpuPctSum = 0.0;
+    private static double sCpuPctPeak = 0.0;
+    private static int sCpuSamples = 0;
+    private static long sRamMbSum = 0L;
+    private static long sRamMbPeak = 0L;
+    private static long sLastRamMb = 0L;
+    private static int sRamSamples = 0;
+    private static int sAnomalyCount = 0;
+
+    // FrameMetrics counters (API 24+)
+    private static volatile long sTotalFrames = 0L;
+    private static volatile long sJankFrames = 0L;
+    private static volatile long sFreezeFrames = 0L;
+    private static volatile double sFrameTotalMsSum = 0.0;
+    private static volatile double sFrameMaxMs = 0.0;
+    private static volatile int sFrameMetricsWindowHash = 0;
+
+    public static final class SessionSnapshot {
+        public long durationSec;
+        public double cpuAvgPct;
+        public double cpuPeakPct;
+        public double fpsAvg;
+        public double jankPct;
+        public long ramAvgMb;
+        public long ramPeakMb;
+        public int batteryDeltaPct;
+        public int batteryMahEst;
+        public float batteryTempC;
+        public long rxBytes;
+        public long txBytes;
+        public int statusLevel; // 0 = optimal, 1 = elevated, 2 = anomaly
+    }
 
     private SBrowserXLogManager() {}
 
@@ -45,10 +106,285 @@ public final class SBrowserXLogManager {
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         if (previous instanceof SbxCrashHandler) {
             sCrashHandlerInstalled = true;
+            initTelemetry(appCtx);
             return;
         }
         Thread.setDefaultUncaughtExceptionHandler(new SbxCrashHandler(appCtx, previous));
         sCrashHandlerInstalled = true;
+        initTelemetry(appCtx);
+    }
+
+    public static synchronized void initTelemetry(Context ctx) {
+        if (sTelemetryInited || ctx == null) return;
+        sAppCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        sTelemetryInited = true;
+        sSessionStartWallMs = SystemClock.elapsedRealtime();
+        sSessionStartCpuMs = Process.getElapsedCpuTime();
+        sLastSampleWallMs = sSessionStartWallMs;
+        sLastSampleCpuMs = sSessionStartCpuMs;
+        try {
+            int uid = Process.myUid();
+            long rx = TrafficStats.getUidRxBytes(uid);
+            long tx = TrafficStats.getUidTxBytes(uid);
+            if (rx >= 0) sStartRxBytes = rx;
+            if (tx >= 0) sStartTxBytes = tx;
+        } catch (Throwable ignored) {}
+        try {
+            BatteryManager bm = (BatteryManager) sAppCtx.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null) {
+                int cap = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (cap >= 0 && cap <= 100) sStartBatteryPct = cap;
+                int chg = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                if (chg > 0) sStartChargeUah = chg;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            if (sAppCtx instanceof Application) {
+                ((Application) sAppCtx).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+                    @Override public void onActivityCreated(Activity a, Bundle b) {}
+                    @Override public void onActivityStarted(Activity a) {}
+                    @Override public void onActivityResumed(Activity a) { attachFrameMetrics(a); }
+                    @Override public void onActivityPaused(Activity a) {}
+                    @Override public void onActivityStopped(Activity a) {}
+                    @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+                    @Override public void onActivityDestroyed(Activity a) {}
+                });
+            }
+        } catch (Throwable ignored) {}
+        scheduleNextSample();
+    }
+
+    private static void scheduleNextSample() {
+        MAIN_HANDLER.postDelayed(() -> {
+            try {
+                Context ctx = sAppCtx;
+                if (ctx != null && (SBrowserXPrefs.isDebugLoggingEnabled(ctx) || SBrowserXPrefs.isExitSummaryEnabled(ctx))) {
+                    sampleMetricsInternal(ctx, SBrowserXPrefs.isDebugLoggingEnabled(ctx));
+                }
+            } catch (Throwable ignored) {}
+            scheduleNextSample();
+        }, SAMPLE_INTERVAL_MS);
+    }
+
+    public static void attachFrameMetrics(Activity activity) {
+        if (activity == null || Build.VERSION.SDK_INT < 24) return;
+        try {
+            Context ctx = activity.getApplicationContext();
+            if (!SBrowserXPrefs.isDebugLoggingEnabled(ctx) && !SBrowserXPrefs.isExitSummaryEnabled(ctx)) return;
+            Window win = activity.getWindow();
+            if (win == null) return;
+            int h = System.identityHashCode(win);
+            if (h == sFrameMetricsWindowHash) return;
+            sFrameMetricsWindowHash = h;
+            win.addOnFrameMetricsAvailableListener((window, frameMetrics, dropCountSinceLastInvocation) -> {
+                try {
+                    long totalNs = frameMetrics.getMetric(FrameMetrics.TOTAL_DURATION);
+                    double totalMs = totalNs / 1_000_000.0;
+                    sTotalFrames++;
+                    sFrameTotalMsSum += totalMs;
+                    if (totalMs > sFrameMaxMs) sFrameMaxMs = totalMs;
+                    if (totalMs > 16.67) sJankFrames++;
+                    if (totalMs > 33.34) sFreezeFrames++;
+                } catch (Throwable ignored) {}
+            }, MAIN_HANDLER);
+        } catch (Throwable ignored) {}
+    }
+
+    public static void logEvent(String tag, String msg) {
+        Context ctx = sAppCtx != null ? sAppCtx : SBrowserXPrefs.getAppContext();
+        if (ctx == null || !SBrowserXPrefs.isDebugLoggingEnabled(ctx)) return;
+        if (tag == null || msg == null) return;
+        synchronized (TELEMETRY_LOCK) {
+            String prev = sLastDedupByTag.get(tag);
+            if (msg.equals(prev)) return;
+            sLastDedupByTag.put(tag, msg);
+            String line = readableTimestamp() + " [" + tag + "] " + msg;
+            if (sEventRing.size() >= MAX_RING_EVENTS) sEventRing.pollFirst();
+            sEventRing.addLast(line);
+            appendTelemetryFileLine(ctx, line);
+        }
+    }
+
+    private static void logAnomaly(Context ctx, String msg) {
+        synchronized (TELEMETRY_LOCK) {
+            sAnomalyCount++;
+            String line = readableTimestamp() + " [ANOMALY] " + msg;
+            if (sEventRing.size() >= MAX_RING_EVENTS) sEventRing.pollFirst();
+            sEventRing.addLast(line);
+            if (ctx != null && SBrowserXPrefs.isDebugLoggingEnabled(ctx)) {
+                appendTelemetryFileLine(ctx, line);
+            }
+        }
+    }
+
+    private static void appendTelemetryFileLine(Context ctx, String line) {
+        if (ctx == null) return;
+        try {
+            File f = new File(ctx.getFilesDir(), TELEMETRY_FILE);
+            if (f.exists() && f.length() > MAX_TELEMETRY_BYTES) {
+                File old = new File(ctx.getFilesDir(), TELEMETRY_FILE + ".1");
+                if (old.exists()) old.delete();
+                f.renameTo(old);
+            }
+            try (FileOutputStream fos = new FileOutputStream(f, true)) {
+                fos.write((line + "
+").getBytes(StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void sampleMetricsInternal(Context ctx, boolean writeLine) {
+        long nowWall = SystemClock.elapsedRealtime();
+        long nowCpu = Process.getElapsedCpuTime();
+        long dWall = Math.max(1L, nowWall - sLastSampleWallMs);
+        long dCpu = Math.max(0L, nowCpu - sLastSampleCpuMs);
+        sLastSampleWallMs = nowWall;
+        sLastSampleCpuMs = nowCpu;
+
+        int cores = Math.max(1, Runtime.getRuntime().availableProcessors());
+        double cpuPct = Math.min(100.0, (dCpu * 100.0) / (dWall * (double) cores));
+
+        Debug.MemoryInfo mi = new Debug.MemoryInfo();
+        Debug.getMemoryInfo(mi);
+        long pssMb = Math.max(1L, mi.getTotalPss() / 1024L);
+        long javaMb = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024L * 1024L);
+        long nativeMb = Debug.getNativeHeapAllocatedSize() / (1024L * 1024L);
+
+        int batPct = -1;
+        int curMa = 0;
+        float tempC = 0f;
+        try {
+            BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+            if (bm != null) {
+                batPct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                curMa = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) / 1000;
+            }
+            Intent bi = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (bi != null) {
+                tempC = bi.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+            }
+        } catch (Throwable ignored) {}
+
+        synchronized (TELEMETRY_LOCK) {
+            sCpuPctSum += cpuPct;
+            if (cpuPct > sCpuPctPeak) sCpuPctPeak = cpuPct;
+            sCpuSamples++;
+
+            if (sLastRamMb > 0 && (pssMb - sLastRamMb) > 80L) {
+                logAnomaly(ctx, "RAM jump +" + (pssMb - sLastRamMb) + " MB (" + sLastRamMb + " -> " + pssMb + " MB)");
+            }
+            sLastRamMb = pssMb;
+            sRamMbSum += pssMb;
+            if (pssMb > sRamMbPeak) sRamMbPeak = pssMb;
+            sRamSamples++;
+
+            if (cpuPct > 35.0) {
+                logAnomaly(ctx, String.format(Locale.US, "High CPU %.1f%% (cores=%d)", cpuPct, cores));
+            }
+            double jankPct = sTotalFrames > 0 ? (sJankFrames * 100.0 / sTotalFrames) : 0.0;
+            if (sTotalFrames >= 30 && jankPct > 10.0) {
+                logAnomaly(ctx, String.format(Locale.US, "High jank %.1f%% (freeze=%d, max=%.1fms)", jankPct, sFreezeFrames, sFrameMaxMs));
+            }
+
+            if (writeLine) {
+                String line = String.format(Locale.US,
+                        "%s [TELEMETRY] cpu=%.1f%% ram=%dMB(java=%d,nat=%d) frames=%d(jank=%d,max=%.1fms) bat=%d%%(%dmA,%.1fC)",
+                        readableTimestamp(), cpuPct, pssMb, javaMb, nativeMb,
+                        sTotalFrames, sJankFrames, sFrameMaxMs, batPct, curMa, tempC);
+                if (sEventRing.size() >= MAX_RING_EVENTS) sEventRing.pollFirst();
+                sEventRing.addLast(line);
+                appendTelemetryFileLine(ctx, line);
+            }
+        }
+    }
+
+    public static SessionSnapshot captureSessionSnapshot(Context ctx) {
+        SessionSnapshot s = new SessionSnapshot();
+        try {
+            if (!sTelemetryInited && ctx != null) initTelemetry(ctx);
+            sampleMetricsInternal(ctx, false);
+
+            long nowWall = SystemClock.elapsedRealtime();
+            s.durationSec = Math.max(1L, (nowWall - sSessionStartWallMs) / 1000L);
+
+            synchronized (TELEMETRY_LOCK) {
+                s.cpuAvgPct = sCpuSamples > 0 ? (sCpuPctSum / sCpuSamples) : 0.0;
+                s.cpuPeakPct = sCpuPctPeak;
+                s.ramAvgMb = sRamSamples > 0 ? (sRamMbSum / sRamSamples) : sLastRamMb;
+                s.ramPeakMb = Math.max(sRamMbPeak, s.ramAvgMb);
+                s.jankPct = sTotalFrames > 0 ? (sJankFrames * 100.0 / sTotalFrames) : 0.0;
+                if (sTotalFrames > 0 && sFrameTotalMsSum > 0.0) {
+                    double avgFrameMs = sFrameTotalMsSum / sTotalFrames;
+                    s.fpsAvg = Math.min(120.0, 1000.0 / Math.max(8.33, avgFrameMs));
+                } else {
+                    s.fpsAvg = 0.0;
+                }
+            }
+
+            try {
+                int uid = Process.myUid();
+                long rx = TrafficStats.getUidRxBytes(uid);
+                long tx = TrafficStats.getUidTxBytes(uid);
+                s.rxBytes = (sStartRxBytes >= 0 && rx >= sStartRxBytes) ? (rx - sStartRxBytes) : 0L;
+                s.txBytes = (sStartTxBytes >= 0 && tx >= sStartTxBytes) ? (tx - sStartTxBytes) : 0L;
+            } catch (Throwable ignored) {}
+
+            try {
+                BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+                if (bm != null) {
+                    int nowPct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                    if (sStartBatteryPct >= 0 && nowPct >= 0) {
+                        s.batteryDeltaPct = sStartBatteryPct - nowPct;
+                    }
+                    int nowChg = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                    if (sStartChargeUah > 0 && nowChg > 0 && sStartChargeUah >= nowChg) {
+                        s.batteryMahEst = (sStartChargeUah - nowChg) / 1000;
+                    }
+                }
+                Intent bi = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (bi != null) {
+                    s.batteryTempC = bi.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+                }
+            } catch (Throwable ignored) {}
+
+            if (sAnomalyCount > 0 || s.cpuPeakPct > 45.0 || s.jankPct > 12.0) {
+                s.statusLevel = 2;
+            } else if (s.cpuAvgPct > 15.0 || s.jankPct > 5.0 || s.ramPeakMb > 700) {
+                s.statusLevel = 1;
+            } else {
+                s.statusLevel = 0;
+            }
+        } catch (Throwable ignored) {}
+        return s;
+    }
+
+    private static String buildTelemetrySummary(Context ctx) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            SessionSnapshot snap = captureSessionSnapshot(ctx);
+            sb.append("=== Telemetry Summary ===
+");
+            sb.append(String.format(Locale.US,
+                    "Session: %ds | CPU avg=%.1f%% peak=%.1f%% | GPU fps=%.0f jank=%.1f%%(freeze=%d) | RAM avg=%dMB peak=%dMB | Bat delta=%d%% (~%dmAh, %.1fC) | Data rx=%dKB tx=%dKB | Anomalies=%d
+",
+                    snap.durationSec, snap.cpuAvgPct, snap.cpuPeakPct, snap.fpsAvg, snap.jankPct, sFreezeFrames,
+                    snap.ramAvgMb, snap.ramPeakMb, snap.batteryDeltaPct, snap.batteryMahEst, snap.batteryTempC,
+                    snap.rxBytes / 1024L, snap.txBytes / 1024L, sAnomalyCount));
+            synchronized (TELEMETRY_LOCK) {
+                if (!sEventRing.isEmpty()) {
+                    sb.append("
+=== Telemetry Events (").append(sEventRing.size()).append(") ===
+");
+                    for (String ev : sEventRing) {
+                        sb.append(ev).append('
+');
+                    }
+                }
+            }
+            sb.append('
+');
+        } catch (Throwable ignored) {}
+        return sb.toString();
     }
 
     private static final class SbxCrashHandler implements Thread.UncaughtExceptionHandler {
@@ -165,6 +501,7 @@ public final class SBrowserXLogManager {
     public static String collectLiveLog(Context ctx) {
         StringBuilder sb = new StringBuilder();
         sb.append(buildHeader(ctx, "DIAGNOSTIC LOG"));
+        sb.append(buildTelemetrySummary(ctx));
         sb.append("=== Process Logcat ===\n");
         sb.append(capturePidLogcat(ctx, 1500));
         String lastCrash = readInternalCrash(ctx);
@@ -215,6 +552,17 @@ public final class SBrowserXLogManager {
         final boolean ru = isRu(act);
         new Thread(() -> {
             clearInternalCrash(act);
+            try {
+                File tf = new File(act.getFilesDir(), TELEMETRY_FILE);
+                if (tf.exists()) tf.delete();
+                File tf1 = new File(act.getFilesDir(), TELEMETRY_FILE + ".1");
+                if (tf1.exists()) tf1.delete();
+                synchronized (TELEMETRY_LOCK) {
+                    sEventRing.clear();
+                    sLastDedupByTag.clear();
+                    sAnomalyCount = 0;
+                }
+            } catch (Throwable ignored) {}
             SBrowserXPrefs.setLogClearSinceMs(act, System.currentTimeMillis());
             java.lang.Process proc = null;
             try {

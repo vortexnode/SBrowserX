@@ -58,7 +58,7 @@ public final class SBrowserXSettingsActivity extends Activity {
     private LinearLayout moreMenuBlurLevelRow;
     private TextView extPopupBlurLevelValueView;
     private LinearLayout extPopupBlurLevelRow;
-    private View extInstallDot, extPackDot, webrtcDot, fingerprintDot, hideAdsDot, gtransDot, extDlDot, startPageDot, amoledDot, forceDarkDot, blurDot, moreMenuBlurDot, extPopupBlurDot, forceReaderDot, closeLastTabDot, perSiteZoomDot, tabsLongPressDot, debugLogsDot;
+    private View extInstallDot, extPackDot, webrtcDot, fingerprintDot, hideAdsDot, gtransDot, extDlDot, startPageDot, amoledDot, forceDarkDot, blurDot, moreMenuBlurDot, extPopupBlurDot, forceReaderDot, closeLastTabDot, perSiteZoomDot, tabsLongPressDot, debugLogsDot, exitSummaryDot;
     private ScrollView mainScrollView;
     private final java.util.Map<String, View> mSearchTargetViews = new java.util.HashMap<>();
 
@@ -135,6 +135,17 @@ public final class SBrowserXSettingsActivity extends Activity {
                     SBrowserXPrefs.setDebugLoggingEnabled(this, checked);
                     refreshDynamicViews();
                 });
+        debugCard.addView(divider(night));
+        exitSummaryDot = createTealDot();
+        addSwitchRow(debugCard,
+                SBrowserXStrings.get(SBrowserXStrings.EXIT_SUMMARY_TITLE),
+                SBrowserXStrings.get(SBrowserXStrings.EXIT_SUMMARY_SUMMARY),
+                SBrowserXPrefs.isExitSummaryEnabled(this), night, textPrimary, accentBlue, exitSummaryDot,
+                (btn, checked) -> {
+                    SBrowserXPrefs.setExitSummaryEnabled(this, checked);
+                    refreshDynamicViews();
+                });
+        tagLastChildForSearch(debugCard, "sbx_srch_exit_summary");
         debugCard.addView(divider(night));
         addActionRow(debugCard,
                 isRuLang ? "Сохранить лог в Загрузки" : "Save log to Downloads",
@@ -458,6 +469,7 @@ public final class SBrowserXSettingsActivity extends Activity {
         setDot(perSiteZoomDot, SBrowserXPrefs.FEATURE_PER_SITE_ZOOM);
         setDot(tabsLongPressDot, SBrowserXPrefs.FEATURE_TABS_LONG_PRESS);
         setDot(debugLogsDot, SBrowserXPrefs.FEATURE_DEBUG_LOGS);
+        setDot(exitSummaryDot, SBrowserXPrefs.FEATURE_EXIT_SUMMARY_166);
         if (blurLevelValueView != null) {
             boolean blurOn = SBrowserXPrefs.isBottomBarBlurEnabled(this);
             int pct = SBrowserXPrefs.getBottomBarTransparency(this);
