@@ -2657,11 +2657,12 @@ public final class SBrowserXHooks {
             if (act == null || act.isFinishing() || act.isDestroyed()) return false;
 
             SBrowserXLogManager.attachFrameMetrics(act);
+            SBrowserXLogManager.logEvent("EXIT_SUMMARY", "shown");
             final Activity finalAct = act;
             SBrowserXExitSummaryDialog.show(finalAct, () -> {
                 sBypassExitSummaryOnce = true;
                 try {
-                    appMenuMore.getClass().getMethod("askExit").invoke(appMenuMore);
+                    appMenuMore.getClass().getMethod("doExit").invoke(appMenuMore);
                 } catch (Throwable t) {
                     try { finalAct.finish(); } catch (Throwable ignored) {}
                 }

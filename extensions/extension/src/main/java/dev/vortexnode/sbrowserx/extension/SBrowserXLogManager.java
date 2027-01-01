@@ -195,9 +195,11 @@ public final class SBrowserXLogManager {
         if (ctx == null || !SBrowserXPrefs.isDebugLoggingEnabled(ctx)) return;
         if (tag == null || msg == null) return;
         synchronized (TELEMETRY_LOCK) {
-            String prev = sLastDedupByTag.get(tag);
+            int sp = msg.indexOf(' ');
+            String dedupKey = sp > 0 ? (tag + ":" + msg.substring(0, sp)) : tag;
+            String prev = sLastDedupByTag.get(dedupKey);
             if (msg.equals(prev)) return;
-            sLastDedupByTag.put(tag, msg);
+            sLastDedupByTag.put(dedupKey, msg);
             String line = readableTimestamp() + " [" + tag + "] " + msg;
             if (sEventRing.size() >= MAX_RING_EVENTS) sEventRing.pollFirst();
             sEventRing.addLast(line);

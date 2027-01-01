@@ -444,11 +444,11 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 20. AppMenuMore.askExit()V (.registers 5; v0 free at entry)
-        // Shows optional One UI 8.5 Session Summary Exit Widget before terminating the browser.
+        // 20. AppMenuMore.doExit()V (.registers 3; v0 free at entry)
+        // Unified exit entry point (Bottombar exit icon + More menu Exit), works even when stock "Prompt to exit" is OFF.
         val askExitMethod = findMethodOrThrow(
             classType = "Lcom/sec/android/app/sbrowser/main_view/menu/AppMenuMore;",
-            methodName = "askExit",
+            methodName = "doExit",
             parameterTypes = emptyList(),
             returnType = "V",
         )
