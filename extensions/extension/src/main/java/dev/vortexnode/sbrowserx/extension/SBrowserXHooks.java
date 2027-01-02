@@ -882,7 +882,7 @@ public final class SBrowserXHooks {
                 boolean floatingNav = SBrowserXPrefs.isFloatingNavBarEnabled(act);
                 boolean transparentNav = floatingNav || (!isCompactLayoutActive() && isBottomBarBlurEnabled());
                 boolean floatingStScrim = needsFloatingStatusBarScrim(act);
-                boolean transparentSt = floatingStScrim || (!isCompactLayoutActive() && (isBottomBarBlurEnabled() || floatingNav));
+                boolean transparentSt = floatingNav || (!isCompactLayoutActive() && isBottomBarBlurEnabled());
                 int stBg = transparentSt ? 0x00000000 : c;
                 int navBg = transparentNav ? 0x00000000 : c;
                 win.setStatusBarColor(stBg);
@@ -1166,6 +1166,10 @@ public final class SBrowserXHooks {
                     final android.view.Window wRef = window;
                     window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
                 }
+                if (ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx)) {
+                    syncStatusBarIconAppearance(window, !night);
+                    return 0x00000000;
+                }
                 int c = night
                         ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212)
                         : 0xFFFFFFFF;
@@ -1196,7 +1200,8 @@ public final class SBrowserXHooks {
         return ctx != null
                 && !sStartPageBackdropActive
                 && SBrowserXPrefs.isFloatingNavBarEnabled(ctx)
-                && !isFocusLayout(ctx);
+                && !isFocusLayout(ctx)
+                && !isCompactLayoutActive();
     }
 
     private static android.graphics.drawable.Drawable createFloatingStatusBarScrimDrawable(boolean night) {
@@ -3094,7 +3099,7 @@ public final class SBrowserXHooks {
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + "," + outY + "," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
                 return new int[] { marginH, outY, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
-                if (focus) {
+                if (focus || isCompactLayoutActive()) {
                     return null;
                 }
                 int topOff = sFloatingTopBarOffsetPx;
@@ -3152,6 +3157,136 @@ public final class SBrowserXHooks {
             mBlur.invoke(handler, tab);
         } catch (Throwable t) {
             SBrowserXLogManager.logEvent("FLOAT_NAV", "focusEnsureBlur err=" + t.getClass().getSimpleName());
+        }
+    }
+
+    private static volatile Field sHideHandlerDelegateField = null;
+    private static volatile Field sHideHandlerTopControlsH = null;
+    private static volatile Field sHideHandlerTopBarField = null;
+
+    private static Field findFieldInHierarchy(Class<?> cls, String name) {
+        Class<?> c = cls;
+        while (c != null) {
+            try {
+                Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException ignored) {
+                c = c.getSuperclass();
+            }
+        }
+        return null;
+    }
+
+    public static boolean shouldKeepCompactTopBlurLayer(Object handler) {
+        if (handler == null) return false;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx) || !isCompactLayoutActive()) return false;
+            Field fDel = sHideHandlerDelegateField;
+            if (fDel == null) {
+                fDel = findFieldInHierarchy(handler.getClass(), "mDelegate");
+                sHideHandlerDelegateField = fDel;
+            }
+            if (fDel == null) return false;
+            Object del = fDel.get(handler);
+            if (del == null) return false;
+            Method mVis = del.getClass().getMethod("isStatusBarVisible");
+            Object res = mVis.invoke(del);
+            return Boolean.TRUE.equals(res);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static void applyCompactStatusBarBlur(Object handler, Object tab) {
+        if (handler == null || tab == null) return;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx) || !isCompactLayoutActive()) return;
+            if (sStartPageBackdropActive) return;
+
+            Field fTopH = sHideHandlerTopControlsH;
+            if (fTopH == null) {
+                fTopH = findFieldInHierarchy(handler.getClass(), "mTopControlsHeight");
+                sHideHandlerTopControlsH = fTopH;
+            }
+            int topH = fTopH != null ? fTopH.getInt(handler) : 0;
+            if (topH <= 0 && shouldKeepCompactTopBlurLayer(handler)) {
+                int resId = ctx.getResources().getIdentifier("status_bar_height", "dimen", "android");
+                if (resId != 0) topH = ctx.getResources().getDimensionPixelSize(resId);
+            }
+            if (topH <= 0) return;
+
+            int winW = ctx.getResources().getDisplayMetrics().widthPixels;
+            try {
+                Class<?> vuCls = Class.forName("com.sec.android.app.sbrowser.common.utils.ViewUtil");
+                Method mW = vuCls.getMethod("getWindowWidth", Context.class);
+                Object wObj = mW.invoke(null, ctx);
+                if (wObj instanceof Integer && ((Integer) wObj) > 0) winW = (Integer) wObj;
+            } catch (Throwable ignored) {}
+            if (winW <= 0) return;
+
+            boolean night = isBrowserNightMode(ctx);
+            int bgColor = night ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF141418) : 0xFFFFFFFF;
+            try {
+                Field fTopBar = sHideHandlerTopBarField;
+                if (fTopBar == null) {
+                    fTopBar = findFieldInHierarchy(handler.getClass(), "mTopBar");
+                    sHideHandlerTopBarField = fTopBar;
+                }
+                Object topBar = fTopBar != null ? fTopBar.get(handler) : null;
+                if (topBar != null) {
+                    Method mBg = topBar.getClass().getMethod("getBackgroundColor");
+                    Object bgObj = mBg.invoke(topBar);
+                    if (bgObj instanceof Integer) bgColor = (Integer) bgObj;
+                }
+            } catch (Throwable ignored) {}
+
+            int gradColor = bgColor;
+            try {
+                if (!night) {
+                    Method mInc = tab.getClass().getMethod("isIncognito");
+                    boolean incog = Boolean.TRUE.equals(mInc.invoke(tab));
+                    if (!incog) {
+                        Method mTc = tab.getClass().getMethod("getThemeColor");
+                        Object tcObj = mTc.invoke(tab);
+                        if (tcObj instanceof Integer) {
+                            int tc = (Integer) tcObj;
+                            Class<?> wtCls = Class.forName("com.sec.android.app.sbrowser.common.model.theme.WebTheme");
+                            Method mVal = wtCls.getMethod("isValidThemeColor", int.class);
+                            if (Boolean.TRUE.equals(mVal.invoke(null, tc))) {
+                                gradColor = tc;
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+
+            Class<?> layerEnumCls = Class.forName("com.sec.terrace.content.browser.TerraceBitmapLayer$BitmapLayer");
+            Object topLayer = layerEnumCls.getField("BITMAP_LAYER_TOPBAR").get(null);
+
+            Method mBlur = tab.getClass().getMethod(
+                    "enableBlurEffectOnToolbar",
+                    layerEnumCls, int.class, int.class, int.class, int.class, int.class, float.class, int.class);
+            mBlur.invoke(tab, topLayer, 0, 0, winW, topH, 0, 30.0f, bgColor);
+
+            Class<?> gbfCls = Class.forName("com.sec.android.app.sbrowser.hide_toolbar.GradientBitmapFactory");
+            Method mGrad = gbfCls.getMethod("createGradientBitmap", int.class, int.class, int.class, boolean.class);
+            Bitmap bmp = (Bitmap) mGrad.invoke(null, gradColor, winW, topH, false);
+            if (bmp != null) {
+                try {
+                    Method mComp = tab.getClass().getMethod("enableBitmapCompositionForLayer", layerEnumCls, boolean.class, Bitmap.class);
+                    mComp.invoke(tab, topLayer, true, bmp);
+                    Method mVis = tab.getClass().getMethod("updateBitmapToolbarLayerVisibility", layerEnumCls, boolean.class);
+                    mVis.invoke(tab, topLayer, true);
+                } finally {
+                    bmp.recycle();
+                }
+            }
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "compactStatusBlur topH=" + topH + " col=" + Integer.toHexString(gradColor));
+        } catch (Throwable t) {
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "compactStatusBlur err=" + t.getClass().getSimpleName());
         }
     }
 

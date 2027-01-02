@@ -33,6 +33,8 @@ private const val HIDE_TOOLBAR_HANDLER_FOCUS_ONEUI9_CLASS =
     "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerFocusOneUi9;"
 private const val HIDE_TOOLBAR_HANDLER_FOCUS_CLASS =
     "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerFocus;"
+private const val HIDE_TOOLBAR_HANDLER_COMPACT_CLASS =
+    "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerCompact;"
 private const val TIN_CONTENT_VIEW_CORE_CLASS =
     "Lcom/sec/terrace/content/browser/TinContentViewCore;"
 
@@ -312,6 +314,103 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             focusOnShowInsns.size - 1,
             """
                 invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 7f. HideToolbarHandlerCompact.disableTopBitmapLayer(SBrowserTabDelegate)V (.registers 4; v0 free at index 0)
+        // Preserves Chromium BITMAP_LAYER_TOPBAR for native status bar GPU blur in Compact mode when Floating Nav Bar is ON.
+        val compactDisableTop = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_COMPACT_CLASS,
+            methodName = "disableTopBitmapLayer",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+            ),
+            returnType = "V",
+        )
+        compactDisableTop.addInstructions(
+            0,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->shouldKeepCompactTopBlurLayer(Ljava/lang/Object;)Z
+                move-result v0
+                if-eqz v0, :sbrowserx_compact_disable_top
+                return-void
+                :sbrowserx_compact_disable_top
+                nop
+            """.trimIndent(),
+        )
+
+        // 7g. HideToolbarHandlerCompact.enableBlurEffectOnToolbar(SBrowserTabDelegate)V (.registers 12; p0/p1 intact before return-void)
+        // Enables native Chromium BITMAP_LAYER_TOPBAR GPU blur + status gradient bitmap in Compact mode (1:1 with Focus).
+        val compactEnableBlur = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_COMPACT_CLASS,
+            methodName = "enableBlurEffectOnToolbar",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+            ),
+            returnType = "V",
+        )
+        val compactEnableBlurInsns = compactEnableBlur.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerCompact.enableBlurEffectOnToolbar")
+        compactEnableBlur.addInstructions(
+            compactEnableBlurInsns.size - 1,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyCompactStatusBarBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 7h. HideToolbarHandlerCompact.onShow(SBrowserTabDelegate)V (.registers 2; p0/p1 intact before return-void)
+        val compactOnShow = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_COMPACT_CLASS,
+            methodName = "onShow",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+            ),
+            returnType = "V",
+        )
+        val compactOnShowInsns = compactOnShow.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerCompact.onShow")
+        compactOnShow.addInstructions(
+            compactOnShowInsns.size - 1,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyCompactStatusBarBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 7i. HideToolbarHandlerCompact.onNativePageVisibilityChanged(SBrowserTabDelegate, Z)V (.registers 3; zero new locals)
+        val compactNativeVis = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_COMPACT_CLASS,
+            methodName = "onNativePageVisibilityChanged",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+                "Z",
+            ),
+            returnType = "V",
+        )
+        compactNativeVis.addInstructions(
+            0,
+            """
+                if-nez p2, :sbrowserx_compact_native_skip
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyCompactStatusBarBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+                :sbrowserx_compact_native_skip
+                nop
+            """.trimIndent(),
+        )
+
+        // 7j. HideToolbarHandlerCompact.onThemeColorChanged(SBrowserTabDelegate)V (.registers 2; p0/p1 intact before return-void)
+        val compactThemeChanged = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_COMPACT_CLASS,
+            methodName = "onThemeColorChanged",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+            ),
+            returnType = "V",
+        )
+        val compactThemeInsns = compactThemeChanged.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerCompact.onThemeColorChanged")
+        compactThemeChanged.addInstructions(
+            compactThemeInsns.size - 1,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyCompactStatusBarBlur(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent(),
         )
 
