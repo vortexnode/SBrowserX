@@ -2742,12 +2742,22 @@ public final class SBrowserXHooks {
             View inner = getBottombarMainLayout(bottombar);
             if (inner == null) return;
             int navH = 0;
-            try {
-                if (sDeviceLayoutGetNavBarH != null) {
-                    Object res = sDeviceLayoutGetNavBarH.invoke(null, bottombar);
-                    if (res instanceof Integer) navH = (Integer) res;
-                }
-            } catch (Throwable ignored) {}
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                try {
+                    android.view.WindowInsets wi = bottombar.getRootWindowInsets();
+                    if (wi != null) {
+                        navH = wi.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+                    }
+                } catch (Throwable ignored) {}
+            }
+            if (navH <= 0) {
+                try {
+                    if (sDeviceLayoutGetNavBarH != null) {
+                        Object res = sDeviceLayoutGetNavBarH.invoke(null, bottombar);
+                        if (res instanceof Integer) navH = (Integer) res;
+                    }
+                } catch (Throwable ignored) {}
+            }
             if (navH > 0) sFloatingNavBarHeightPx = navH;
             int effectiveNavH = navH > 0 ? navH : sFloatingNavBarHeightPx;
             if (effectiveNavH <= 0) {
@@ -2764,18 +2774,29 @@ public final class SBrowserXHooks {
             int marginH = floatingDp(ctx, 14f);
             boolean focus = isFocusLayout(ctx);
             int liftPx = focus ? 0 : floatingDp(ctx, 8f);
-            int targetBottomMargin = effectiveNavH + liftPx;
+            int targetBottomGap = effectiveNavH + liftPx;
+            int targetTotalH = barH + targetBottomGap;
+
+            ViewGroup.LayoutParams bbLp = bottombar.getLayoutParams();
+            if (bbLp != null && bbLp.height != targetTotalH) {
+                bbLp.height = targetTotalH;
+                bottombar.setLayoutParams(bbLp);
+            }
+            if (bottombar.getPaddingLeft() != 0 || bottombar.getPaddingTop() != 0
+                    || bottombar.getPaddingRight() != 0 || bottombar.getPaddingBottom() != targetBottomGap) {
+                bottombar.setPadding(0, 0, 0, targetBottomGap);
+            }
 
             ViewGroup.LayoutParams lp = inner.getLayoutParams();
             if (lp instanceof ViewGroup.MarginLayoutParams) {
                 ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
                 if (mlp.height != barH || mlp.leftMargin != marginH || mlp.rightMargin != marginH
-                        || mlp.topMargin != 0 || mlp.bottomMargin != targetBottomMargin) {
+                        || mlp.topMargin != 0 || mlp.bottomMargin != 0) {
                     mlp.height = barH;
                     mlp.leftMargin = marginH;
                     mlp.rightMargin = marginH;
                     mlp.topMargin = 0;
-                    mlp.bottomMargin = targetBottomMargin;
+                    mlp.bottomMargin = 0;
                     inner.setLayoutParams(mlp);
                 }
             }
@@ -2959,7 +2980,7 @@ public final class SBrowserXHooks {
                         ? (height - bottomGap)
                         : Math.max(minCardH, height);
                 int radius = focus ? floatingDp(ctx, 26f) : Math.max(1, cardH / 2);
-                int outY = (bottomGap > 0 && height > bottomGap + floatingDp(ctx, 32f)) ? bottomGap : 0;
+                int outY = 0;
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + "," + outY + "," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
                 return new int[] { marginH, outY, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {

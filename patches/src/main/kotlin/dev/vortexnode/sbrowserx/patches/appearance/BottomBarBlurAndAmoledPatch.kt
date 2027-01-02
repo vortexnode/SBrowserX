@@ -410,6 +410,23 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // 15b. Bottombar.updateBottombarLayout()V (.registers 4; p0 intact before return-void)
+        // Re-applies Floating Navigation Bar container height after MainViewPhone.addBottombar() resets LayoutParams.
+        val bbUpdateLayout = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "updateBottombarLayout",
+            parameterTypes = emptyList(),
+            returnType = "V",
+        )
+        val bbUpdateLayoutInsns = bbUpdateLayout.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.updateBottombarLayout")
+        bbUpdateLayout.addInstructions(
+            bbUpdateLayoutInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingBottombarLayout(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
         // 16. Bottombar.setBackground(ThemeParam, Z, Z)V (.registers 5; p0 intact before return-void)
         // Moves rounded glass background onto inner mBottombarMainLayout when Floating Navigation Bar is ON.
         val bbSetBg = findMethodOrThrow(
