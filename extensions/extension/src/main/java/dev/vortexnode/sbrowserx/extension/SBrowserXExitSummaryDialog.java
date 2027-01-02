@@ -253,6 +253,17 @@ public final class SBrowserXExitSummaryDialog {
             card.setScaleX(0.92f);
             card.setScaleY(0.92f);
             dialog.show();
+            if (win != null) {
+                try {
+                    WindowManager.LayoutParams lp = win.getAttributes();
+                    if (lp != null) {
+                        lp.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND;
+                        lp.dimAmount = night ? 0.82f : 0.72f;
+                        win.setAttributes(lp);
+                    }
+                    win.setDimAmount(night ? 0.82f : 0.72f);
+                } catch (Throwable ignored) {}
+            }
             card.animate()
                     .alpha(1f)
                     .scaleX(1f)

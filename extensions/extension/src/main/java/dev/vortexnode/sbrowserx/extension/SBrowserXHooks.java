@@ -881,7 +881,6 @@ public final class SBrowserXHooks {
                 int c = night ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF141418) : 0xFFFFFFFF;
                 boolean floatingNav = SBrowserXPrefs.isFloatingNavBarEnabled(act);
                 boolean transparentNav = floatingNav || (!isCompactLayoutActive() && isBottomBarBlurEnabled());
-                boolean floatingStScrim = needsFloatingStatusBarScrim(act);
                 boolean transparentSt = floatingNav || (!isCompactLayoutActive() && isBottomBarBlurEnabled());
                 int stBg = transparentSt ? 0x00000000 : c;
                 int navBg = transparentNav ? 0x00000000 : c;
@@ -893,13 +892,7 @@ public final class SBrowserXHooks {
                     int stId = act.getResources().getIdentifier("status_bar_background", "id", pkg);
                     if (stId != 0) {
                         View stView = decor.findViewById(stId);
-                        if (stView != null) {
-                            if (floatingStScrim) {
-                                stView.setBackground(createFloatingStatusBarScrimDrawable(night));
-                            } else {
-                                stView.setBackgroundColor(stBg);
-                            }
-                        }
+                        if (stView != null) stView.setBackgroundColor(stBg);
                     }
                     int navId = act.getResources().getIdentifier("navigation_bar_background", "id", pkg);
                     if (navId != 0) {
@@ -1140,33 +1133,14 @@ public final class SBrowserXHooks {
                 return 0x00000000;
             }
             boolean night = isBrowserNightMode(ctx);
-            if (needsFloatingStatusBarScrim(ctx)) {
-                if (isCompactLayoutActive()) {
-                    clearSystemBarFadeWindow(window);
-                    if (window != null && window.getDecorView() != null) {
-                        final android.view.Window wRef = window;
-                        window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
-                    }
-                }
-                syncStatusBarIconAppearance(window, !night);
-                if (window != null && window.getDecorView() != null && ctx != null) {
-                    int stId = ctx.getResources().getIdentifier("status_bar_background", "id", ctx.getPackageName());
-                    if (stId != 0) {
-                        View stView = window.getDecorView().findViewById(stId);
-                        if (stView != null) {
-                            stView.setBackground(createFloatingStatusBarScrimDrawable(night));
-                        }
-                    }
-                }
-                return 0x00000000;
-            }
+            boolean floatingNav = ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx);
             if (isCompactLayoutActive()) {
                 clearSystemBarFadeWindow(window);
                 if (window != null && window.getDecorView() != null) {
                     final android.view.Window wRef = window;
                     window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
                 }
-                if (ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx)) {
+                if (floatingNav) {
                     syncStatusBarIconAppearance(window, !night);
                     return 0x00000000;
                 }
@@ -1177,8 +1151,8 @@ public final class SBrowserXHooks {
                 syncMainWindowBackground(window, c);
                 return c;
             }
-            if (stockColor == 0 && isBottomBarBlurEnabled()) {
-                // Preserve stock transparent status bar so Chromium's live BITMAP_LAYER_TOPBAR blur shows on scroll
+            if (floatingNav || (stockColor == 0 && isBottomBarBlurEnabled())) {
+                // Keep status bar 100% transparent so Chromium's native live BITMAP_LAYER_TOPBAR GPU blur shows cleanly
                 syncStatusBarIconAppearance(window, !night);
                 return 0x00000000;
             }
@@ -1196,22 +1170,6 @@ public final class SBrowserXHooks {
         return stockColor;
     }
 
-    private static boolean needsFloatingStatusBarScrim(Context ctx) {
-        return ctx != null
-                && !sStartPageBackdropActive
-                && SBrowserXPrefs.isFloatingNavBarEnabled(ctx)
-                && !isFocusLayout(ctx)
-                && !isCompactLayoutActive();
-    }
-
-    private static android.graphics.drawable.Drawable createFloatingStatusBarScrimDrawable(boolean night) {
-        int[] colors = night
-                ? new int[] { 0xB0000000, 0x7A000000 }
-                : new int[] { 0xCCFFFFFF, 0x8CFFFFFF };
-        return new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, colors);
-    }
-
     public static void setStatusBarViewBgIfNotStartPage(View view, int color) {
         if (view == null) return;
         try {
@@ -1222,14 +1180,6 @@ public final class SBrowserXHooks {
                 }
                 if (bg instanceof android.graphics.drawable.ColorDrawable
                         && ((android.graphics.drawable.ColorDrawable) bg).getColor() == 0xFF000000) {
-                    return;
-                }
-            } else {
-                Context ctx = view.getContext();
-                Activity act = sMainActivityRef.get();
-                boolean onQa = act != null && isWindowOnQuickAccess(act.getWindow());
-                if (!onQa && needsFloatingStatusBarScrim(ctx)) {
-                    view.setBackground(createFloatingStatusBarScrimDrawable(isBrowserNightMode(ctx)));
                     return;
                 }
             }
@@ -1877,7 +1827,10 @@ public final class SBrowserXHooks {
     public static Bitmap createGlassGradientBitmapOrNull(int baseColor, int width, int height, boolean fadeToBottom) {
         if (width <= 0 || height <= 0) return null;
         if (isCompactLayoutActive()) {
-            return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (fadeToBottom || ctx == null || !SBrowserXPrefs.isFloatingNavBarEnabled(ctx)) {
+                return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            }
         }
         if (!isBottomBarBlurEnabled()) return null;
         try {
@@ -3099,19 +3052,9 @@ public final class SBrowserXHooks {
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + "," + outY + "," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
                 return new int[] { marginH, outY, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
-                if (focus || isCompactLayoutActive()) {
-                    return null;
-                }
-                int topOff = sFloatingTopBarOffsetPx;
-                if (topOff <= 0 && height > floatingDp(ctx, 64f)) {
-                    int resId = ctx.getResources().getIdentifier("status_bar_height", "dimen", "android");
-                    if (resId != 0) topOff = ctx.getResources().getDimensionPixelSize(resId);
-                }
-                if (topOff < 0 || topOff >= height - floatingDp(ctx, 32f)) topOff = 0;
-                int cardH = Math.max(floatingDp(ctx, 44f), height - topOff);
-                int radius = Math.max(1, cardH / 2);
-                SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur TOP in=[" + left + "," + top + "," + width + "," + height + "] out=[" + marginH + "," + topOff + "," + floatingW + "," + cardH + "] r=" + radius);
-                return new int[] { marginH, topOff, floatingW, cardH, radius };
+                // Keep native Chromium BITMAP_LAYER_TOPBAR GPU blur intact from y=0 across Status Bar in all 3 layouts
+                // (Focus, Compact, and Standard) so Status Bar blur matches Bottom/Focus 1:1 with zero scrims.
+                return null;
             }
             return null;
         } catch (Throwable ignored) {
@@ -3191,9 +3134,10 @@ public final class SBrowserXHooks {
             if (fDel == null) return false;
             Object del = fDel.get(handler);
             if (del == null) return false;
-            Method mVis = del.getClass().getMethod("isStatusBarVisible");
-            Object res = mVis.invoke(del);
-            return Boolean.TRUE.equals(res);
+            Class<?> delIface = Class.forName("com.sec.android.app.sbrowser.common.model.hide_toolbar.HideToolbarDelegate");
+            Method mVis = delIface.getMethod("isStatusBarVisible");
+            mVis.setAccessible(true);
+            return Boolean.TRUE.equals(mVis.invoke(del));
         } catch (Throwable ignored) {
             return false;
         }
@@ -3222,6 +3166,7 @@ public final class SBrowserXHooks {
             try {
                 Class<?> vuCls = Class.forName("com.sec.android.app.sbrowser.common.utils.ViewUtil");
                 Method mW = vuCls.getMethod("getWindowWidth", Context.class);
+                mW.setAccessible(true);
                 Object wObj = mW.invoke(null, ctx);
                 if (wObj instanceof Integer && ((Integer) wObj) > 0) winW = (Integer) wObj;
             } catch (Throwable ignored) {}
@@ -3237,24 +3182,30 @@ public final class SBrowserXHooks {
                 }
                 Object topBar = fTopBar != null ? fTopBar.get(handler) : null;
                 if (topBar != null) {
-                    Method mBg = topBar.getClass().getMethod("getBackgroundColor");
+                    Class<?> htIface = Class.forName("com.sec.android.app.sbrowser.common.model.hide_toolbar.HideToolbar");
+                    Method mBg = htIface.getMethod("getBackgroundColor");
+                    mBg.setAccessible(true);
                     Object bgObj = mBg.invoke(topBar);
                     if (bgObj instanceof Integer) bgColor = (Integer) bgObj;
                 }
             } catch (Throwable ignored) {}
 
+            Class<?> tabIface = Class.forName("com.sec.android.app.sbrowser.common.model.sbrowser_tab.SBrowserTabDelegate");
             int gradColor = bgColor;
             try {
                 if (!night) {
-                    Method mInc = tab.getClass().getMethod("isIncognito");
+                    Method mInc = tabIface.getMethod("isIncognito");
+                    mInc.setAccessible(true);
                     boolean incog = Boolean.TRUE.equals(mInc.invoke(tab));
                     if (!incog) {
-                        Method mTc = tab.getClass().getMethod("getThemeColor");
+                        Method mTc = tabIface.getMethod("getThemeColor");
+                        mTc.setAccessible(true);
                         Object tcObj = mTc.invoke(tab);
                         if (tcObj instanceof Integer) {
                             int tc = (Integer) tcObj;
                             Class<?> wtCls = Class.forName("com.sec.android.app.sbrowser.common.model.theme.WebTheme");
                             Method mVal = wtCls.getMethod("isValidThemeColor", int.class);
+                            mVal.setAccessible(true);
                             if (Boolean.TRUE.equals(mVal.invoke(null, tc))) {
                                 gradColor = tc;
                             }
@@ -3266,19 +3217,23 @@ public final class SBrowserXHooks {
             Class<?> layerEnumCls = Class.forName("com.sec.terrace.content.browser.TerraceBitmapLayer$BitmapLayer");
             Object topLayer = layerEnumCls.getField("BITMAP_LAYER_TOPBAR").get(null);
 
-            Method mBlur = tab.getClass().getMethod(
+            Method mBlur = tabIface.getMethod(
                     "enableBlurEffectOnToolbar",
                     layerEnumCls, int.class, int.class, int.class, int.class, int.class, float.class, int.class);
+            mBlur.setAccessible(true);
             mBlur.invoke(tab, topLayer, 0, 0, winW, topH, 0, 30.0f, bgColor);
 
             Class<?> gbfCls = Class.forName("com.sec.android.app.sbrowser.hide_toolbar.GradientBitmapFactory");
             Method mGrad = gbfCls.getMethod("createGradientBitmap", int.class, int.class, int.class, boolean.class);
+            mGrad.setAccessible(true);
             Bitmap bmp = (Bitmap) mGrad.invoke(null, gradColor, winW, topH, false);
             if (bmp != null) {
                 try {
-                    Method mComp = tab.getClass().getMethod("enableBitmapCompositionForLayer", layerEnumCls, boolean.class, Bitmap.class);
+                    Method mComp = tabIface.getMethod("enableBitmapCompositionForLayer", layerEnumCls, boolean.class, Bitmap.class);
+                    mComp.setAccessible(true);
                     mComp.invoke(tab, topLayer, true, bmp);
-                    Method mVis = tab.getClass().getMethod("updateBitmapToolbarLayerVisibility", layerEnumCls, boolean.class);
+                    Method mVis = tabIface.getMethod("updateBitmapToolbarLayerVisibility", layerEnumCls, boolean.class);
+                    mVis.setAccessible(true);
                     mVis.invoke(tab, topLayer, true);
                 } finally {
                     bmp.recycle();
@@ -3455,14 +3410,14 @@ public final class SBrowserXHooks {
                 win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0x00000000));
                 win.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
                 win.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                win.setDimAmount(night ? 0.84f : 0.58f);
+                win.setDimAmount(night ? 0.82f : 0.72f);
             } catch (Throwable ignored) {}
         }
         int pct = SBrowserXPrefs.isMoreMenuBlurEnabled(ctx)
                 ? SBrowserXPrefs.getMoreMenuTransparency(ctx)
                 : 50;
         int alpha = clampByte(Math.round((100 - pct) * 2.55f));
-        alpha = Math.max(night ? 130 : 155, Math.min(night ? 215 : 232, alpha));
+        alpha = Math.max(night ? 130 : 185, Math.min(night ? 215 : 238, alpha));
         int baseRgb = night ? 0x1E2330 : 0xF4F6FA;
         boolean semBlurApplied = false;
         if (isOneUiWindowBlurHardwareSupported()) {
@@ -3477,7 +3432,7 @@ public final class SBrowserXHooks {
         card.setBackground(bg);
 
         int strokePx = Math.max(1, Math.round(d * 1.2f));
-        int strokeColor = night ? 0x55FFFFFF : 0x70FFFFFF;
+        int strokeColor = night ? 0x55FFFFFF : 0x28000000;
         GradientDrawable rim = new GradientDrawable();
         rim.setShape(GradientDrawable.RECTANGLE);
         rim.setCornerRadius(cornerPx);
