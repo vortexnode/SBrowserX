@@ -3051,6 +3051,42 @@ public final class SBrowserXHooks {
     }
 
 
+    private static volatile Field sHideHandlerBottomControlsH = null;
+    private static volatile Method sFocusEnableBlurMethod = null;
+
+    public static void ensureFocusFloatingBlur(Object handler, Object tab) {
+        if (handler == null || tab == null) return;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx) || !isFocusLayout(ctx)) return;
+            Field fBotH = sHideHandlerBottomControlsH;
+            if (fBotH == null) {
+                Class<?> c = handler.getClass();
+                while (c != null && fBotH == null) {
+                    try {
+                        fBotH = c.getDeclaredField("mBottomControlsHeight");
+                        fBotH.setAccessible(true);
+                    } catch (NoSuchFieldException ignored) {
+                        c = c.getSuperclass();
+                    }
+                }
+                sHideHandlerBottomControlsH = fBotH;
+            }
+            if (fBotH == null) return;
+            int botH = fBotH.getInt(handler);
+            if (botH <= 0) return;
+
+            Method mBlur = sFocusEnableBlurMethod;
+            if (mBlur == null) {
+                Class<?> tabIface = Class.forName("com.sec.android.app.sbrowser.common.model.sbrowser_tab.SBrowserTabDelegate");
+                mBlur = handler.getClass().getDeclaredMethod("enableBlurEffectOnToolbar", tabIface);
+                mBlur.setAccessible(true);
+                sFocusEnableBlurMethod = mBlur;
+            }
+            mBlur.invoke(handler, tab);
+        } catch (Throwable ignored) {}
+    }
+
     /**
      * Fixes Samsung's Compact-mode MoreMenuHandler.getHeight() oscillation bug:
      * stock code compared (mRecyclerView.getHeight() + mHeaderLayout.getHeight()) < maxH

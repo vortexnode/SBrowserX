@@ -29,6 +29,8 @@ private const val GRADIENT_DRAWABLE_FACTORY_CLASS =
     "Lcom/sec/android/app/sbrowser/toolbar/blur/GradientDrawableFactory;"
 private const val GRADIENT_BITMAP_FACTORY_CLASS =
     "Lcom/sec/android/app/sbrowser/hide_toolbar/GradientBitmapFactory;"
+private const val HIDE_TOOLBAR_HANDLER_FOCUS_ONEUI9_CLASS =
+    "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerFocusOneUi9;"
 private const val TIN_CONTENT_VIEW_CORE_CLASS =
     "Lcom/sec/terrace/content/browser/TinContentViewCore;"
 
@@ -228,6 +230,46 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
                 move-result p7
                 invoke-static/range {p8 .. p8}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustToolbarBlurTintColor(I)I
                 move-result p8
+            """.trimIndent(),
+        )
+
+        // 7b. HideToolbarHandlerFocusOneUi9.onThemeColorChanged(SBrowserTabDelegate)V (.registers 2; zero new locals)
+        // Re-applies GPU blur in Focus mode when navigating from QuickAccess to a live web page without height change.
+        val focusThemeChanged = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_FOCUS_ONEUI9_CLASS,
+            methodName = "onThemeColorChanged",
+            parameterTypes = listOf("Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;"),
+            returnType = "V",
+        )
+        val focusThemeInsns = focusThemeChanged.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerFocusOneUi9.onThemeColorChanged")
+        focusThemeChanged.addInstructions(
+            focusThemeInsns.size - 1,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent(),
+        )
+
+        // 7c. HideToolbarHandlerFocusOneUi9.onBottomBarVisibilityChanged(SBrowserTabDelegate, Z)V (.registers 5; zero new locals)
+        // Re-applies GPU blur in Focus mode when bottom controls become visible on a live web page.
+        val focusBbVis = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_FOCUS_ONEUI9_CLASS,
+            methodName = "onBottomBarVisibilityChanged",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+                "Z",
+            ),
+            returnType = "V",
+        )
+        val focusBbVisInsns = focusBbVis.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerFocusOneUi9.onBottomBarVisibilityChanged")
+        focusBbVis.addInstructions(
+            focusBbVisInsns.size - 1,
+            """
+                if-eqz p2, :sbrowserx_skip_focus_blur_vis
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+                :sbrowserx_skip_focus_blur_vis
+                nop
             """.trimIndent(),
         )
 
