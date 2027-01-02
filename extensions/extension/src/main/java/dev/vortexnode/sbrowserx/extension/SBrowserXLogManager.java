@@ -48,6 +48,7 @@ public final class SBrowserXLogManager {
     private static final int MAX_RING_EVENTS = 500;
     private static final long MAX_TELEMETRY_BYTES = 512L * 1024L;
     private static final long SAMPLE_INTERVAL_MS = 60_000L;
+    private static final long WARMUP_GRACE_MS = 3_000L;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static volatile boolean sCrashHandlerInstalled = false;
 
@@ -181,13 +182,26 @@ public final class SBrowserXLogManager {
             sFrameMetricsWindowHash = h;
             win.addOnFrameMetricsAvailableListener((window, frameMetrics, dropCountSinceLastInvocation) -> {
                 try {
+                    if (sSessionStartWallMs > 0L && (SystemClock.elapsedRealtime() - sSessionStartWallMs) < WARMUP_GRACE_MS) {
+                        return;
+                    }
+                    if (frameMetrics.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 1L) {
+                        return;
+                    }
                     long totalNs = frameMetrics.getMetric(FrameMetrics.TOTAL_DURATION);
                     double totalMs = totalNs / 1_000_000.0;
+                    double budgetMs = 16.67;
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        long deadlineNs = frameMetrics.getMetric(FrameMetrics.DEADLINE);
+                        if (deadlineNs > 0L) {
+                            budgetMs = deadlineNs / 1_000_000.0;
+                        }
+                    }
                     sTotalFrames++;
-                    sFrameTotalMsSum += totalMs;
+                    sFrameTotalMsSum += Math.min(totalMs, 100.0);
                     if (totalMs > sFrameMaxMs) sFrameMaxMs = totalMs;
-                    if (totalMs > 16.67) sJankFrames++;
-                    if (totalMs > 33.34) sFreezeFrames++;
+                    if (totalMs > (budgetMs + 2.0)) sJankFrames++;
+                    if (totalMs > Math.max(50.0, budgetMs * 3.0)) sFreezeFrames++;
                 } catch (Throwable ignored) {}
             }, MAIN_HANDLER);
         } catch (Throwable ignored) {}
@@ -286,7 +300,7 @@ public final class SBrowserXLogManager {
                 logAnomaly(ctx, String.format(Locale.US, "High CPU %.1f%% (cores=%d)", cpuPct, cores));
             }
             double jankPct = sTotalFrames > 0 ? (sJankFrames * 100.0 / sTotalFrames) : 0.0;
-            if (sTotalFrames >= 30 && jankPct > 10.0) {
+            if (sTotalFrames >= 60 && jankPct > 15.0) {
                 logAnomaly(ctx, String.format(Locale.US, "High jank %.1f%% (freeze=%d, max=%.1fms)", jankPct, sFreezeFrames, sFrameMaxMs));
             }
 
@@ -359,9 +373,9 @@ public final class SBrowserXLogManager {
                 s.browserMahEst = Math.max(0.1, cpuMah + activeMah + netMah);
             } catch (Throwable ignored) {}
 
-            if (sAnomalyCount > 0 || s.cpuPeakPct > 45.0 || s.jankPct > 12.0) {
+            if (sAnomalyCount > 0 || s.cpuPeakPct > 45.0 || (sTotalFrames >= 60 && s.jankPct > 15.0)) {
                 s.statusLevel = 2;
-            } else if (s.cpuAvgPct > 15.0 || s.jankPct > 5.0 || s.ramPeakMb > 700) {
+            } else if (s.cpuAvgPct > 15.0 || (sTotalFrames >= 30 && s.jankPct > 7.0) || s.ramPeakMb > 700) {
                 s.statusLevel = 1;
             } else {
                 s.statusLevel = 0;
