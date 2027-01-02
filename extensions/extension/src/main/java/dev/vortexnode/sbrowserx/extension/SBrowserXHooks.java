@@ -2781,7 +2781,7 @@ public final class SBrowserXHooks {
             }
             inner.setPadding(0, 0, 0, 0);
             inner.setClipToOutline(true);
-            inner.setElevation(floatingDp(ctx, 6f));
+            inner.setElevation(focus ? 0f : floatingDp(ctx, 6f));
             if (inner.getTranslationY() != 0f) {
                 inner.setTranslationY(0f);
             }
@@ -2926,7 +2926,7 @@ public final class SBrowserXHooks {
                 toolbar.setBackground(null);
                 outer.setBackground(wrapWithFloatingStroke(ctx, baseBg, mode, rPx));
                 applyFloatingOutline(outer, mode, rPx);
-                outer.setElevation(floatingDp(ctx, 6f));
+                outer.setElevation(focus ? 0f : floatingDp(ctx, 6f));
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "toolbar focus=" + focus + " r=" + rPx + " topOff=" + sFloatingTopBarOffsetPx);
             } else if (outer.getBackground() != null) {
                 toolbar.setBackground(null);
@@ -2959,8 +2959,9 @@ public final class SBrowserXHooks {
                         ? (height - bottomGap)
                         : Math.max(minCardH, height);
                 int radius = focus ? floatingDp(ctx, 26f) : Math.max(1, cardH / 2);
-                SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + ",0," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
-                return new int[] { marginH, 0, floatingW, cardH, radius };
+                int outY = (bottomGap > 0 && height > bottomGap + floatingDp(ctx, 32f)) ? bottomGap : 0;
+                SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + "," + outY + "," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
+                return new int[] { marginH, outY, floatingW, cardH, radius };
             } else if ("BITMAP_LAYER_TOPBAR".equals(layerName)) {
                 if (focus) {
                     return null;

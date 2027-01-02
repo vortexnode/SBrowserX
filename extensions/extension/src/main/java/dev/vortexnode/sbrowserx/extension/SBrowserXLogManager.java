@@ -155,6 +155,11 @@ public final class SBrowserXLogManager {
                 });
             }
         } catch (Throwable ignored) {}
+        try {
+            if (SBrowserXPrefs.isDebugLoggingEnabled(sAppCtx)) {
+                appendTelemetryFileLine(sAppCtx, readableTimestamp() + " === SESSION START (pid=" + Process.myPid() + ") ===");
+            }
+        } catch (Throwable ignored) {}
         scheduleNextSample();
     }
 
@@ -249,6 +254,26 @@ public final class SBrowserXLogManager {
                 fos.write((line + "\n").getBytes(StandardCharsets.UTF_8));
             }
         } catch (Throwable ignored) {}
+    }
+
+    private static java.util.List<String> readPersistentTelemetryTail(Context ctx, int maxLines) {
+        if (ctx == null || maxLines <= 0) return null;
+        java.util.ArrayDeque<String> tail = new java.util.ArrayDeque<>(maxLines);
+        File[] files = new File[] {
+                new File(ctx.getFilesDir(), TELEMETRY_FILE + ".1"),
+                new File(ctx.getFilesDir(), TELEMETRY_FILE)
+        };
+        for (File f : files) {
+            if (!f.exists() || f.length() <= 0) continue;
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (tail.size() >= maxLines) tail.pollFirst();
+                    tail.addLast(line);
+                }
+            } catch (Throwable ignored) {}
+        }
+        return new java.util.ArrayList<>(tail);
     }
 
     private static void sampleMetricsInternal(Context ctx, boolean writeLine) {
@@ -394,11 +419,19 @@ public final class SBrowserXLogManager {
                     snap.durationSec, snap.cpuAvgPct, snap.cpuPeakPct, snap.fpsAvg, snap.jankPct, sFreezeFrames,
                     snap.ramAvgMb, snap.ramPeakMb, snap.batteryDeltaPct, snap.batteryMahEst, snap.batteryTempC,
                     snap.rxBytes / 1024L, snap.txBytes / 1024L, sAnomalyCount));
-            synchronized (TELEMETRY_LOCK) {
-                if (!sEventRing.isEmpty()) {
-                    sb.append("\n=== Telemetry Events (").append(sEventRing.size()).append(") ===\n");
-                    for (String ev : sEventRing) {
-                        sb.append(ev).append('\n');
+            java.util.List<String> persisted = readPersistentTelemetryTail(ctx, 1200);
+            if (persisted != null && !persisted.isEmpty()) {
+                sb.append("\n=== Telemetry History (").append(persisted.size()).append(" lines across restarts) ===\n");
+                for (String ev : persisted) {
+                    sb.append(ev).append('\n');
+                }
+            } else {
+                synchronized (TELEMETRY_LOCK) {
+                    if (!sEventRing.isEmpty()) {
+                        sb.append("\n=== Telemetry Events (").append(sEventRing.size()).append(") ===\n");
+                        for (String ev : sEventRing) {
+                            sb.append(ev).append('\n');
+                        }
                     }
                 }
             }
