@@ -3,6 +3,8 @@ package dev.vortexnode.sbrowserx.patches.appearance
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import dev.vortexnode.sbrowserx.patches.core.sbrowserXCorePatch
@@ -424,6 +426,64 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
             bbUpdateLayoutInsns.size - 1,
             """
                 invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingBottombarLayout(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
+        // 15c. Bottombar.onDecorFitsSystemWindowsChanged(Z)V (.registers 2; p0 intact before return-void)
+        // Intercepts direct calls to private updateHeight(Z) triggered by MainViewWindow insets changes.
+        val bbDecorFits = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "onDecorFitsSystemWindowsChanged",
+            parameterTypes = listOf("Z"),
+            returnType = "V",
+        )
+        val bbDecorFitsInsns = bbDecorFits.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.onDecorFitsSystemWindowsChanged")
+        bbDecorFits.addInstructions(
+            bbDecorFitsInsns.size - 1,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->applyFloatingBottombarLayout(Landroid/view/View;)V
+            """.trimIndent(),
+        )
+
+        // 15d. Bottombar.getFixedHeight()I (.registers 3; return v0 at final index)
+        // Ensures MainViewPhone.onPostInflation and updateBottombarLayout include floating bottom gap.
+        val bbFixedHeight = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "getFixedHeight",
+            parameterTypes = emptyList(),
+            returnType = "I",
+        )
+        val bbFixedHeightInsns = bbFixedHeight.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.getFixedHeight")
+        val bbFixedRetIdx = bbFixedHeightInsns.indexOfLast { it.opcode == Opcode.RETURN }
+        check(bbFixedRetIdx >= 0) { "No return instruction found in Bottombar.getFixedHeight" }
+        val bbFixedRetReg = (bbFixedHeightInsns.elementAt(bbFixedRetIdx) as OneRegisterInstruction).registerA
+        bbFixedHeight.addInstructions(
+            bbFixedRetIdx,
+            """
+                invoke-static {v$bbFixedRetReg}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustFloatingBottombarHeight(I)I
+                move-result v$bbFixedRetReg
+            """.trimIndent(),
+        )
+
+        // 15e. Bottombar.getVisibleHeight()I (.registers 2; final return p0 when mIsEnabled == true)
+        // Keeps HideToolbarHandler mBottomControlsHeight synchronized with floating bottombar + nav gap.
+        val bbVisibleHeight = findMethodOrThrow(
+            classType = BOTTOMBAR_CLASS,
+            methodName = "getVisibleHeight",
+            parameterTypes = emptyList(),
+            returnType = "I",
+        )
+        val bbVisibleHeightInsns = bbVisibleHeight.implementation?.instructions
+            ?: error("Missing instructions in Bottombar.getVisibleHeight")
+        val bbVisibleRetIdx = bbVisibleHeightInsns.indexOfLast { it.opcode == Opcode.RETURN }
+        check(bbVisibleRetIdx >= 0) { "No return instruction found in Bottombar.getVisibleHeight" }
+        bbVisibleHeight.addInstructions(
+            bbVisibleRetIdx,
+            """
+                invoke-static {p0}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->adjustFloatingBottombarHeight(I)I
+                move-result p0
             """.trimIndent(),
         )
 

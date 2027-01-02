@@ -2581,6 +2581,7 @@ public final class SBrowserXHooks {
     // --- Opt-in Floating Navigation Bar (Standard & Bottom layouts; Golden Blur 100% untouched when OFF) ---
 
     private static volatile int sFloatingNavBarHeightPx = 0;
+    private static volatile boolean sFloatingNavBarFromInsets = false;
     private static volatile int sFloatingTopBarOffsetPx = 0;
     private static volatile Field sBottombarMainLayoutField = null;
     private static volatile Method sDeviceLayoutIsLandOrTab = null;
@@ -2734,6 +2735,75 @@ public final class SBrowserXHooks {
         }
     }
 
+    private static int getFloatingBottombarBarHeight(Context ctx) {
+        int barH = floatingDp(ctx, 48f);
+        try {
+            int resId = ctx.getResources().getIdentifier("bottombar_height", "dimen", ctx.getPackageName());
+            if (resId != 0) {
+                int dim = ctx.getResources().getDimensionPixelSize(resId);
+                if (dim > 0) barH = dim;
+            }
+        } catch (Throwable ignored) {}
+        return barH;
+    }
+
+    private static int getFloatingEffectiveNavHeight(Context ctx, View anchor) {
+        int insetNavH = 0;
+        if (anchor != null && android.os.Build.VERSION.SDK_INT >= 30) {
+            try {
+                android.view.WindowInsets wi = anchor.getRootWindowInsets();
+                if (wi != null) {
+                    insetNavH = wi.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+                }
+            } catch (Throwable ignored) {}
+        }
+        if (insetNavH > 0) {
+            sFloatingNavBarHeightPx = insetNavH;
+            sFloatingNavBarFromInsets = true;
+            return insetNavH;
+        }
+        if (sFloatingNavBarFromInsets && sFloatingNavBarHeightPx > 0) {
+            return sFloatingNavBarHeightPx;
+        }
+        int fallbackNavH = 0;
+        if (anchor != null) {
+            try {
+                if (sDeviceLayoutGetNavBarH != null) {
+                    Object res = sDeviceLayoutGetNavBarH.invoke(null, anchor);
+                    if (res instanceof Integer) fallbackNavH = (Integer) res;
+                }
+            } catch (Throwable ignored) {}
+        }
+        if (fallbackNavH > 0) {
+            sFloatingNavBarHeightPx = fallbackNavH;
+            return fallbackNavH;
+        }
+        if (sFloatingNavBarHeightPx > 0) {
+            return sFloatingNavBarHeightPx;
+        }
+        try {
+            int navRes = ctx.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+            if (navRes != 0) return ctx.getResources().getDimensionPixelSize(navRes);
+        } catch (Throwable ignored) {}
+        return 0;
+    }
+
+    public static int adjustFloatingBottombarHeight(int stockHeight) {
+        if (stockHeight <= 0) return stockHeight;
+        try {
+            Context ctx = SBrowserXPrefs.getAppContext();
+            if (!isFloatingNavBarActive(ctx)) return stockHeight;
+            int barH = getFloatingBottombarBarHeight(ctx);
+            int navH = getFloatingEffectiveNavHeight(ctx, null);
+            boolean focus = isFocusLayout(ctx);
+            int liftPx = focus ? 0 : floatingDp(ctx, 8f);
+            int targetTotalH = barH + navH + liftPx;
+            return Math.max(stockHeight, targetTotalH);
+        } catch (Throwable ignored) {
+            return stockHeight;
+        }
+    }
+
     public static void applyFloatingBottombarLayout(View bottombar) {
         if (bottombar == null) return;
         Context ctx = bottombar.getContext();
@@ -2741,63 +2811,38 @@ public final class SBrowserXHooks {
         try {
             View inner = getBottombarMainLayout(bottombar);
             if (inner == null) return;
-            int navH = 0;
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                try {
-                    android.view.WindowInsets wi = bottombar.getRootWindowInsets();
-                    if (wi != null) {
-                        navH = wi.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
-                    }
-                } catch (Throwable ignored) {}
-            }
-            if (navH <= 0) {
-                try {
-                    if (sDeviceLayoutGetNavBarH != null) {
-                        Object res = sDeviceLayoutGetNavBarH.invoke(null, bottombar);
-                        if (res instanceof Integer) navH = (Integer) res;
-                    }
-                } catch (Throwable ignored) {}
-            }
-            if (navH > 0) sFloatingNavBarHeightPx = navH;
-            int effectiveNavH = navH > 0 ? navH : sFloatingNavBarHeightPx;
-            if (effectiveNavH <= 0) {
-                int navRes = ctx.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-                if (navRes != 0) effectiveNavH = ctx.getResources().getDimensionPixelSize(navRes);
-            }
-
-            int barH = floatingDp(ctx, 48f);
-            int resId = ctx.getResources().getIdentifier("bottombar_height", "dimen", ctx.getPackageName());
-            if (resId != 0) {
-                int dim = ctx.getResources().getDimensionPixelSize(resId);
-                if (dim > 0) barH = dim;
-            }
+            int effectiveNavH = getFloatingEffectiveNavHeight(ctx, bottombar);
+            int barH = getFloatingBottombarBarHeight(ctx);
             int marginH = floatingDp(ctx, 14f);
             boolean focus = isFocusLayout(ctx);
             int liftPx = focus ? 0 : floatingDp(ctx, 8f);
             int targetBottomGap = effectiveNavH + liftPx;
-            int targetTotalH = barH + targetBottomGap;
 
+            boolean changed = false;
             ViewGroup.LayoutParams bbLp = bottombar.getLayoutParams();
-            if (bbLp != null && bbLp.height != targetTotalH) {
-                bbLp.height = targetTotalH;
+            if (bbLp != null && bbLp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                bbLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
                 bottombar.setLayoutParams(bbLp);
+                changed = true;
             }
             if (bottombar.getPaddingLeft() != 0 || bottombar.getPaddingTop() != 0
-                    || bottombar.getPaddingRight() != 0 || bottombar.getPaddingBottom() != targetBottomGap) {
-                bottombar.setPadding(0, 0, 0, targetBottomGap);
+                    || bottombar.getPaddingRight() != 0 || bottombar.getPaddingBottom() != 0) {
+                bottombar.setPadding(0, 0, 0, 0);
+                changed = true;
             }
 
             ViewGroup.LayoutParams lp = inner.getLayoutParams();
             if (lp instanceof ViewGroup.MarginLayoutParams) {
                 ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lp;
                 if (mlp.height != barH || mlp.leftMargin != marginH || mlp.rightMargin != marginH
-                        || mlp.topMargin != 0 || mlp.bottomMargin != 0) {
+                        || mlp.topMargin != 0 || mlp.bottomMargin != targetBottomGap) {
                     mlp.height = barH;
                     mlp.leftMargin = marginH;
                     mlp.rightMargin = marginH;
                     mlp.topMargin = 0;
-                    mlp.bottomMargin = 0;
+                    mlp.bottomMargin = targetBottomGap;
                     inner.setLayoutParams(mlp);
+                    changed = true;
                 }
             }
             inner.setPadding(0, 0, 0, 0);
@@ -2813,6 +2858,12 @@ public final class SBrowserXHooks {
             if (bottombar.getParent() instanceof ViewGroup) {
                 ((ViewGroup) bottombar.getParent()).setClipChildren(false);
                 ((ViewGroup) bottombar.getParent()).setClipToPadding(false);
+            }
+            if (changed) {
+                SBrowserXLogManager.logEvent("FLOAT_NAV",
+                        "bbLayout focus=" + focus + " bbH=" + bottombar.getHeight()
+                        + " inH=" + inner.getHeight() + " botM=" + targetBottomGap
+                        + " navH=" + effectiveNavH);
             }
             applyFloatingBottombarBackground(bottombar);
         } catch (Throwable t) {
@@ -2969,11 +3020,7 @@ public final class SBrowserXHooks {
             boolean focus = isFocusLayout(ctx);
 
             if ("BITMAP_LAYER_BOTTOMBAR".equals(layerName)) {
-                int navH = sFloatingNavBarHeightPx;
-                if (navH <= 0) {
-                    int resId = ctx.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-                    if (resId != 0) navH = ctx.getResources().getDimensionPixelSize(resId);
-                }
+                int navH = getFloatingEffectiveNavHeight(ctx, null);
                 int bottomGap = navH + (focus ? 0 : floatingDp(ctx, 8f));
                 int minCardH = floatingDp(ctx, 48f);
                 int cardH = (bottomGap > 0 && height > bottomGap + floatingDp(ctx, 32f))
