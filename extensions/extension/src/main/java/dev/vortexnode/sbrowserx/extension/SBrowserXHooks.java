@@ -879,9 +879,12 @@ public final class SBrowserXHooks {
             } else {
                 boolean night = isBrowserNightMode(act);
                 int c = night ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF141418) : 0xFFFFFFFF;
-                boolean transparentForBlur = !isCompactLayoutActive() && (isBottomBarBlurEnabled() || SBrowserXPrefs.isFloatingNavBarEnabled(act));
-                int stBg = transparentForBlur ? 0x00000000 : c;
-                int navBg = transparentForBlur ? 0x00000000 : c;
+                boolean floatingNav = SBrowserXPrefs.isFloatingNavBarEnabled(act);
+                boolean transparentNav = floatingNav || (!isCompactLayoutActive() && isBottomBarBlurEnabled());
+                boolean floatingStScrim = needsFloatingStatusBarScrim(act);
+                boolean transparentSt = floatingStScrim || (!isCompactLayoutActive() && (isBottomBarBlurEnabled() || floatingNav));
+                int stBg = transparentSt ? 0x00000000 : c;
+                int navBg = transparentNav ? 0x00000000 : c;
                 win.setStatusBarColor(stBg);
                 win.setNavigationBarColor(navBg);
                 syncStatusBarIconAppearance(win, !night);
@@ -890,7 +893,13 @@ public final class SBrowserXHooks {
                     int stId = act.getResources().getIdentifier("status_bar_background", "id", pkg);
                     if (stId != 0) {
                         View stView = decor.findViewById(stId);
-                        if (stView != null) stView.setBackgroundColor(stBg);
+                        if (stView != null) {
+                            if (floatingStScrim) {
+                                stView.setBackground(createFloatingStatusBarScrimDrawable(night));
+                            } else {
+                                stView.setBackgroundColor(stBg);
+                            }
+                        }
                     }
                     int navId = act.getResources().getIdentifier("navigation_bar_background", "id", pkg);
                     if (navId != 0) {
@@ -1068,6 +1077,7 @@ public final class SBrowserXHooks {
                 }
                 return 0x00000000;
             }
+            boolean floatingNav = ctx != null && SBrowserXPrefs.isFloatingNavBarEnabled(ctx);
             if (isCompactLayoutActive()) {
                 syncSystemBarIconAppearance(window, night);
                 clearSystemBarFadeWindow(window);
@@ -1075,14 +1085,17 @@ public final class SBrowserXHooks {
                     final android.view.Window wRef = window;
                     window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
                 }
+                if (floatingNav) {
+                    return 0x00000000;
+                }
                 int c = night
                         ? (isAmoledBlackEnabled() ? 0xFF000000 : 0xFF121212)
                         : 0xFFFFFFFF;
                 syncMainWindowBackground(window, c);
                 return c;
             }
-            if (isBottomBarBlurEnabled()) {
-                // Keep navigation_bar_background transparent so Bottombar's live Chromium blur extends to the bottom edge.
+            if (floatingNav || isBottomBarBlurEnabled()) {
+                // Keep navigation_bar_background transparent so Bottombar's live Chromium blur / floating edge-to-edge extends to the bottom edge.
                 syncSystemBarIconAppearance(window, night);
                 return 0x00000000;
             }
@@ -1127,6 +1140,26 @@ public final class SBrowserXHooks {
                 return 0x00000000;
             }
             boolean night = isBrowserNightMode(ctx);
+            if (needsFloatingStatusBarScrim(ctx)) {
+                if (isCompactLayoutActive()) {
+                    clearSystemBarFadeWindow(window);
+                    if (window != null && window.getDecorView() != null) {
+                        final android.view.Window wRef = window;
+                        window.getDecorView().post(() -> clearSystemBarFadeWindow(wRef));
+                    }
+                }
+                syncStatusBarIconAppearance(window, !night);
+                if (window != null && window.getDecorView() != null && ctx != null) {
+                    int stId = ctx.getResources().getIdentifier("status_bar_background", "id", ctx.getPackageName());
+                    if (stId != 0) {
+                        View stView = window.getDecorView().findViewById(stId);
+                        if (stView != null) {
+                            stView.setBackground(createFloatingStatusBarScrimDrawable(night));
+                        }
+                    }
+                }
+                return 0x00000000;
+            }
             if (isCompactLayoutActive()) {
                 clearSystemBarFadeWindow(window);
                 if (window != null && window.getDecorView() != null) {
@@ -1159,6 +1192,21 @@ public final class SBrowserXHooks {
         return stockColor;
     }
 
+    private static boolean needsFloatingStatusBarScrim(Context ctx) {
+        return ctx != null
+                && !sStartPageBackdropActive
+                && SBrowserXPrefs.isFloatingNavBarEnabled(ctx)
+                && !isFocusLayout(ctx);
+    }
+
+    private static android.graphics.drawable.Drawable createFloatingStatusBarScrimDrawable(boolean night) {
+        int[] colors = night
+                ? new int[] { 0xB0000000, 0x7A000000 }
+                : new int[] { 0xCCFFFFFF, 0x8CFFFFFF };
+        return new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, colors);
+    }
+
     public static void setStatusBarViewBgIfNotStartPage(View view, int color) {
         if (view == null) return;
         try {
@@ -1169,6 +1217,14 @@ public final class SBrowserXHooks {
                 }
                 if (bg instanceof android.graphics.drawable.ColorDrawable
                         && ((android.graphics.drawable.ColorDrawable) bg).getColor() == 0xFF000000) {
+                    return;
+                }
+            } else {
+                Context ctx = view.getContext();
+                Activity act = sMainActivityRef.get();
+                boolean onQa = act != null && isWindowOnQuickAccess(act.getWindow());
+                if (!onQa && needsFloatingStatusBarScrim(ctx)) {
+                    view.setBackground(createFloatingStatusBarScrimDrawable(isBrowserNightMode(ctx)));
                     return;
                 }
             }
@@ -3021,10 +3077,18 @@ public final class SBrowserXHooks {
             if ("BITMAP_LAYER_BOTTOMBAR".equals(layerName)) {
                 int navH = getFloatingEffectiveNavHeight(ctx, null);
                 int bottomGap = navH + (focus ? 0 : floatingDp(ctx, 8f));
-                int minCardH = floatingDp(ctx, 48f);
-                int cardH = (bottomGap > 0 && height > bottomGap + floatingDp(ctx, 32f))
-                        ? (height - bottomGap)
-                        : Math.max(minCardH, height);
+                int barH = getFloatingBottombarBarHeight(ctx);
+                int cardH;
+                if (focus) {
+                    int expectedCardH = barH * 2;
+                    cardH = (bottomGap > 0 && height >= expectedCardH + (bottomGap / 2))
+                            ? (height - bottomGap)
+                            : Math.max(barH, height);
+                } else {
+                    cardH = (bottomGap > 0 && height > bottomGap + floatingDp(ctx, 32f))
+                            ? (height - bottomGap)
+                            : Math.max(barH, height);
+                }
                 int radius = focus ? floatingDp(ctx, 26f) : Math.max(1, cardH / 2);
                 int outY = 0;
                 SBrowserXLogManager.logEvent("FLOAT_NAV", "gpuBlur BOTTOM in=[" + left + "," + top + "," + width + "," + height + "," + cornerRadius + "] out=[" + marginH + "," + outY + "," + floatingW + "," + cardH + "] r=" + radius + " focus=" + focus + " gap=" + bottomGap);
@@ -3057,6 +3121,7 @@ public final class SBrowserXHooks {
     public static void ensureFocusFloatingBlur(Object handler, Object tab) {
         if (handler == null || tab == null) return;
         try {
+            if (!handler.getClass().getName().endsWith("HideToolbarHandlerFocusOneUi9")) return;
             Context ctx = SBrowserXPrefs.getAppContext();
             if (!isFloatingNavBarActive(ctx) || !isFocusLayout(ctx)) return;
             Field fBotH = sHideHandlerBottomControlsH;
@@ -3083,8 +3148,11 @@ public final class SBrowserXHooks {
                 mBlur.setAccessible(true);
                 sFocusEnableBlurMethod = mBlur;
             }
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "focusEnsureBlur botH=" + botH);
             mBlur.invoke(handler, tab);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            SBrowserXLogManager.logEvent("FLOAT_NAV", "focusEnsureBlur err=" + t.getClass().getSimpleName());
+        }
     }
 
     /**

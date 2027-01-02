@@ -31,6 +31,8 @@ private const val GRADIENT_BITMAP_FACTORY_CLASS =
     "Lcom/sec/android/app/sbrowser/hide_toolbar/GradientBitmapFactory;"
 private const val HIDE_TOOLBAR_HANDLER_FOCUS_ONEUI9_CLASS =
     "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerFocusOneUi9;"
+private const val HIDE_TOOLBAR_HANDLER_FOCUS_CLASS =
+    "Lcom/sec/android/app/sbrowser/hide_toolbar/HideToolbarHandlerFocus;"
 private const val TIN_CONTENT_VIEW_CORE_CLASS =
     "Lcom/sec/terrace/content/browser/TinContentViewCore;"
 
@@ -270,6 +272,46 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
                 invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
                 :sbrowserx_skip_focus_blur_vis
                 nop
+            """.trimIndent(),
+        )
+
+        // 7d. HideToolbarHandlerFocus.onNativePageVisibilityChanged(SBrowserTabDelegate, Z)V (.registers 3; zero new locals)
+        // Fires every time the user leaves QuickAccess for a live webpage (visible == false) even when Focus control heights stay unchanged.
+        val focusNativeVis = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_FOCUS_CLASS,
+            methodName = "onNativePageVisibilityChanged",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+                "Z",
+            ),
+            returnType = "V",
+        )
+        focusNativeVis.addInstructions(
+            0,
+            """
+                if-nez p2, :sbrowserx_skip_focus_blur_native
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
+                :sbrowserx_skip_focus_blur_native
+                nop
+            """.trimIndent(),
+        )
+
+        // 7e. HideToolbarHandlerFocus.onShow(SBrowserTabDelegate)V (.registers 2; p0/p1 intact before return-void)
+        // Fires right after enableBottomBitmapLayer(tab) when showing or switching tabs in Focus layout.
+        val focusOnShow = findMethodOrThrow(
+            classType = HIDE_TOOLBAR_HANDLER_FOCUS_CLASS,
+            methodName = "onShow",
+            parameterTypes = listOf(
+                "Lcom/sec/android/app/sbrowser/common/model/sbrowser_tab/SBrowserTabDelegate;",
+            ),
+            returnType = "V",
+        )
+        val focusOnShowInsns = focusOnShow.implementation?.instructions
+            ?: error("Missing instructions in HideToolbarHandlerFocus.onShow")
+        focusOnShow.addInstructions(
+            focusOnShowInsns.size - 1,
+            """
+                invoke-static {p0, p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->ensureFocusFloatingBlur(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent(),
         )
 
