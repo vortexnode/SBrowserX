@@ -230,40 +230,6 @@ val bottomBarBlurAndAmoledPatch = bytecodePatch(
                 move-result p8
             """.trimIndent(),
         )
-        val nativeBlurInsns = nativeBlurMethod.implementation?.instructions
-            ?: error("Missing instructions in TinContentViewCore.enableBlurEffectOnToolbar")
-        val nativeBlurReturnIndices = nativeBlurInsns.mapIndexedNotNull { idx, insn ->
-            if (insn.opcode.name == "return-void") idx else null
-        }.reversed()
-        check(nativeBlurReturnIndices.isNotEmpty()) { "No return-void instructions found in TinContentViewCore.enableBlurEffectOnToolbar" }
-        for (retIdx in nativeBlurReturnIndices) {
-            nativeBlurMethod.addInstructions(
-                retIdx,
-                """
-                    invoke-static/range {p0 .. p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->onFloatingBlurApplied(Ljava/lang/Object;Ljava/lang/Object;)V
-                """.trimIndent(),
-            )
-        }
-
-        // 7b. TinContentViewCore.disableBackgroundLayerOnToolbar(BitmapLayer)V (.registers 6; v0 free at entry)
-        // Prevents HideToolbarHandlerBase.updateToolbarMode from stripping the floating compositor background layer.
-        val disableBgLayerMethod = findMethodOrThrow(
-            classType = TIN_CONTENT_VIEW_CORE_CLASS,
-            methodName = "disableBackgroundLayerOnToolbar",
-            parameterTypes = listOf("Lcom/sec/terrace/content/browser/TerraceBitmapLayer${'$'}BitmapLayer;"),
-            returnType = "V",
-        )
-        disableBgLayerMethod.addInstructions(
-            0,
-            """
-                invoke-static {p1}, Ldev/vortexnode/sbrowserx/extension/SBrowserXHooks;->shouldBlockDisableBackgroundLayer(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :sbrowserx_allow_disable_bg
-                return-void
-                :sbrowserx_allow_disable_bg
-                nop
-            """.trimIndent(),
-        )
 
         // 8. ToolbarLayout.updateTextFieldBackground(ThemeParam)V (.locals 2)
         // Before return-void, p0 holds LocationBar: applies independent glass alpha to the URL bar capsule.

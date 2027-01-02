@@ -2586,7 +2586,6 @@ public final class SBrowserXHooks {
     private static volatile Field sBottombarMainLayoutField = null;
     private static volatile Method sDeviceLayoutIsLandOrTab = null;
     private static volatile Method sDeviceLayoutGetNavBarH = null;
-    private static volatile Method sTinEnableBackgroundLayerMethod = null;
     private static volatile boolean sBypassExitSummaryOnce = false;
 
     // mode: 0 = all 4 corners, 1 = top corners only, 2 = bottom corners only
@@ -3048,40 +3047,6 @@ public final class SBrowserXHooks {
             return null;
         } catch (Throwable ignored) {
             return null;
-        }
-    }
-
-    public static void onFloatingBlurApplied(Object contentViewCore, Object bitmapLayer) {
-        if (contentViewCore == null || bitmapLayer == null) return;
-        try {
-            Context ctx = SBrowserXPrefs.getAppContext();
-            if (!isFloatingNavBarActive(ctx)) return;
-            String layerName = bitmapLayer.toString();
-            boolean focus = isFocusLayout(ctx);
-            if ("BITMAP_LAYER_TOPBAR".equals(layerName) && focus) return;
-            if (!"BITMAP_LAYER_BOTTOMBAR".equals(layerName) && !"BITMAP_LAYER_TOPBAR".equals(layerName)) return;
-            Method m = sTinEnableBackgroundLayerMethod;
-            if (m == null) {
-                m = contentViewCore.getClass().getMethod("enableBackgroundLayerOnToolbar", bitmapLayer.getClass());
-                sTinEnableBackgroundLayerMethod = m;
-            }
-            m.invoke(contentViewCore, bitmapLayer);
-        } catch (Throwable t) {
-            SBrowserXLogManager.logEvent("FLOAT_NAV", "enableBgLayer err: " + t.getClass().getSimpleName());
-        }
-    }
-
-    public static boolean shouldBlockDisableBackgroundLayer(Object bitmapLayer) {
-        if (bitmapLayer == null) return false;
-        try {
-            Context ctx = SBrowserXPrefs.getAppContext();
-            if (!isFloatingNavBarActive(ctx)) return false;
-            String layerName = bitmapLayer.toString();
-            if ("BITMAP_LAYER_BOTTOMBAR".equals(layerName)) return true;
-            if ("BITMAP_LAYER_TOPBAR".equals(layerName)) return !isFocusLayout(ctx);
-            return false;
-        } catch (Throwable ignored) {
-            return false;
         }
     }
 
